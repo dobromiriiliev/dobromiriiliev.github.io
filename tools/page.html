@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dobromir Iliev · Skill tree</title>
+<meta name="description" content="Explore Dobromir Iliev’s work at Georgia Tech and beyond, from quantum diagnostics and distributed storage to computer vision and teaching.">
+<link rel="icon" href="assets/dobromir.png">
+<meta name="theme-color" content="#02edf8">
+<meta property="og:title" content="Dobromir Iliev · Skill tree">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png">
+<meta property="og:type" content="website">
+<link rel="preload" as="font" type="font/woff2" href="assets/dynapuff.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fredoka.woff2" crossorigin>
+<link rel="stylesheet" href="design.css">
+</head>
+<body>
+<div id="app">
+<header>
+<a class="brand" href="#tree"><i id="crest"></i><span class="ink">Dobromir Iliev</span></a>
+<nav aria-label="Portfolio">
+<a href="#tree" id="navtree">Skill tree</a>
+<a href="#work" id="navwork">Work</a>
+<a href="#about" id="navabout">About</a>
+</nav>
+<div class="external">
+<a href="@@GH@@" target="_blank" rel="noopener" aria-label="GitHub profile"><i data-i="github"></i><span>GitHub</span><i data-i="arrow"></i></a>
+<a class="resume" href="@@PDF@@" target="_blank" rel="noopener">Résumé<i data-i="arrow"></i></a>
+</div>
+</header>
+<div id="stage" aria-label="Interactive project map">
+<canvas id="paths" aria-hidden="true"></canvas>
+
+<div id="nodes"></div>
+</div>
+<main id="content"></main>
+<div class="mapfoot">
+<div class="hint"><span><i data-i="move"></i>Drag to rotate</span><span><i data-i="zoom"></i>Scroll to zoom</span><span><i data-i="tap"></i>Select a project</span></div>
+<div class="controls">
+<button data-action="minus" aria-label="Zoom out" title="Zoom out (−)"><i data-i="minus"></i></button>
+<button data-action="plus" aria-label="Zoom in" title="Zoom in (+)"><i data-i="plus"></i></button>
+<button data-action="reset" aria-label="Reset view" title="Reset view (0)"><i data-i="reset"></i></button>
+<button data-action="motion" aria-label="Pause motion" title="Pause motion"></button>
+<button data-action="expand" aria-label="Expand map" title="Expand map"><i data-i="expand"></i></button>
+</div>
+</div>
+<div class="sr" aria-live="polite" id="announce"></div>
+</div>
+<noscript><style>#app{display:none}body{overflow:auto}</style>@@NOSCRIPT@@</noscript>
+<script id="catalog" type="application/json">@@CATALOG@@</script>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
