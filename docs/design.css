@@ -1794,7 +1794,9 @@ body:has(noscript main) {
     display: none;
   }
   #routeTrail {
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    max-height: 72px;
     font-size: 12px;
   }
   #routeTrail :is(span, button) {
@@ -1806,8 +1808,11 @@ body:has(noscript main) {
   }
 }
 @media (max-width: 390px) {
+  #routeTrail button i {
+    display: none;
+  }
   #routeTrail {
-    gap: 4px;
+    gap: 0 4px;
     font-size: 11px;
   }
   #routeTrail b {
