@@ -1,8 +1,8 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=orbit8";
-import { grow, camera } from "./garden.js?v=orbit8";
-import { treeModel } from "./tree.js?v=orbit8";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=orbit8";
+import { mountFigure } from "./figures.js?v=simple9";
+import { grow, camera } from "./garden.js?v=simple9";
+import { treeModel } from "./tree.js?v=simple9";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=simple9";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -137,11 +137,10 @@ const title = (id) =>
       fields.get(id)?.title ||
       items.get(id)?.title ||
       skills.get(id)?.name;
-const navrow = (url, name, n, count = "") =>
+const navrow = (url, name, count = "") =>
   link(
     url,
-    icon(n, 18) +
-      '<span class="navtext">' +
+    '<span class="navtext">' +
       esc(name) +
       "</span><small>" +
       count +
@@ -158,25 +157,25 @@ function menu() {
   nav.innerHTML =
     group(
       "Portfolio",
-      navrow("#home", "Home", 5) +
-        navrow("#experience", "Experience", 13) +
-        navrow("#projects", "Projects", 3) +
-        navrow("#research", "Research", 18) +
-        navrow("#tree", "Skill tree", 20) +
-        navrow("#writeups", "Writeups", 4) +
-        navrow("#notes", "Notes", 10) +
-        navrow("#tags", "Skills", 6),
+      navrow("#home", "Home") +
+        navrow("#experience", "Experience") +
+        navrow("#projects", "Projects") +
+        navrow("#research", "Research") +
+        navrow("#tree", "Skill tree") +
+        navrow("#writeups", "Writeups") +
+        navrow("#notes", "Notes") +
+        navrow("#tags", "Skills"),
     ) +
     group(
       "Course paths",
-      paths.map((p) => navrow("#" + p.courses[0].id, p.title, p.icon)).join(""),
+      paths.map((p) => navrow("#" + p.courses[0].id, p.title)).join(""),
     ) +
     group(
       "Browse",
-      navrow("#network", "Network", 36) +
-        navrow("#work", "Project index", 3, projects.length) +
-        navrow("#skill-index", "Skill index", 10, skills.size) +
-        navrow("#favorites", "Favorites", 6, stars.size),
+      navrow("#network", "Network") +
+        navrow("#work", "Project index", projects.length) +
+        navrow("#skill-index", "Skill index", skills.size) +
+        navrow("#favorites", "Favorites", stars.size),
     ) +
     group("Recently viewed", '<div id="recent"></div>');
 }
@@ -185,7 +184,7 @@ function recent() {
     Array.from(seen)
       .reverse()
       .slice(0, 3)
-      .map((id) => navrow("#" + id, items.get(id).short, pictures[id]))
+      .map((id) => navrow("#" + id, items.get(id).short))
       .join("") || '<div class="disk">Open a project to add it here.</div>';
   $("#recent").closest(".group").hidden = !seen.size;
   $('a.nav[href="#favorites"] small').textContent = stars.size;
@@ -202,8 +201,8 @@ function maximize(on) {
   b.setAttribute("aria-label", b.title);
   graph?.resize();
 }
-function updateStatus(text, n = 34) {
-  $("#status").innerHTML = icon(n, 16) + "<b>" + esc(text) + "</b>";
+function updateStatus(text) {
+  $("#status").textContent = text;
 }
 function favorite(i, compact = false) {
   return (
@@ -245,8 +244,7 @@ function showField(b) {
         .map((i) =>
           route(
             i.id,
-            icon(pictures[i.id], 24) +
-              "<span>" +
+            "<span>" +
               esc(i.title) +
               "<small>" +
               esc(i.role) +
@@ -324,8 +322,7 @@ function showSkill(skill) {
         .map((i) =>
           route(
             i.id,
-            icon(pictures[i.id], 24) +
-              "<span>" +
+            "<span>" +
               esc(i.title) +
               "<small>" +
               esc(parent.get(i.id).title) +
@@ -376,11 +373,7 @@ function skillIndex() {
       .map(
         (s) =>
           "<tr><td>" +
-          route(
-            s.id,
-            icon(s.projects.length > 1 ? 6 : 4, 18) + esc(s.name),
-            "fielditem",
-          ) +
+          route(s.id, esc(s.name), "fielditem") +
           "</td><td>" +
           s.projects
             .map((id) => route(id, esc(items.get(id).short)))
@@ -389,7 +382,7 @@ function skillIndex() {
       )
       .join("") +
     "</tbody></table>";
-  updateStatus(rows.length + " skills", 10);
+  updateStatus(rows.length + " skills");
 }
 function indexView() {
   const fav = current === "favorites";
@@ -491,11 +484,7 @@ function indexView() {
           .map(
             (i) =>
               "<tr><td>" +
-              route(
-                i.id,
-                icon(pictures[i.id], 24) + esc(i.title),
-                "fielditem",
-              ) +
+              route(i.id, esc(i.title), "fielditem") +
               "</td><td>" +
               route(parent.get(i.id).id, esc(parent.get(i.id).title)) +
               "</td><td>" +
@@ -524,7 +513,7 @@ function indexView() {
     indexView();
     $("#order").focus();
   };
-  updateStatus(rows.length + " " + (rows.length === 1 ? "item" : "items"), 3);
+  updateStatus(rows.length + " " + (rows.length === 1 ? "item" : "items"));
 }
 const road = $("#road");
 const wireLayer = '<svg class="wires" aria-hidden="true"></svg>';
@@ -739,7 +728,7 @@ function reading(model) {
       '<div class="readerLine intro"><span id="treeHint"><b>' +
       esc(course.code + " · " + course.title) +
       "</b> Select a concept to see its projects, then a project to reveal its skills.</span>" +
-      route("note-" + course.id, icon(10, 16) + " Notes", "readMore") +
+      route("note-" + course.id, "Notes", "readMore") +
       "</div>"
     );
   }
@@ -769,7 +758,7 @@ function reading(model) {
     '<span id="treeHint">' +
     text +
     "</span>" +
-    route("note-" + c.id, icon(10, 16) + " Notes", "readMore") +
+    route("note-" + c.id, "Notes", "readMore") +
     '<button class="openNotes" aria-expanded="false" aria-controls="projectNotes">' +
     esc(i.short) +
     " +</button></div>" +
@@ -857,7 +846,7 @@ function trace(el) {
     else info.innerHTML = info.dataset.original;
     info.scrollTop = 0;
   }
-  updateStatus(el?.dataset.hint || $("#pathbar .mapHint").textContent, 20);
+  updateStatus(el?.dataset.hint || $("#pathbar .mapHint").textContent);
 }
 function showCourses(course) {
   tree = treeModel(
@@ -1003,7 +992,7 @@ function showCourses(course) {
     !active,
     anchor?.matches(".course"),
   );
-  updateStatus(hint, 20);
+  updateStatus(hint);
 }
 
 const personal = $("#personal");
@@ -1064,15 +1053,6 @@ const filterProjects = () => {
     : "No matches. Try a different search or choose All.";
 };
 $("#lookup").oninput = filterProjects;
-const portrait = $(".portrait");
-function backupPortrait() {
-  portrait.onerror = null;
-  portrait.src = "assets/hero.png";
-  portrait.style.objectFit = "contain";
-  portrait.alt = "Dobromir’s pixel computer";
-}
-portrait.onerror = backupPortrait;
-if (portrait.complete && !portrait.naturalWidth) backupPortrait();
 // Small interactive examples from the catalog. The workbench stays local.
 const demo = $("#demo");
 let toolNumber = 0,
@@ -1337,8 +1317,7 @@ personal.addEventListener(
   { passive: true },
 );
 function showWebsite(page) {
-  $("#where").textContent =
-    page.dataset.view === "home" ? "Portfolio" : page.dataset.title;
+  $("#where").textContent = page.dataset.title;
   personal.classList.toggle("cover", page.dataset.view === "home");
   $("#quickSearch").value = "";
   $("#matches").hidden = true;
@@ -1355,11 +1334,6 @@ function showWebsite(page) {
       ? "Software and research"
       : page.dataset.title);
   if (page.dataset.view === "projects") filterProjects();
-  if (page.dataset.view.startsWith("project-")) {
-    const key = page.dataset.view.slice(8);
-    const medal = page.querySelector("h2 .i");
-    if (medal) medal.style.setProperty("--i", pictures[key]);
-  }
   mountFigure(page);
   readingPosition = history.state?.pos ?? 0;
   personal.scrollTop = positions.get(readingPosition) || 0;
@@ -1446,15 +1420,13 @@ function render(searching = false) {
     ...(current === "tree" ? [] : [current]),
   ];
   $(".crumbs").innerHTML =
-    icon(34, 18) +
     path
       .map((key, i) => route(key, i ? esc(title(key)) : "Home"))
       .join('<span class="gt">›</span>') +
     (current === "tree" ? '<span class="gt">›</span>Skill tree' : "");
   const swap = $("#switch");
   swap.href = list ? "#tree" : "#work";
-  swap.innerHTML =
-    icon(list ? 20 : 3, 19) + (list ? "Skill tree" : "Project index");
+  swap.textContent = list ? "Skill tree" : "Project index";
   $("#address").hidden = !list;
   $("#applet").hidden = list;
   listing.hidden = !list;
@@ -1486,7 +1458,7 @@ function render(searching = false) {
   else if (skills.has(current)) showSkill(skills.get(current));
   else if (current === "about") showAbout();
   else inspector.replaceChildren();
-  updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
+  updateStatus(title(current));
   graph.show(current, new URLSearchParams(params).get("view"));
 }
 function go(hash, replace = false, searching = false) {
@@ -1683,9 +1655,6 @@ window.onpopstate = () => {
   render();
 };
 history.replaceState({ pos: 0 }, "", location.href);
-$$("[data-i]").forEach(
-  (i) => (i.outerHTML = icon(i.dataset.i, i.dataset.size)),
-);
 app.hidden = false;
 const smallScreen = matchMedia("(max-width:940px)");
 function searchHint() {
@@ -1712,10 +1681,8 @@ graph = makeGraph(network, {
             : node.kind === "project"
               ? items.get(node.id).skills.join(", ")
               : fields.get(node.id).items.length + " projects and roles"),
-        pictures[node.id] ?? folder[node.id] ?? 20,
       );
-    else
-      updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
+    else updateStatus(title(current));
   },
 });
 render();

@@ -1,4 +1,4 @@
-import { router } from "./routes.js?v=orbit8";
+import { router } from "./routes.js?v=simple9";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.

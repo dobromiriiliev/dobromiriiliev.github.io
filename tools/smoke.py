@@ -26,6 +26,14 @@ def check():
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.goto(f"http://127.0.0.1:{server.server_port}/")
             p.locator(".welcome").wait_for()
+            portrait = p.locator(".portrait")
+            assert portrait.get_attribute("src") == "assets/channel.webp"
+            assert portrait.is_visible() and portrait.evaluate(
+                "img => img.naturalWidth > 0"
+            )
+            assert not p.locator(
+                ".mast .i, .folioPage h2 .i, .selectedWork .i, #nav .i"
+            ).count()
             assert (
                 p.locator('.folioPage[data-section="projects"]').count()
                 == len(ITEMS) + 1

@@ -48,9 +48,6 @@ body:has(#personal:not([hidden])) {
   outline: 2px dashed #ffe08d;
   outline-offset: 3px;
 }
-#personal .i {
-  --s: 21px;
-}
 .folioWrap {
   margin: clamp(10px, 2vw, 34px) auto;
   width: min(calc(100% - 56px), 1180px);
@@ -86,9 +83,6 @@ body:has(#personal:not([hidden])) {
   color: #fff;
   white-space: nowrap;
 }
-#personal .brand .i {
-  --s: 25px;
-}
 .location {
   border-left: 1px solid #4e6681;
   padding-left: 15px;
@@ -115,9 +109,6 @@ body:has(#personal:not([hidden])) {
 }
 .quick kbd {
   color: #9db4d5;
-}
-#personal .quick .i {
-  --s: 18px;
 }
 #quickSearch {
   width: 100%;
@@ -211,20 +202,6 @@ body:has(#personal:not([hidden])) {
 .skyline > div {
   transform: translateY(-6px);
 }
-#personal .crt {
-  position: absolute;
-  bottom: 4%;
-  height: 92%;
-  right: 4%;
-}
-.crt img {
-  height: 100%;
-  width: auto;
-  image-rendering: pixelated;
-}
-.crt:hover img {
-  translate: 0 -3px;
-}
 .folioDesk {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr);
@@ -259,8 +236,7 @@ body:has(#personal:not([hidden])) {
 #personal .mast a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 9px 10px;
+  padding: 9px 14px;
   color: #cfdef4;
   border: 1px solid transparent;
   text-decoration: none;
@@ -303,9 +279,6 @@ body:has(#personal:not([hidden])) {
   letter-spacing: -0.025em;
   font-size: clamp(26px, 2.4vw, 34px);
   color: #f1f6ff;
-}
-#personal h2 .i {
-  --s: 30px;
 }
 #personal h3 {
   color: var(--gold);
@@ -434,10 +407,6 @@ body:has(#personal:not([hidden])) {
   font-size: 14px;
   background: linear-gradient(90deg, #113996, #126bc0);
 }
-#personal .benchTitle .i,
-.chooser .i {
-  --s: 19px;
-}
 .benchTitle span {
   margin-left: auto;
   font: 12px monospace;
@@ -479,9 +448,6 @@ body:has(#personal:not([hidden])) {
   background: #b6ceec;
   border-color: #203859 #fff #fff #203859;
   box-shadow: inset 1px 1px #5b7191;
-}
-#personal .chooser .i {
-  --s: 19px;
 }
 .demo {
   margin-top: 4px;
@@ -676,9 +642,6 @@ body:has(#personal:not([hidden])) {
     flex: none;
     gap: 7px;
   }
-  #personal .mast .i {
-    --s: 18px;
-  }
   .skyline {
     height: 130px;
   }
@@ -721,7 +684,8 @@ body:has(#personal:not([hidden])) {
   }
   .skyline .portrait {
     height: auto;
-    width: 17%;
+    width: min(19%, 88px);
+    flex: none;
     border: 2px solid white;
   }
   #personal .skyline h1 {
@@ -731,18 +695,8 @@ body:has(#personal:not([hidden])) {
       2px 3px #5396d4;
   }
   .skyline p {
-    font-size: clamp(10px, 2.3vw, 14px);
+    font-size: clamp(12px, 2.6vw, 14px);
     padding-top: 4px;
-  }
-  #personal .crt {
-    height: auto;
-    width: 20%;
-    right: 1%;
-    bottom: 5%;
-  }
-  .crt img {
-    height: auto;
-    width: 100%;
   }
   #personal .deskTitle {
     margin-top: 24px;
@@ -766,16 +720,13 @@ body:has(#personal:not([hidden])) {
   #personal .mast a {
     width: 25%;
     justify-content: center;
-    font-size: 12px;
-    padding: 9px 0;
+    font-size: clamp(12px, 3.4vw, 14px);
+    padding: 10px 0;
     gap: 4px;
   }
   #personal .mast a[href^="https:"],
   #personal .mast a[data-section="resume"] {
     display: none;
-  }
-  #personal .mast .i {
-    --s: 16px;
   }
   #personal .signoff {
     padding: 10px;
@@ -795,9 +746,6 @@ body:has(#personal:not([hidden])) {
   #personal .skyline h1 {
     font-size: 8.65vw;
   }
-  #personal .mast a {
-    font-size: 11px;
-  }
   #personal #chapters {
     padding: 18px 14px;
   }
@@ -805,9 +753,6 @@ body:has(#personal:not([hidden])) {
     gap: 5px;
   }
   #personal .quick kbd {
-    display: none;
-  }
-  #personal .mast a[data-section="experience"] .i {
     display: none;
   }
   #personal .deskTitle h3 {
@@ -828,9 +773,6 @@ body:has(#personal:not([hidden])) {
     font-size: 12px;
     margin-left: auto;
   }
-  #personal .mobileCV .i {
-    --s: 16px;
-  }
   #personal .quick {
     width: clamp(92px, 30%, 200px);
     margin-left: 5px;
@@ -847,9 +789,6 @@ body:has(#personal:not([hidden])) {
   }
 }
 @media (max-width: 365px) {
-  #personal .mobileCV .i {
-    display: none;
-  }
   #personal .brand {
     font-size: 13px;
   }
@@ -895,10 +834,6 @@ body:has(#personal:not([hidden])) {
   align-items: baseline;
   gap: 9px;
   padding-block: 10px;
-}
-#personal .continue .i {
-  align-self: flex-start;
-  margin-top: 3px;
 }
 #personal .peers {
   padding: 0;
@@ -1105,9 +1040,6 @@ body:has(#personal:not([hidden])) {
 #personal .worked {
   line-height: 1.68;
 }
-#personal .folioPage:not([data-view="home"]) h2 .i {
-  flex-shrink: 0;
-}
 #personal .location {
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1220,9 +1152,6 @@ body:has(#personal:not([hidden])) {
   #personal .chooser button {
     font-size: 12px;
   }
-  #personal .chooser .i {
-    --s: 15px;
-  }
 }
 
 /* The same desktop frame, title hierarchy and navigation for the portfolio
@@ -1237,6 +1166,7 @@ body:has(#personal:not([hidden])) {
   --subtype: #abc2dc;
   --highlight: #ffe08d;
 }
+#personal.cover .location,
 #personal:not(.cover) .skyline {
   display: none;
 }
@@ -1292,9 +1222,6 @@ body:has(#personal:not([hidden])) {
   margin-left: auto;
   min-height: 30px;
 }
-#personal .mobileCV .i {
-  --s: 17px;
-}
 #personal .quick {
   margin: 0;
 }
@@ -1312,9 +1239,6 @@ body:has(#personal:not([hidden])) {
     sans-serif;
   letter-spacing: -0.03em;
   margin-bottom: 16px;
-}
-#personal .folioPage h2 .i {
-  --s: 26px;
 }
 #personal .folioPage h4 {
   margin: 0;
@@ -1398,17 +1322,13 @@ body:has(#personal:not([hidden])) {
 }
 #personal .selectedWork li {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 144px;
+  grid-template-columns: minmax(0, 1fr) 144px;
   gap: 14px;
   align-items: start;
   padding: 18px 0;
 }
 #personal .selectedWork li + li {
   border-top: 1px solid #283e5a;
-}
-#personal .selectedWork .i {
-  --s: 28px;
-  margin-top: 2px;
 }
 #personal .selectedWork p,
 #personal .booklist p {
@@ -1487,7 +1407,7 @@ body:has(#personal:not([hidden])) {
     padding: 12px;
   }
   #personal .selectedWork li {
-    grid-template-columns: 28px minmax(0, 1fr) 130px;
+    grid-template-columns: minmax(0, 1fr) 130px;
   }
   #personal .skyline {
     height: 120px;
@@ -1501,11 +1421,11 @@ body:has(#personal:not([hidden])) {
     height: clamp(100px, 20vw, 124px);
   }
   #personal .skyline h1 {
-    font-size: 8.3vw;
+    font-size: min(10.4vw, 54px);
   }
   #personal .skyline p {
-    font-size: clamp(10px, 2.3vw, 14px);
-    max-width: 46vw;
+    font-size: clamp(12px, 2.6vw, 14px);
+    max-width: 71vw;
   }
   #personal .skyline > div {
     transform: none;
@@ -1528,9 +1448,6 @@ body:has(#personal:not([hidden])) {
     min-height: 34px;
     gap: 5px;
   }
-  #personal .introLinks .i {
-    --s: 17px;
-  }
   #personal .introLinks .openCV {
     padding: 8px 10px;
   }
@@ -1538,15 +1455,11 @@ body:has(#personal:not([hidden])) {
     display: none;
   }
   #personal .selectedWork li {
-    grid-template-columns: 22px 1fr;
-    gap: 9px 11px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
     padding: 16px 0;
   }
-  #personal .selectedWork .i {
-    --s: 22px;
-  }
   #personal .evidence {
-    grid-column: 2;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 6px 16px;
@@ -1582,12 +1495,6 @@ body:has(#personal:not([hidden])) {
   }
   #personal .introLinks .openCV {
     border-color: #68a7ea;
-  }
-  #personal .mobileCV .i {
-    display: none;
-  }
-  #personal .brand .i {
-    --s: 20px;
   }
   #personal .brand {
     gap: 5px;
@@ -1630,6 +1537,9 @@ body:has(#personal:not([hidden])) {
   gap: 8px;
   white-space: nowrap;
 }
+#bar .brand .shortHome {
+  display: none;
+}
 #bar .brand span,
 #bar .resume span {
   display: inline;
@@ -1640,6 +1550,14 @@ body:has(#personal:not([hidden])) {
   border: 0;
   padding: 3px;
   border-radius: 0;
+}
+#bar > button {
+  justify-content: center;
+  min-width: 30px;
+  color: var(--type);
+  font:
+    600 18px/1 Arial,
+    sans-serif;
 }
 #bar > button:not(:disabled):hover,
 #bar .toolbar:hover {
@@ -1888,13 +1806,15 @@ body:has(#personal:not([hidden])) {
   #bar .brand span {
     display: none;
   }
+  #bar .brand .shortHome {
+    display: inline;
+  }
   #bar .find {
     padding: 3px;
     flex-basis: 26%;
     gap: 2px;
   }
-  #bar .find kbd,
-  #bar .resume .i {
+  #bar .find kbd {
     display: none;
   }
   #bar .resume {
@@ -1937,9 +1857,6 @@ body:has(#personal:not([hidden])) {
   #app #mapReset {
     font-size: 18px;
   }
-  #bar .find .i {
-    display: none;
-  }
   #bar .find {
     padding-inline: 6px;
   }
@@ -1973,7 +1890,7 @@ body:has(#personal:not([hidden])) {
   display: none;
 }
 #app #nav .nav {
-  padding-inline: 7px;
+  padding-inline: 12px;
   gap: 9px;
 }
 #app #nav .navtext {
@@ -2129,9 +2046,6 @@ dialog .titlebar {
     0 0 6px #fff,
     0 0 6px #fff;
 }
-#personal .mast a .i {
-  flex-shrink: 0;
-}
 @media (max-width: 680px) {
   #app #listing {
     padding: 16px 10px;
@@ -2163,20 +2077,8 @@ dialog .titlebar {
   }
 }
 @media (max-width: 365px) {
-  #personal .brand .i {
-    display: none;
-  }
   #personal .quick {
     width: 30%;
-  }
-  #personal .skyline p {
-    max-width: 45vw;
-  }
-  #personal .mast a {
-    font-size: 11px;
-  }
-  #personal .mast .i {
-    display: none;
   }
 }
 
