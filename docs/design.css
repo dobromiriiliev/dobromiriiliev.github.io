@@ -1655,7 +1655,7 @@ body:has(noscript main) {
 .bloom .beadName {
   white-space: normal;
   width: max-content;
-  max-width: 164px;
+  max-width: 178px;
   padding: 2px 5px;
 }
 .bloom .above .beadName {

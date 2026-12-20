@@ -134,52 +134,80 @@ def profile(path=None):
     version = sha256((DOCS / "index.html").read_bytes()).hexdigest()[:12]
     lead = f"""# {NAME}
 
-{BIO}
+I study computer science at Georgia Tech. At the Georgia Tech Research Institute, I simulate molecular spectra and test radar simulations. I’ve also worked on document search at [IBM]({WEB}#project-ibm) and numerical reproducibility at [Sandia]({WEB}#project-sandia).
 
 [**Portfolio**]({WEB}) · [**Résumé (PDF)**]({WEB}{PDF}) · [Experience]({WEB}#experience) · [Projects]({WEB}#projects) · [Research]({WEB}#research) · [LinkedIn]({LINKEDIN})
 
-I work on molecular spectroscopy and radar simulation at the Georgia Tech Research Institute. I previously interned at [IBM]({WEB}#project-ibm) and [Sandia National Laboratories]({WEB}#project-sandia).
+## [Explore the 3D skill tree]({WEB}#tree)
 
-[**Explore my 3D skill tree**]({WEB}#tree) · [Replay Q-Scope]({WEB}#project-qscope) · [Try AtlasFS]({WEB}#project-atlasfs) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
+[Take a storage node offline in AtlasFS]({WEB}#cs1332?topic=cs1332-2&project=atlasfs) and watch the read move to another copy. Open another project to see where they share a skill. Drag to rotate the tree and its models together.
 
-[![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB}#tree)
-
-Select a project to try its 3D demo alongside the tree. Drag either view to rotate it. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
-
-| Path | Concepts |
-| --- | --- |
-"""
-    for branch in PATHS:
-        nodes = [f"[{c['title']}]({WEB}#{c['id']})" for c in branch["courses"]]
-        lead += f"| {branch['title']} | {' · '.join(nodes)} |\n"
-    if NEW:
-        lead += "\n## New public projects\n\n"
-        for project in NEW[:5]:
-            lead += f'- {li(project["id"])} · {", ".join(project["skills"][:3])} · [Repository]({project["links"][0][1]})\n'
-    lead += """
-
+[![AtlasFS growing from the keyed lookups branch in my 3D skill tree]({WEB}preview.png?v={version})]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)
 
 ## Selected work
 
 """
-    for key in ["qscope", "atlasfs", "zebrafish", "companion"]:
+    selected = [
+        (
+            "qscope",
+            "My team won the Georgia Tech Quantum Hackathon. Replay the seven experiments that located a change in a four-qubit system.",
+            "Replay the run",
+        ),
+        (
+            "zebrafish",
+            "We used the timing of zebrafish neural activity to control the motor on a submersible. Change the signal threshold to see which events count.",
+            "Try the model",
+        ),
+        (
+            "companion",
+            "I built 42 Manim scenes for the first chapter of MATH 1554. Move one equation and see why the solution stays put.",
+            "Try row reduction",
+        ),
+        (
+            "helix",
+            "I wrote a compiler that simplifies expressions before generating instructions. Step through the syntax tree for 2 + 3 × 4.",
+            "Fold the expression",
+        ),
+    ]
+    for key, desc, action in selected:
         i = ITEMS[key]
-        lead += f'**{li(key)}** — {i["summary"]}'
-        if i["links"]:
-            lead += " " + " · ".join(
-                f"[{label}]({url})" for label, url in i["links"][:2]
-            )
-        lead += "\n\n"
-    lead += "## Project folders\n\n| Field | Projects and experience |\n| --- | --- |\n"
-    for b in BRANCHES:
-        links = " · ".join(li(i["id"], i["short"]) for i in b["items"])
-        lead += f'| [{b["title"]}]({WEB}#{b["id"]}) | {links} |\n'
+        refs = [f"[{action}]({WEB}#project-{key})"]
+        refs += [f"[{label}]({url})" for label, url in i["links"][:2]]
+        lead += f"**{li(key)}** · {desc}\n\n" + " · ".join(refs) + "\n\n"
+    if NEW:
+        lead += "## New public projects\n\n"
+        for project in NEW[:5]:
+            lead += f'- {li(project["id"])} · {", ".join(project["skills"][:3])} · [Repository]({project["links"][0][1]})\n'
     lead += f"""
 ## Publication
 
 A. Goyal, D. Iliev and R. Guardado. [{PAPER_TITLE}]({PAPER}). *IEEE Underwater Technology*, 2025.
 
-[More about me]({WEB}#about) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
+<details>
+<summary>Browse projects and experience by field</summary>
+
+| Field | Projects and experience |
+| --- | --- |
+"""
+    for b in BRANCHES:
+        links = " · ".join(li(i["id"], i["short"]) for i in b["items"])
+        lead += f'| [{b["title"]}]({WEB}#{b["id"]}) | {links} |\n'
+    lead += """
+</details>
+
+<details>
+<summary>Explore the Georgia Tech courses behind the tree</summary>
+
+| Path | Courses |
+| --- | --- |
+"""
+    for branch in PATHS:
+        nodes = [f"[{c['title']}]({WEB}#{c['id']})" for c in branch["courses"]]
+        lead += f"| {branch['title']} | {' · '.join(nodes)} |\n"
+    lead += f"""
+</details>
+
+[Skills]({WEB}#tags) · [Course notes]({WEB}#notes) · [Writeups]({WEB}#writeups) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
 """
     (DOCS / "github-profile.md").write_text(lead)
     if path is None:

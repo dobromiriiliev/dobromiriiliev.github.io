@@ -1,4 +1,4 @@
-import { router } from "./routes.js?v=inline12";
+import { router } from "./routes.js?v=sprout13";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
@@ -83,6 +83,16 @@ function project(world, matrix, flying, focus) {
     const x = q.x * factor,
       y = q.y * factor;
     const n = { ...entry, x, y, depth: q.z };
+    if (entry.model) {
+      // Move with the parent even when a collision shifted the parent.
+      const parent = placed.get(entry.anchor);
+      if (parent) {
+        n.x += parent.x - parent.rawX;
+        n.y += parent.y - parent.rawY;
+      }
+    }
+    n.rawX = x;
+    n.rawY = y;
     if (flying) {
       placed.set(n.id, n);
       continue;
@@ -98,15 +108,15 @@ function project(world, matrix, flying, focus) {
           py + n.down > other.y - other.up - gap &&
           py - n.up < other.y + other.down + gap,
       );
-    if (collides(x, y)) {
+    if (collides(n.x, n.y)) {
       const source = placed.get(entry.anchor);
       const preferred = Math.atan2(y - (source?.y || 0), x - (source?.x || 0));
       search: for (let r = 8; ; r += 8) {
         for (let j = 0; j < 24; j++) {
           const angle =
             preferred + (Math.ceil(j / 2) * (j % 2 ? 1 : -1) * tau) / 24;
-          const px = x + r * Math.cos(angle),
-            py = y + r * Math.sin(angle);
+          const px = n.x + r * Math.cos(angle),
+            py = n.y + r * Math.sin(angle);
           if (!collides(px, py)) {
             n.x = px;
             n.y = py;
@@ -185,6 +195,7 @@ function drawEdges(layer, placed, spatial) {
       const p = placed.get(key);
       if (!p) continue;
       const hot =
+        n.model ||
         n.el.matches(".joint,.tech.chosen") ||
         p.el.matches(".joint,.term.chosen");
       const color = hot
@@ -193,10 +204,12 @@ function drawEdges(layer, placed, spatial) {
           ? p.color
           : n.color;
       const lit =
-        n.el.matches(".chosen,.joint") || p.el.matches(".term.chosen");
+        n.model ||
+        n.el.matches(".chosen,.joint") ||
+        p.el.matches(".term.chosen");
       const cls =
         (lit ? "glow " : "") +
-        (n.base ? "trunk" : "twig") +
+        (n.model ? "modelStem" : n.base ? "trunk" : "twig") +
         (n.el.matches(".guest") ? " extra" : "");
       const path = route(p, n, branchArc(p, n, spatial));
       const d = path
@@ -303,7 +316,7 @@ function growBranches(layer, links, oldKeys, focus, spatial) {
     siblings.set(job.p.id, count + 1);
     job.delay = (arrival.get(job.p.id) || 0) + Math.min(6, count) * 32;
     job.owns = tips.get(job.n.id) === job;
-    job.duration = job.owns ? 440 : 380;
+    job.duration = job.n.model ? 575 : job.owns ? 440 : 380;
     if (job.owns) arrival.set(job.n.id, job.delay + job.duration * 0.86);
     job.at = trajectory(job.path, spatial);
     job.length = job.el.lastElementChild.getTotalLength();
@@ -357,11 +370,89 @@ function growBranches(layer, links, oldKeys, focus, spatial) {
   return stop;
 }
 
+// Choose a free site once, then unproject it. The model keeps these world
+// coordinates for every subsequent drag. A portrait screen favors a short
+// vertical stem so the diagram and its parent both fit at a readable size.
+function plantModel(n, placed, compact) {
+  const matrix = defaultPose();
+  const projected = project(placed, matrix, false);
+  const parent = projected.get(n.anchor);
+  const spots = [...projected.values()];
+  let best = Infinity,
+    pos;
+  const slack = compact ? 48 : 26;
+  for (let r = 176; r < best; r += 16) {
+    for (let i = 0; i < 32; i++) {
+      const angle = (tau * i) / 32;
+      const dx = r * Math.cos(angle),
+        dy = r * Math.sin(angle);
+      if (compact && Math.abs(dx) > 118) continue;
+      const x = parent.x + dx,
+        y = parent.y + dy;
+      const score =
+        r +
+        (compact ? Math.abs(dx) * 0.55 : Math.abs(dy) * 0.38) +
+        (dy < 0 ? 20 : 0);
+      if (score >= best) continue;
+      if (
+        spots.some(
+          (p) =>
+            Math.abs(x - p.x) < n.half + p.half + slack &&
+            y + n.down > p.y - p.up - slack &&
+            y - n.up < p.y + p.down + slack,
+        )
+      )
+        continue;
+      const z = parent.depth + 115;
+      const k = perspective(z);
+      pos = new Vector3((parent.rawX + dx) / k, (parent.rawY + dy) / k, z);
+      best = score;
+    }
+  }
+  const q = pos.applyMatrix4(matrix.invert());
+  Object.assign(n, { x: q.x, y: q.y, z: q.z, source: n.anchor });
+}
+
+// Flat mode uses the original map plane. Leave every course and skill
+// fixed and reserve new footprints for the models on this plane.
+function flatMap(world) {
+  const placed = new Map([...world].filter(([, n]) => !n.model));
+  for (const n of world.values()) {
+    if (!n.model) continue;
+    const p = placed.get(n.anchor);
+    placed.set(n.id, { ...n, ...sprout(n, p, placed, []), depth: 0 });
+  }
+  return placed;
+}
+
 export function grow(canvas, previous) {
   const placed = new Map(),
     fresh = [];
-  for (const el of canvas.querySelectorAll(".bead")) {
+  for (const el of canvas.querySelectorAll(".bead,.modelBranch")) {
     const id = el.dataset.point;
+    if (el.classList.contains("modelBranch")) {
+      const anchor = el.dataset.from,
+        old = previous.get(id);
+      const n = {
+        el,
+        id,
+        anchor,
+        model: true,
+        base: false,
+        level: 6,
+        half: el.offsetWidth / 2 + 6,
+        up: 106,
+        down: el.offsetHeight - 94,
+        depth: 0,
+        z: 513,
+        color: "#ffe475",
+      };
+      if (old) {
+        Object.assign(n, { x: old.x, y: old.y, z: old.z });
+        placed.set(id, n);
+      } else fresh.push(n);
+      continue;
+    }
     const label = el.querySelector(".beadName");
     const r = el.offsetWidth / 2;
     const n = {
@@ -408,12 +499,17 @@ export function grow(canvas, previous) {
   const fans = new Map();
   // Place each generation after its parents, including the projects that
   // appear at the end of a shared skill's extra links.
-  for (const n of fresh) {
+  for (const n of fresh.sort((a, b) => Number(!!a.model) - Number(!!b.model))) {
     const parents = parentsOf(n.el)
       .map((key) => placed.get(key))
       .filter(Boolean);
     const [parent] = parents;
     if (!parent) throw new Error("Unattached tree node " + n.id);
+    if (n.model) {
+      plantModel(n, placed, canvas.parentElement.clientWidth < 690);
+      placed.set(n.id, n);
+      continue;
+    }
     if (!fans.has(parent)) fans.set(parent, []);
     // New shared nodes start near the mean of all their parents.
     // A node that gains a second parent later stays at its original anchor.
@@ -495,11 +591,30 @@ export function camera(canvas, controls, reduced) {
     spatial = true,
     stopMotion = () => {},
     edgeKeys = new Set(),
+    explicitFit = false,
     panning = false,
     pose = defaultPose(),
     orbit,
     repaint;
   const wires = canvas.querySelector(".wires");
+  // The studio uses Y up, the map uses Y down. Convert the same tree
+  // rotation to model coordinates without applying the orbit pivot twice.
+  const flip = new Matrix4().makeScale(1, -1, 1),
+    initialInverse = defaultPose().invert();
+  function modelView(n, rotation) {
+    const center = perspective(n.depth);
+    return {
+      rotation,
+      project(v, unit) {
+        if (!spatial) return 1;
+        const scale = perspective(n.depth + v.z * unit);
+        const shift = (1 / center - 1 / scale) / unit;
+        v.x += n.x * shift;
+        v.y -= n.y * shift;
+        return scale;
+      },
+    };
+  }
   function describe() {
     depth.setAttribute("aria-pressed", spatial);
     pan.setAttribute("aria-pressed", panning || !spatial);
@@ -527,8 +642,17 @@ export function camera(canvas, controls, reduced) {
     stopMotion();
     stopMotion = () => {};
     const key = target?.id;
-    points = spatial ? project(world, pose, flying, key) : world;
+    points = spatial ? project(world, pose, flying, key) : flatMap(world);
+    const rotation = spatial
+      ? flip
+          .clone()
+          .multiply(pose)
+          .multiply(initialInverse)
+          .multiply(flip)
+          .setPosition(0, 0, 0)
+      : new Matrix4();
     for (const n of points.values()) {
+      if (n.model) n.el.orientModel(modelView(n, rotation));
       n.el.classList.toggle("above", !!n.above);
       n.el.classList.toggle("axisNode", spatial && n.id === key);
       n.el.classList.toggle("occluded", !!n.occluded);
@@ -555,8 +679,12 @@ export function camera(canvas, controls, reduced) {
       return;
     }
     const links = drawEdges(wires, points, spatial);
-    if (animate && !reduced.matches)
-      stopMotion = growBranches(wires, links, edgeKeys, key, spatial);
+    if (!reduced.matches) {
+      const old = animate
+        ? edgeKeys
+        : new Set(links.filter((l) => !l.n.model).map((l) => l.key));
+      stopMotion = growBranches(wires, links, old, key, spatial);
+    }
     edgeKeys = new Set(links.map((e) => e.key));
     // Highlighting changes SVG paint order. Bind each animation to its path first.
     controls.onLayout?.();
@@ -612,6 +740,7 @@ export function camera(canvas, controls, reduced) {
     describe();
     orient();
     if (mode === "fit") fitAll(false);
+    else if (mode === "model") seeModel(false);
     else if (mode === "start") home(false);
     else pin(at);
   };
@@ -673,7 +802,51 @@ export function camera(canvas, controls, reduced) {
     mode = "fit";
     frame([...points.values()], smooth);
   }
+  function modelGroup() {
+    const model = [...points.values()].find(
+      (n) => n.model && n.el.classList.contains("current"),
+    );
+    if (!model) return;
+    const parent = points.get(model.anchor);
+    if (!parent) return;
+    const nearby = [model, parent];
+    if (target && !nearby.includes(target) && width > 680) nearby.push(target);
+    return nearby;
+  }
+  function seeModel(smooth, compare = true) {
+    const nearby = modelGroup();
+    if (!nearby) return false;
+    mode = "model";
+    const [, parent] = nearby;
+    if (compare && width > 700) {
+      const others = [...points.values()].filter(
+        (n) => n.model && !nearby.includes(n),
+      );
+      for (const model of others) {
+        const pair = [model, points.get(model.anchor)];
+        const b = bounds([...nearby, ...pair]);
+        if (
+          b.right - b.left < (width - 32) / 0.52 &&
+          b.bottom - b.top < (height - 32) / 0.52
+        )
+          nearby.push(...pair);
+      }
+    }
+    const extras = [...points.values()].filter(
+      (n) =>
+        (n.level === 5 && parentsOf(n.el).includes(parent.id)) ||
+        parentsOf(parent.el).includes(n.id),
+    );
+    for (const n of extras) {
+      const b = bounds([...nearby, n]);
+      if (b.right - b.left < width / 0.84 && b.bottom - b.top < height / 0.84)
+        nearby.push(n);
+    }
+    frame(nearby, smooth, 1.38);
+    return true;
+  }
   function closeUp(smooth) {
+    if (seeModel(smooth, false)) return;
     if (!target) return fitAll(smooth);
     mode = "manual";
     const keys = new Set([target.id]);
@@ -703,6 +876,7 @@ export function camera(canvas, controls, reduced) {
     width = w;
     height = h;
     if (mode === "manual") paint();
+    else if (mode === "model" && seeModel(false)) return;
     else if (mode === "fit") fitAll(false);
     else home(false);
   }
@@ -725,13 +899,26 @@ export function camera(canvas, controls, reduced) {
       view.classList.remove("turning");
     }
     const first = !points.size;
+    const newModel = [...nodes.values()].some(
+      (n) => n.model && n.el.classList.contains("current") && !world.has(n.id),
+    );
     world = nodes;
     target = nodes.get(focus);
     orient(!first);
     branch.hidden = !target;
     resize();
     if (reset) {
+      explicitFit = false;
       if (!closingLast || mode !== "manual") home(!first);
+      return;
+    }
+    if (
+      (first || (newModel && !(mode === "fit" && explicitFit))) &&
+      seeModel(!first)
+    )
+      return;
+    if (mode === "model") {
+      if (!modelGroup()) mode = "manual";
       return;
     }
     if (first) {
@@ -786,6 +973,7 @@ export function camera(canvas, controls, reduced) {
     if (!e.target.closest("a") || moved) e.preventDefault();
   };
   view.onpointerdown = (e) => {
+    if (e.target.closest("button,select,input,.liveTools,.modelLink")) return;
     if (e.button < 0 || e.button > 2) return;
     if (e.button === 1) e.preventDefault();
     if (!fingers.size) {
@@ -840,6 +1028,7 @@ export function camera(canvas, controls, reduced) {
   view.addEventListener(
     "click",
     (e) => {
+      if (e.target.closest("button,select,input,.liveTools,.modelLink")) return;
       if (moved && e.detail) {
         e.preventDefault();
         e.stopPropagation();
@@ -848,6 +1037,7 @@ export function camera(canvas, controls, reduced) {
     true,
   );
   view.onkeydown = (e) => {
+    if (e.target.closest("button,select,input,.liveTools,.modelLink")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (spatial && e.shiftKey && e.key.startsWith("Arrow") && !fingers.size) {
       e.preventDefault();
@@ -895,7 +1085,10 @@ export function camera(canvas, controls, reduced) {
   });
   minus.onclick = () => zoom(0.8);
   plus.onclick = () => zoom(1.25);
-  fit.onclick = () => fitAll(true);
+  fit.onclick = () => {
+    explicitFit = true;
+    fitAll(true);
+  };
   branch.onclick = () => closeUp(true);
   // A path link inspects an ancestor without collapsing the branch.
   function center(id) {

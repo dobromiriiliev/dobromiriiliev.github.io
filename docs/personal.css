@@ -2159,77 +2159,29 @@ dialog .titlebar {
   }
 }
 
-/* A branch and its demonstration have independent cameras and hit regions. */
-#stage {
-  container-name: stage;
-}
-#road {
-  --demo-width: clamp(304px, 31cqw, 420px);
-}
-#road:has(.treeDemo:not([hidden])) .treeView {
-  right: var(--demo-width);
-}
-.treeDemo {
-  position: absolute;
-  inset: 0 0 var(--bar) auto;
-  width: var(--demo-width);
-  border-left: 1px solid #48638b;
-  background: #0e1c33;
-  color: #eff5ff;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.dockTitle,
+/* Shared project controls. The tree supplies its own camera and layout. */
 .liveTitle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.dockTitle {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 8px 14px;
-  background: #192f50;
-  font:
-    600 15px/1.35 DM,
-    Arial,
-    sans-serif;
-}
-.dockTitle a,
-.dockTitle button,
-.showDemo,
 .liveTitle button {
   color: #8ce5ee;
-}
-.dockTitle a {
-  text-decoration: none;
-}
-.dockTitle a:hover,
-.showDemo:hover,
-.dockTitle button:hover,
-.liveTitle button:hover {
-  text-decoration: underline;
-}
-.dockTitle button,
-.liveTitle button {
   flex: none;
   font-size: 14px;
   padding: 4px 0;
 }
-.dockBody,
-.panelDemo,
+.liveTitle button:hover {
+  text-decoration: underline;
+}
 .projectDemo {
   container-type: inline-size;
 }
 .projectDemo:not(:empty) {
   margin-block: 12px 24px;
 }
-.panelDemo:not(:empty) {
-  margin-block: 12px;
-}
+
 .liveDemo {
   border: 1px solid #416182;
   color: #eaf3ff;
@@ -2241,9 +2193,7 @@ dialog .titlebar {
   user-select: text;
   -webkit-user-select: text;
 }
-.treeDemo .liveDemo {
-  border: 0;
-}
+
 .liveTitle {
   padding: 7px 16px;
   border-bottom: 1px solid #324d6e;
@@ -2390,139 +2340,141 @@ dialog .titlebar {
     padding: 11px 12px;
   }
 }
-@container stage (max-width: 799px) {
-  #road {
-    --dock-height: min(48cqh, 385px);
-  }
-  #road:has(.treeDemo:not([hidden])) .treeView {
-    right: 0;
-    bottom: calc(var(--bar) + var(--dock-height));
-  }
-  .treeDemo {
-    inset: auto 0 var(--bar);
-    width: auto;
-    height: var(--dock-height);
-    border-left: none;
-    border-top: 1px solid #48638b;
-  }
-  .dockTitle {
-    padding: 3px 11px;
-    font-size: 14px;
-  }
-  .dockTitle button {
-    font-size: 13px;
-    min-height: 27px;
-  }
-  .treeDemo .liveTitle {
-    padding-block: 0;
-  }
-  .treeDemo .livePlot canvas {
-    max-height: min(21cqh, 178px);
-    object-fit: contain;
-  }
-  .treeDemo .liveReading {
-    padding: 8px 11px;
-  }
-  .treeDemo .liveTools {
-    padding-block: 6px;
-  }
-  .treeDemo .liveReading b:not(:empty) {
-    margin-bottom: 1px;
-  }
-}
-@container (max-width:769px) {
-  .readerLine:has(.showDemo:not([hidden])) .showDemo {
-    grid-row: 2;
-    grid-column: 1/3;
-    justify-self: start;
-    margin-left: 30px;
-  }
-  .readerLine:has(.showDemo:not([hidden])) .readMore {
-    grid-row: 2;
-    grid-column: 2;
-    justify-self: end;
-  }
-  .readerLine:has(.showDemo:not([hidden])) .openNotes {
-    grid-row: 2;
-  }
-}
-@container stage (min-width:470px) and (max-width:799px) {
-  .treeDemo .liveDemo {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-  }
-  .treeDemo .livePlot {
-    grid-column: 1;
-    grid-row: 1/4;
-  }
-  .treeDemo .liveTitle,
-  .treeDemo .liveTools,
-  .treeDemo .liveReading {
-    grid-column: 2;
-  }
-  .treeDemo .liveReading {
-    font-size: 14px;
-  }
-}
-.dockContext:not(:empty) {
-  padding: 2px 13px 20px;
-  font:
-    500 14px/1.45 DM,
-    Arial,
-    sans-serif;
-  color: #d9e8fc;
-  user-select: text;
-  -webkit-user-select: text;
-}
-.dockContext b {
-  display: block;
-  margin: 8px 0 3px;
-  padding-top: 13px;
-  border-top: 1px dotted #50749b;
-  color: #f5f9ff;
-}
-.dockContext p {
-  margin: 5px 0;
-}
-.dockContext a {
-  color: #85e4df;
-  text-decoration: none;
-}
-.dockContext a:hover {
-  text-decoration: underline;
-}
-@container (max-width: 469px) {
-  #road:has(.treeDemo:not([hidden])) {
-    --bar: 38px;
-  }
-  #road:has(.treeDemo:not([hidden])) .readerLine:not(.intro) {
-    display: flex;
-    justify-content: space-between;
-    padding-block: 3px;
-  }
-  #road:has(.treeDemo:not([hidden])) #treeHint {
-    display: none;
-  }
-  #road:has(.treeDemo:not([hidden])) .openNotes {
-    max-width: 55%;
-  }
-  #road:has(.treeDemo:not([hidden])) .readerLine .readMore {
-    margin-left: auto;
-  }
-  #road .liveTitle strong {
-    font-size: 14px;
-  }
-  .livePlot span {
-    font-size: 10px;
-  }
-}
-
 #personal .story .chapter .demoIntro {
   font-size: clamp(15px, 1.14vw, 17px);
   margin: 12px 0;
   line-height: 1.45;
 }
-#app .treeDemo .livePlot span {
-  font-size: 11px;
+/* The diagram is centered on the end of its stem. Its controls follow
+   that projection, and always face the reader. */
+.garden .modelBranch {
+  position: absolute;
+  width: 384px;
+  margin: -100px 0 0 -192px;
+  transform-origin: 192px 100px;
+  scale: var(--bud, 1);
+  color: #edf6ff;
+  --tone: #ffe475;
+}
+.modelBranch.sprouting {
+  pointer-events: none;
+}
+.modelBranch .liveDemo {
+  background: none;
+  border: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  font-size: 15px;
+}
+.modelBranch .livePlot {
+  background: radial-gradient(
+    ellipse closest-side,
+    #122856 2%,
+    #142e61af 54%,
+    transparent 100%
+  );
+}
+.modelBranch .livePlot canvas {
+  cursor: inherit;
+  height: 200px;
+  width: 384px;
+}
+.modelBranch .liveTitle {
+  display: flex;
+  gap: 10px;
+  padding: 3px 5px 5px;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #d6e9fc;
+  border: none;
+  background: none;
+  text-shadow: 0 2px 2px #071b34;
+}
+.modelBranch .liveTitle strong {
+  font-size: 14px;
+  font-weight: 550;
+  flex: 1;
+  text-align: center;
+  line-height: 1.15;
+}
+.modelBranch .modelLink {
+  color: #ffe07c;
+  font-weight: 750;
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.modelBranch .modelLink:hover {
+  text-decoration: underline;
+}
+.modelBranch .liveTools {
+  padding: 0 2px;
+  margin: 0;
+  border: none;
+  background: none;
+  flex-wrap: wrap;
+}
+.modelBranch .liveTools button,
+.modelBranch .liveTools select {
+  min-height: 32px;
+  padding: 6px 4px;
+  border: 1px solid #547697;
+  background: #122b52;
+}
+.modelBranch .liveTools button[aria-pressed="true"] {
+  background: #15455b;
+  border-color: #71dfdf;
+}
+.modelBranch .liveTools button:hover {
+  background: #21578a;
+  border-color: #eee6a4;
+}
+.modelBranch .liveTools select {
+  max-width: 44%;
+  color: white;
+}
+.modelBranch .liveTools label {
+  padding: 0 5px;
+  gap: 8px;
+  font-size: 14px;
+}
+.modelBranch .liveTools output {
+  min-width: 30px;
+}
+.modelBranch .liveTitle button {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.modelBranch .liveReading {
+  text-align: center;
+  padding: 6px 0 0;
+  line-height: 1.3;
+  color: #ffdf8b;
+  font-size: 15px;
+}
+.modelBranch .liveReading span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.modelBranch .liveReading b:not(:empty) {
+  margin: 0;
+}
+.modelBranch.sprouting :is(.liveTitle, .liveTools, .liveReading) {
+  opacity: var(--caption, 0);
+}
+.treeView.turning .modelBranch.occluded {
+  opacity: 0.25;
+}
+.treeView.turning .modelBranch :is(.liveTitle, .liveTools, .liveReading) {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.garden .wires .modelStem {
+  stroke-width: 3.4;
+}
+.modelBranch:not(.current):not(:hover):not(:focus-within) {
+  opacity: 0.84;
 }

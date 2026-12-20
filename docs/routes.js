@@ -52,16 +52,24 @@ export function router(nodes, bounds) {
       for (let x = Math.ceil((x0 - left) / cell); x <= (x1 - left) / cell; x++)
         wall[y * w + x] = key;
   }
-  nodes.forEach(({ x, y, radius, half, labelTop, labelBottom }, i) => {
-    block(x - radius, y - radius, x + radius, y + radius, i + 1);
-    block(
-      x - half - 8,
-      y + labelTop - 7,
-      x + half + 8,
-      y + labelBottom + 8,
-      -1,
-    );
-  });
+  nodes.forEach(
+    ({ x, y, radius, half, labelTop, labelBottom, model, up, down }, i) => {
+      if (model) {
+        block(x - half - 5, y - up - 5, x + half + 5, y + down + 5, i + 1);
+        // A stem can meet its model, but can never cut through the controls.
+        block(x - half - 6, y + 90, x + half + 6, y + down + 6, -1);
+        return;
+      }
+      block(x - radius, y - radius, x + radius, y + radius, i + 1);
+      block(
+        x - half - 8,
+        y + labelTop - 7,
+        x + half + 8,
+        y + labelBottom + 8,
+        -1,
+      );
+    },
+  );
   block(left, top, left + (w - 1) * cell, top, -1);
   block(
     left,

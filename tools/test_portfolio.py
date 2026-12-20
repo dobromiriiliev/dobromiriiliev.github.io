@@ -298,24 +298,35 @@ def verify_browser(url, preview=False):
             page.locator(".liveTools button").nth(i).click()
             assert expected_read in page.locator(".liveReading").inner_text()
         go("cs1332?topic=cs1332-2&project=atlasfs")
-        assert "Read unavailable" in page.locator(".treeDemo .liveReading").inner_text()
-        assert "Keyed lookups" in page.locator(".dockContext").inner_text()
+        model = page.locator(".garden .modelBranch[data-model=atlasfs]")
+        assert model.count() == 1 and not page.locator(".treeDemo").count()
+        assert "Read unavailable" in model.locator(".liveReading").inner_text()
+        assert "Keyed lookups" in page.locator("#routeTrail").inner_text()
+        assert (
+            page.locator(
+                '.modelStem[data-start="p-atlasfs"][data-end="model-atlasfs"]'
+            ).count()
+            == 1
+        )
         before = render_signature()
-        viewer.press("ArrowRight")
+        initial = model.bounding_box()
+        viewer.press("Shift+ArrowRight")
         frame()
         assert render_signature() != before
-        saved = render_signature()
-        click(".dockTitle a")
-        assert render_signature() == saved
+        assert model.bounding_box() != initial
+        click(".modelLink")
+        assert (
+            "Read unavailable" in page.locator(".projectDemo .liveReading").inner_text()
+        )
         page.go_back()
         frame()
-        assert render_signature() == saved
-        click(".treeDemo .resetDemo")
-        click(".hideDemo")
-        assert not viewer.count()
-        click(".showDemo")
-        assert viewer.is_visible()
-        click(".dockTitle a")
+        assert render_signature() == before
+        click(".modelBranch .resetDemo")
+        click('.example[data-project="atlasfs"]')
+        assert not model.count()
+        click('.example[data-project="atlasfs"]')
+        assert model.is_visible()
+        click(".modelLink")
         assert page.url.endswith("#project-atlasfs")
         assert "Reading from A" in page.locator(".liveReading").inner_text()
         print(
@@ -362,7 +373,9 @@ def verify_browser(url, preview=False):
         page.mouse.move(0, 0)
         frame()
         if preview:
+            go("cs1332?topic=cs1332-2&project=atlasfs")
             page.screenshot(path=docs / "preview.png")
+            go("tree")
         assert page.locator(".course").count() == len(COURSES)
         verify_tree_clearance(page)
         verify_branch_motion(page)
@@ -447,6 +460,8 @@ def verify_browser(url, preview=False):
             click('.example[data-project="relayipc"]')
             assert page.locator(".course.chosen").count() == 2
             assert page.locator(".tech.joint[data-point=skill-linux]").count() == 1
+            assert page.locator(".garden .modelBranch").count() == 2
+            assert page.locator(".modelStem").count() == 2
             assert (
                 page.locator(
                     '.wires g[data-start="skill-linux"][data-end="p-relayipc"]'
@@ -480,8 +495,15 @@ def verify_browser(url, preview=False):
             pivot = '[data-point="cs2110-3"]'
             before = center(pivot)
             where = page.url
-            r = page.locator(".treeView").bounding_box()
-            x, y = r["x"] + r["width"] * 0.35, r["y"] + r["height"] * 0.35
+            # A drag over an actual model must turn every open model and
+            # the map together. Buttons and sliders retain their own input.
+            canvases = page.locator(".garden .modelBranch canvas")
+
+            def renders():
+                return canvases.evaluate_all("cs=>cs.map(c=>c.toDataURL())")
+
+            pixels = renders()
+            x, y = center('.modelBranch[data-model="atlasfs"] canvas')
             page.mouse.move(x, y)
             page.mouse.down()
             page.mouse.move(x + 70, y + 35, steps=4)
@@ -490,6 +512,7 @@ def verify_browser(url, preview=False):
             page.mouse.up()
             frame()
             assert page.url == where and positions() != tilted
+            assert len(pixels) == 2 and all(a != b for a, b in zip(pixels, renders()))
             assert max(abs(a - b) for a, b in zip(before, center(pivot))) < 1
             verify_tree_clearance(page)
             click("#mapFit")
@@ -594,9 +617,9 @@ def verify_browser(url, preview=False):
                 ) == {skill_id(name) for name in ITEMS[key]["skills"]}
                 if key != "club" and not ITEMS[key].get("auto"):
                     assert (
-                        page.locator(".treeDemo .liveDemo:visible").get_attribute(
-                            "data-demo-id"
-                        )
+                        page.locator(
+                            ".garden .modelBranch .liveDemo:visible"
+                        ).get_attribute("data-demo-id")
                         == key
                     )
                 reached.add(key)

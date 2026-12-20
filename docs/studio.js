@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
 
-import { diagram, examples } from "./experiments.js?v=inline12";
+import { diagram, examples } from "./experiments.js?v=sprout13";
 
 // The home page uses native Soundings Math renders. Sample the same
 // parametric surfaces here so a visitor can turn them without a GPU.
@@ -307,15 +307,18 @@ function renderer(canvas) {
         );
       }
   }
-  return ({ vertices, faces, dots, radius }, yaw, pitch) => {
+  return ({ vertices, faces, dots, radius }, yaw, pitch, branch) => {
     rgba.fill(0);
     zbuf.fill(-Infinity);
     const scale = (0.47 * h) / radius;
     const matrix = new Matrix4()
       .makeRotationX(pitch - PI / 2)
       .multiply(new Matrix4().makeRotationZ(-yaw));
+    if (branch) matrix.premultiply(branch.rotation);
     for (const { v, point } of vertices) {
-      v.copy(point).applyMatrix4(matrix).multiplyScalar(scale);
+      v.copy(point).applyMatrix4(matrix);
+      if (branch) v.multiplyScalar(branch.project(v, 83 / radius));
+      v.multiplyScalar(scale);
       v.x += w / 2;
       v.y = h / 2 - v.y;
     }
@@ -486,18 +489,24 @@ function surfaceScene(id, value, spec) {
 
 // Project the solids and paths with the same Three.js camera as the surfaces.
 // Put annotations in screen space after projection to keep text upright.
-function paint(canvas, scene, yaw, pitch) {
+function paint(canvas, scene, yaw, pitch, branch) {
   const ctx = canvas.getContext("2d"),
     w = canvas.width,
     h = canvas.height;
   const matrix = new Matrix4()
     .makeRotationX(pitch - PI / 2)
     .multiply(new Matrix4().makeRotationZ(-yaw));
+  if (branch) matrix.premultiply(branch.rotation);
+  const position = (p) => {
+    const v = new Vector3(...p).applyMatrix4(matrix);
+    const factor = branch ? branch.project(v, 37) : 19 / (19 - v.z);
+    return { v, factor };
+  };
   // Keep the full model in frame when a long horizontal axis turns vertical.
   let k = w / scene.span;
   const fit = (p, r = 0) => {
-    const v = new Vector3(...p).applyMatrix4(matrix);
-    const factor = (19 - v.z) / 19;
+    const { v, factor: zoom } = position(p);
+    const factor = 1 / zoom;
     k = Math.min(
       k,
       ((h / 2 - 22) * factor) / (Math.abs(v.y) + r),
@@ -515,8 +524,7 @@ function paint(canvas, scene, yaw, pitch) {
     }
   }
   const project = (p) => {
-    const v = new Vector3(...p).applyMatrix4(matrix);
-    const factor = 19 / (19 - v.z);
+    const { v, factor } = position(p);
     return [w / 2 + k * v.x * factor, h / 2 - k * v.y * factor, v.z, factor];
   };
   const strokes = [],
@@ -542,11 +550,12 @@ function paint(canvas, scene, yaw, pitch) {
   ctx.clearRect(0, 0, w, h);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  for (let i = -5; i <= 5; i++) {
-    line(project([i, -3, -1.64]), project([i, 3, -1.64]), "#599adc30", 1.5);
-    if (Math.abs(i) <= 3)
-      line(project([-5, i, -1.64]), project([5, i, -1.64]), "#599adc30", 1.5);
-  }
+  if (!branch)
+    for (let i = -5; i <= 5; i++) {
+      line(project([i, -3, -1.64]), project([i, 3, -1.64]), "#599adc30", 1.5);
+      if (Math.abs(i) <= 3)
+        line(project([-5, i, -1.64]), project([5, i, -1.64]), "#599adc30", 1.5);
+    }
   function polygon(pts, c, opacity = 1) {
     const a = pts.map(project);
     const [p, q, r] = a;
@@ -641,7 +650,9 @@ function paint(canvas, scene, yaw, pitch) {
   strokes.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold 38px Arial, sans-serif";
+  ctx.font = branch
+    ? "bold 42px Arial, sans-serif"
+    : "bold 38px Arial, sans-serif";
   const placed = [];
   for (const {
     text,
@@ -651,7 +662,7 @@ function paint(canvas, scene, yaw, pitch) {
   } of labels) {
     const hw = ctx.measureText(text).width / 2 + 10;
     const left = clamp(x, hw + 3, w - hw - 3);
-    const base = y + offset * 1.65;
+    const base = y + offset * (branch ? 1.8 : 1.65);
     let top = clamp(base, 25, h - 25);
     for (
       let d = 1;
@@ -676,17 +687,14 @@ function paint(canvas, scene, yaw, pitch) {
 const saved = new Map();
 export const hasDemo = (id) =>
   id === "soundings-math" || Object.hasOwn(examples, id);
-// Keep a single canvas as the reader moves between a project and its branch.
-let live;
-export function mountDemo(host, id) {
+// The settings belong to the project. Each open branch owns a separate
+// canvas, and the standalone page retains local orbit controls.
+let standalone;
+export function mountDemo(host, id, branch = false) {
   if (!host || !hasDemo(id)) return;
-  if (live?.dataset.demoId === id) {
-    host.replaceChildren(live);
-    return;
-  }
-  live?.remove();
+  if (!branch) standalone?.remove();
   const root = document.createElement("section");
-  live = root;
+  if (!branch) standalone = root;
   root.className = "liveDemo";
   root.dataset.demoId = id;
   host.replaceChildren(root);
@@ -698,11 +706,24 @@ export function mountDemo(host, id) {
   const get = (sel) => root.querySelector(sel);
   const canvas = get("canvas"),
     controls = get(".liveTools");
-  let spec, scene, drag, frame;
+  let spec, scene, drag, frame, view;
+  if (branch) {
+    get(".livePlot span").remove();
+    const title = get(".liveTitle");
+    root.prepend(get(".livePlot"));
+    host.orientModel = (next) => {
+      view = next;
+      draw();
+    };
+    for (const control of [title, controls]) {
+      control.onpointerdown = (e) => e.stopPropagation();
+      control.onkeydown = (e) => e.stopPropagation();
+    }
+  }
   const render = math ? renderer(canvas) : paint.bind(null, canvas);
   function draw() {
     frame = 0;
-    render(scene, state.yaw, state.pitch);
+    render(scene, state.yaw, state.pitch, view);
   }
   function resetView() {
     state.yaw = scene.yaw;
@@ -734,12 +755,19 @@ export function mountDemo(host, id) {
     }
     get(".liveReading b").textContent = math ? "" : scene.result;
     get(".liveReading span").textContent = scene.note;
+    if (branch) {
+      host.dataset.hint = scene.note;
+      host.dataset.result = scene.result;
+      host.dispatchEvent(new CustomEvent("explain", { bubbles: true }));
+    }
     canvas.setAttribute(
       "aria-label",
       spec.title +
         ". " +
         scene.result +
-        ". Drag or use arrow keys to rotate. Home resets the view.",
+        (branch
+          ? ". Drag or press Shift with arrow keys to turn the tree."
+          : ". Drag or use arrow keys to rotate. Home resets the view."),
     );
     if (reset || state.yaw == null) resetView();
     else draw();
@@ -786,6 +814,10 @@ export function mountDemo(host, id) {
     update(reset ? spec.start : (state.value ?? spec.start), reset);
   }
   get(".resetDemo").onclick = () => update(spec.start, true);
+  if (branch) {
+    configure();
+    return;
+  }
   function turn(dx, dy) {
     state.yaw -= dx;
     state.pitch = clamp(state.pitch + dy, -PI / 2, PI / 2);

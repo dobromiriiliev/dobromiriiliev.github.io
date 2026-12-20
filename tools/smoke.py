@@ -68,13 +68,22 @@ def check():
             assert p.locator(".course").count() == len(COURSES)
             assert p.locator("#mapPan").is_visible()
             assert p.locator("#mapDepth").get_attribute("aria-pressed") == "true"
+            p.emulate_media(reduced_motion="reduce")
+            p.evaluate('location.hash="cs1332?topic=cs1332-2&project=atlasfs"')
+            p.locator(".garden .modelBranch").wait_for()
+            p.mouse.move(0, 0)
+            p.evaluate("document.fonts.ready")
             p.screenshot(path=docs / "preview.png")
+            p.locator('#pathbar a[href="#tree"]').click()
+            p.emulate_media(reduced_motion="no-preference")
             p.locator('.course[href="#cs1332"]').click()
             assert not p.locator(".example").count()
             p.locator('.term[data-point="cs1332-2"]').click()
             p.locator('.example[data-project="atlasfs"]').click()
-            p.locator(".treeDemo .liveTools button").first.click()
-            assert "Reading from C" in p.locator(".treeDemo .liveReading").inner_text()
+            p.locator(".modelBranch .liveTools button").first.click()
+            assert (
+                "Reading from C" in p.locator(".modelBranch .liveReading").inner_text()
+            )
             assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
             assert not p.locator(".bead .i, .bead img").count()
             assert p.locator("#routeTrail button").all_text_contents() == [
@@ -87,6 +96,8 @@ def check():
             p.locator('.example[data-project="relayipc"]').click()
             assert p.locator('.example.chosen[data-project="relayipc"]').count() == 1
             assert p.locator(".course.chosen").count() == 2
+            assert p.locator(".modelBranch").count() == 2
+            p.locator("#mapFit").click()
             p.locator('.term[data-point="cs2110-3"]').click()
             assert p.locator('.example.joint[data-project="atlasfs"]').count() == 1
             p.locator("#mapDepth").click()
@@ -105,7 +116,7 @@ def check():
                     "id=>location.hash=id", course["id"] + "?topic=" + topic["id"]
                 )
                 p.locator(".example[data-project='" + item["id"] + "']").click()
-                assert p.locator(".treeDemo").is_hidden()
+                assert not p.locator(".modelBranch").count()
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
             assert not errors, errors
             browser.close()
