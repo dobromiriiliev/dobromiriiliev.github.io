@@ -1,42 +1,29 @@
 # Dobromir Iliev
 
-I study computer science at Georgia Tech. At the Georgia Tech Research Institute, I simulate molecular spectra and test radar simulations. I’ve also worked on document search at [IBM](https://dobromiriiliev.github.io/#project-ibm) and numerical reproducibility at [Sandia](https://dobromiriiliev.github.io/#project-sandia).
+I study computer science at **Georgia Tech**. At the **Georgia Tech Research Institute**, I use tensor networks to compare the spectra of closely related molecules.
 
-[**Portfolio**](https://dobromiriiliev.github.io/) · [**Résumé (PDF)**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Latest builds](https://dobromiriiliev.github.io/share/latest.html) · [Projects](https://dobromiriiliev.github.io/#projects) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+My document search pipeline at [IBM](https://dobromiriiliev.github.io/#project-ibm) parsed 4–6 PDFs per second. At [Sandia National Laboratories](https://dobromiriiliev.github.io/#project-sandia), I compared Monte Carlo simulations across CPUs and GPUs to test whether their results were reproducible.
 
-Latest public project · **[Q-Scope](https://dobromiriiliev.github.io/#project-qscope)** · [Code](https://github.com/dobromiriiliev/qscope)
+[**Portfolio**](https://dobromiriiliev.github.io/) · [**Résumé**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf "Download résumé (PDF)") · [**3D skill tree**](https://dobromiriiliev.github.io/#tree) · [**LinkedIn**](https://www.linkedin.com/in/dobiiliev/)
 
-## [Explore the 3D skill tree](https://dobromiriiliev.github.io/#tree)
+[![Three scenes from Soundings Math showing a saddle surface, interfering waves and a Möbius strip](https://dobromiriiliev.github.io/assets/soundings-profile.png?v=f5c52a9fb244)](https://dobromiriiliev.github.io/#project-soundings-math)
 
-[Take a storage node offline in AtlasFS](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) and watch the read move to another copy. Open another project to see where they share a skill. Drag to rotate the tree and its models together.
+[**Soundings Math**](https://dobromiriiliev.github.io/#project-soundings-math) · My 3D editor lets you trace curves on a saddle, combine waves and rotate a Möbius strip.
 
-[![AtlasFS growing from the keyed lookups branch in my 3D skill tree](https://dobromiriiliev.github.io/preview.png?v=9d0d22325432)](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
+## Selected projects
 
-## Selected work
+**[Q-Scope](https://github.com/dobromiriiliev/qscope)** · Our team won the Georgia Tech Quantum Hackathon. I wrote the four-qubit simulation in Qiskit and used Bayesian inference to choose each measurement. [Replay the run](https://dobromiriiliev.github.io/#project-qscope)
 
-**[Q-Scope](https://dobromiriiliev.github.io/#qscope)** · My team won the Georgia Tech Quantum Hackathon. Replay the seven experiments that located a change in a four-qubit system.
+**[AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs)** · My C++ file system retries a failed read on another replica. [Simulate an outage](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
 
-[Replay the run](https://dobromiriiliev.github.io/#project-qscope) · [Repository](https://github.com/dobromiriiliev/qscope) · [My contribution](https://github.com/dobromiriiliev/qscope/blob/main/TEAM.md)
+**[Zebrafish propulsion](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish)** · We used zebrafish neural signals to control the motor of a submersible. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443)
 
-**[Zebrafish propulsion](https://dobromiriiliev.github.io/#zebrafish)** · We used the timing of zebrafish neural activity to control the motor on a submersible. Change the signal threshold to see which events count.
-
-[Try the model](https://dobromiriiliev.github.io/#project-zebrafish) · [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) · [Repository](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish)
-
-**[MATH 1554 Visual Companion](https://dobromiriiliev.github.io/#companion)** · I built 42 Manim scenes for the first chapter of MATH 1554. Move one equation and see why the solution stays put.
-
-[Try row reduction](https://dobromiriiliev.github.io/#project-companion) · [Repository](https://github.com/dobromiriiliev/1554-Visual-Companion) · [Course map](https://github.com/dobromiriiliev/1554-Visual-Companion/blob/main/course_map.yaml)
-
-**[Helix compiler](https://dobromiriiliev.github.io/#helix)** · I wrote a compiler that simplifies expressions before generating instructions. Step through the syntax tree for 2 + 3 × 4.
-
-[Fold the expression](https://dobromiriiliev.github.io/#project-helix)
-
-
-## Publication
-
-A. Goyal, D. Iliev and R. Guardado. [A Novel Underwater Biomimetic Propulsion System Derived from Zebrafish Neurological Analysis](https://doi.org/10.1109/UT61067.2025.10947443). *IEEE Underwater Technology*, 2025.
+[Latest projects](https://dobromiriiliev.github.io/share/latest.html) · [Experience](https://dobromiriiliev.github.io/#experience) · [Research](https://dobromiriiliev.github.io/#research)
 
 <details>
-<summary>Browse projects and experience by field</summary>
+<summary>Project index and Georgia Tech coursework</summary>
+
+[All projects](https://dobromiriiliev.github.io/#projects) · [Skills](https://dobromiriiliev.github.io/#tags) · [Writeups](https://dobromiriiliev.github.io/#writeups) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Portfolio source](https://github.com/dobromiriiliev/dobromiriiliev.github.io)
 
 | Field | Projects and experience |
 | --- | --- |
@@ -46,11 +33,6 @@ A. Goyal, D. Iliev and R. Guardado. [A Novel Underwater Biomimetic Propulsion Sy
 | [Developer tools](https://dobromiriiliev.github.io/#tools) | [Relay](https://dobromiriiliev.github.io/#relay) · [Token Lens](https://dobromiriiliev.github.io/#lens) · [Screen Pilot](https://dobromiriiliev.github.io/#pilot) · [Dual Capture](https://dobromiriiliev.github.io/#capture) · [Dobi Central](https://dobromiriiliev.github.io/#central) |
 | [Teaching & media](https://dobromiriiliev.github.io/#teaching) | [1554 Visuals](https://dobromiriiliev.github.io/#companion) · [Physics labs](https://dobromiriiliev.github.io/#physics-ta) · [Developer Club](https://dobromiriiliev.github.io/#club) · [Dobi Games](https://dobromiriiliev.github.io/#dobi) · [Soundings Math](https://dobromiriiliev.github.io/#soundings-math) |
 | [Applied math](https://dobromiriiliev.github.io/#math) | [Protein folding](https://dobromiriiliev.github.io/#folding) · [Sandia](https://dobromiriiliev.github.io/#sandia) · [Shadowboxing](https://dobromiriiliev.github.io/#shadowboxing) · [Bloomberg](https://dobromiriiliev.github.io/#bloomberg) |
-
-</details>
-
-<details>
-<summary>Explore the Georgia Tech courses behind the tree</summary>
 
 | Path | Courses |
 | --- | --- |
@@ -62,5 +44,3 @@ A. Goyal, D. Iliev and R. Guardado. [A Novel Underwater Biomimetic Propulsion Sy
 | Engineering | [Prototyping](https://dobromiriiliev.github.io/#ece1100) · [Teamwork](https://dobromiriiliev.github.io/#pubp1142) · [Project teams](https://dobromiriiliev.github.io/#vip2601) |
 
 </details>
-
-[Skills](https://dobromiriiliev.github.io/#tags) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Writeups](https://dobromiriiliev.github.io/#writeups) · [Portfolio source](https://github.com/dobromiriiliev/dobromiriiliev.github.io)

@@ -1,6 +1,7 @@
 """Build the public pages, résumé and GitHub profile together."""
 
 import argparse, json, html, re
+from hashlib import sha256
 from pathlib import Path
 from catalog import (
     BRANCHES,
@@ -188,67 +189,45 @@ def profile(path=None):
     def li(key, title=None):
         return f'[{title or ITEMS[key]["title"]}]({WEB}#{key})'
 
-    from hashlib import sha256
+    # Cache the artwork by content. Routine catalog updates should not invalidate it.
+    art = "assets/soundings-profile.png"
+    version = sha256((DOCS / art).read_bytes()).hexdigest()[:12]
 
-    version = sha256((DOCS / "index.html").read_bytes()).hexdigest()[:12]
-    last_build = ""
+    def source(key):
+        return dict(ITEMS[key]["links"]).get("Repository", WEB + "#project-" + key)
+
+    latest = ""
     if PUBLIC_WORK:
         repo, item = PUBLIC_WORK[0]
-        last_build = f"\nLatest public project · **[{item['title']}]({WEB}#project-{item['id']})** · [Code]({GH}/{repo['name']})\n"
+        if item.get("auto"):
+            latest = f"**New on GitHub** · [`{item['title']}`]({GH}/{repo['name']}) · [Project details]({WEB}#project-{item['id']})\n\n"
+
     lead = f"""# {NAME}
 
-I study computer science at Georgia Tech. At the Georgia Tech Research Institute, I simulate molecular spectra and test radar simulations. I’ve also worked on document search at [IBM]({WEB}#project-ibm) and numerical reproducibility at [Sandia]({WEB}#project-sandia).
+I study computer science at **Georgia Tech**. At the **Georgia Tech Research Institute**, I use tensor networks to compare the spectra of closely related molecules.
 
-[**Portfolio**]({WEB}) · [**Résumé (PDF)**]({WEB}{PDF}) · [Experience]({WEB}#experience) · [Latest builds]({WEB}share/latest.html) · [Projects]({WEB}#projects) · [Research]({WEB}#research) · [LinkedIn]({LINKEDIN})
-{last_build}
-## [Explore the 3D skill tree]({WEB}#tree)
+My document search pipeline at [IBM]({WEB}#project-ibm) parsed 4–6 PDFs per second. At [Sandia National Laboratories]({WEB}#project-sandia), I compared Monte Carlo simulations across CPUs and GPUs to test whether their results were reproducible.
 
-[Take a storage node offline in AtlasFS]({WEB}#cs1332?topic=cs1332-2&project=atlasfs) and watch the read move to another copy. Open another project to see where they share a skill. Drag to rotate the tree and its models together.
+[**Portfolio**]({WEB}) · [**Résumé**]({WEB}{PDF} "Download résumé (PDF)") · [**3D skill tree**]({WEB}#tree) · [**LinkedIn**]({LINKEDIN})
 
-[![AtlasFS growing from the keyed lookups branch in my 3D skill tree]({WEB}preview.png?v={version})]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)
+[![Three scenes from Soundings Math showing a saddle surface, interfering waves and a Möbius strip]({WEB}{art}?v={version})]({WEB}#project-soundings-math)
 
-## Selected work
+[**Soundings Math**]({WEB}#project-soundings-math) · My 3D editor lets you trace curves on a saddle, combine waves and rotate a Möbius strip.
 
-"""
-    selected = [
-        (
-            "qscope",
-            "My team won the Georgia Tech Quantum Hackathon. Replay the seven experiments that located a change in a four-qubit system.",
-            "Replay the run",
-        ),
-        (
-            "zebrafish",
-            "We used the timing of zebrafish neural activity to control the motor on a submersible. Change the signal threshold to see which events count.",
-            "Try the model",
-        ),
-        (
-            "companion",
-            "I built 42 Manim scenes for the first chapter of MATH 1554. Move one equation and see why the solution stays put.",
-            "Try row reduction",
-        ),
-        (
-            "helix",
-            "I wrote a compiler that simplifies expressions before generating instructions. Step through the syntax tree for 2 + 3 × 4.",
-            "Fold the expression",
-        ),
-    ]
-    for key, desc, action in selected:
-        i = ITEMS[key]
-        refs = [f"[{action}]({WEB}#project-{key})"]
-        refs += [f"[{label}]({url})" for label, url in i["links"][:2]]
-        lead += f"**{li(key)}** · {desc}\n\n" + " · ".join(refs) + "\n\n"
-    other_builds = [p for _, p in PUBLIC_WORK[1:] if p.get("auto")]
-    if other_builds:
-        lead += "## More public projects\n\n"
-        for project in other_builds[:4]:
-            lead += f'- {li(project["id"])} · {", ".join(project["skills"][:3])} · [Repository]({project["links"][0][1]})\n'
-    lead += f"""
-## Publication
+## Selected projects
 
-A. Goyal, D. Iliev and R. Guardado. [{PAPER_TITLE}]({PAPER}). *IEEE Underwater Technology*, 2025.
+**[Q-Scope]({source("qscope")})** · Our team won the Georgia Tech Quantum Hackathon. I wrote the four-qubit simulation in Qiskit and used Bayesian inference to choose each measurement. [Replay the run]({WEB}#project-qscope)
+
+**[AtlasFS]({WEB}#project-atlasfs)** · My C++ file system retries a failed read on another replica. [Simulate an outage]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)
+
+**[Zebrafish propulsion]({source("zebrafish")})** · We used zebrafish neural signals to control the motor of a submersible. [IEEE paper]({PAPER})
+
+{latest}[Latest projects]({WEB}share/latest.html) · [Experience]({WEB}#experience) · [Research]({WEB}#research)
 
 <details>
-<summary>Browse projects and experience by field</summary>
+<summary>Project index and Georgia Tech coursework</summary>
+
+[All projects]({WEB}#projects) · [Skills]({WEB}#tags) · [Writeups]({WEB}#writeups) · [Course notes]({WEB}#notes) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
 
 | Field | Projects and experience |
 | --- | --- |
@@ -257,22 +236,13 @@ A. Goyal, D. Iliev and R. Guardado. [{PAPER_TITLE}]({PAPER}). *IEEE Underwater T
         links = " · ".join(li(i["id"], i["short"]) for i in b["items"])
         lead += f'| [{b["title"]}]({WEB}#{b["id"]}) | {links} |\n'
     lead += """
-</details>
-
-<details>
-<summary>Explore the Georgia Tech courses behind the tree</summary>
-
 | Path | Courses |
 | --- | --- |
 """
     for branch in PATHS:
         nodes = [f"[{c['title']}]({WEB}#{c['id']})" for c in branch["courses"]]
         lead += f"| {branch['title']} | {' · '.join(nodes)} |\n"
-    lead += f"""
-</details>
-
-[Skills]({WEB}#tags) · [Course notes]({WEB}#notes) · [Writeups]({WEB}#writeups) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
-"""
+    lead += "\n</details>\n"
     (DOCS / "github-profile.md").write_text(lead)
     if path is None:
         return

@@ -80,7 +80,21 @@ def test_sync():
                 assert f'data-public-id="{row["id"]}"' in featured
                 assert f'https://github.com/{ACCOUNT}/{row["name"]}"' in featured
                 assert row["updated"] in featured
-            assert "share/latest.html" in read("github-profile.md")
+            profile = read("github-profile.md")
+            assert "share/latest.html" in profile
+            visible = profile.split("<details>", 1)[0]
+            assert visible.startswith("# Dobromir Iliev\n")
+            assert "Dobromir-Iliev-Resume.pdf" in visible
+            assert "assets/soundings-profile.png?v=" in visible
+            assert visible.count("![") == 1 and "preview.png" not in visible
+            assert visible.count("**[Q-Scope]") == 1
+            assert all(
+                "#project-" + key in visible
+                for key in ("soundings-math", "qscope", "atlasfs")
+            )
+            assert len(visible.split()) < 190
+            assert profile.count("<details>") == profile.count("</details>") == 1
+            assert ("New on GitHub" in visible) == bool(data and "language" in data[0])
             pdf = PdfReader(root / "docs" / "Dobromir-Iliev-Resume.pdf")
             assert len(pdf.pages) == 1
             links = [a.get_object()["/A"]["/URI"] for a in pdf.pages[0]["/Annots"]]
@@ -93,6 +107,10 @@ def test_sync():
 
         html, md, pdf, links = build(result + current)
         assert all(sample["name"] in t for t in (html, md, pdf))
+        assert (
+            "github.com/" + ACCOUNT + "/" + sample["name"]
+            in md.split("<details>", 1)[0]
+        )
         assert any(url.endswith("#repo-" + str(sample["id"])) for url in links)
         assert '"course": "math3740"' in html
         assert not write(result + current, dest)

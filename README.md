@@ -26,6 +26,8 @@ The first Featured card on [LinkedIn](https://www.linkedin.com/in/dobiiliev/) po
 
 The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/main/.github/workflows/profile.yml) checks the deployed profile against the site repository hourly at minute 38. Each workflow writes only to its own repository. The site explicitly requests a [Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build) after a generated commit. Both workflows support manual runs. GitHub may delay schedules and [disable them after 60 days without repository activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
 
+Edit the public GitHub landing page in `profile()` in [tools/build.py](tools/build.py). The profile workflow replaces the account README with the generated [profile](docs/github-profile.md). Its banner uses the saddle, wave interference and Möbius scenes from Soundings Math. To update it after changing those scenes, run `python tools/profile_art.py` before building and commit the exported [graphic](docs/assets/soundings-profile.png) alongside the generated profile.
+
 For a local rebuild, run `python tools/discover.py` before `python tools/build.py` to refresh the public inventory. Use `python tools/test_sync.py` to check automatic addition, renames, removals and privacy rules in a temporary copy. The paths, concept explanations and examples live in [curriculum.py](tools/curriculum.py).
 
 ## Full network
