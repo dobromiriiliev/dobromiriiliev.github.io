@@ -202,6 +202,12 @@ def profile(path=None):
         if item.get("auto"):
             latest = f"**New on GitHub** · [`{item['title']}`]({GH}/{repo['name']}) · [Project details]({WEB}#project-{item['id']})\n\n"
 
+    sources = " · ".join(
+        f'[{item["short"]}]({GH}/{repo["name"]}#readme)'
+        for repo, item in PUBLIC_WORK
+    )
+    source_links = f"**Project READMEs** · {sources}\n\n" if sources else ""
+
     lead = f"""# {NAME}
 
 I study computer science at **Georgia Tech**. At the **Georgia Tech Research Institute**, I use tensor networks to compare the spectra of closely related molecules.
@@ -225,9 +231,9 @@ My document search pipeline at [IBM]({WEB}#project-ibm) parsed 4–6 PDFs per se
 {latest}[Latest projects]({WEB}share/latest.html) · [Experience]({WEB}#experience) · [Research]({WEB}#research)
 
 <details>
-<summary>Project index and Georgia Tech coursework</summary>
+<summary>Project READMEs, portfolio index and Georgia Tech coursework</summary>
 
-[All projects]({WEB}#projects) · [Skills]({WEB}#tags) · [Writeups]({WEB}#writeups) · [Course notes]({WEB}#notes) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
+{source_links}[All projects]({WEB}#projects) · [Skills]({WEB}#tags) · [Writeups]({WEB}#writeups) · [Course notes]({WEB}#notes) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
 
 | Field | Projects and experience |
 | --- | --- |

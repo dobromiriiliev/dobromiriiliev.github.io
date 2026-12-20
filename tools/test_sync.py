@@ -82,7 +82,10 @@ def test_sync():
                 assert row["updated"] in featured
             profile = read("github-profile.md")
             assert "share/latest.html" in profile
-            visible = profile.split("<details>", 1)[0]
+            visible, index = profile.split("<details>", 1)
+            assert index.count("#readme)") == len(data)
+            for row in data:
+                assert f'https://github.com/{ACCOUNT}/{row["name"]}#readme)' in index
             assert visible.startswith("# Dobromir Iliev\n")
             assert "Dobromir-Iliev-Resume.pdf" in visible
             assert "assets/soundings-profile.png?v=" in visible

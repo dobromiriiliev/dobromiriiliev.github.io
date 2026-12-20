@@ -21,7 +21,9 @@ My document search pipeline at [IBM](https://dobromiriiliev.github.io/#project-i
 [Latest projects](https://dobromiriiliev.github.io/share/latest.html) · [Experience](https://dobromiriiliev.github.io/#experience) · [Research](https://dobromiriiliev.github.io/#research)
 
 <details>
-<summary>Project index and Georgia Tech coursework</summary>
+<summary>Project READMEs, portfolio index and Georgia Tech coursework</summary>
+
+**Project READMEs** · [Q-Scope](https://github.com/dobromiriiliev/qscope#readme) · [1554 Visuals](https://github.com/dobromiriiliev/1554-Visual-Companion#readme) · [Protein folding](https://github.com/dobromiriiliev/Combinatorial-Analysis-of-Folding-Pathways#readme) · [Zebrafish](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish#readme)
 
 [All projects](https://dobromiriiliev.github.io/#projects) · [Skills](https://dobromiriiliev.github.io/#tags) · [Writeups](https://dobromiriiliev.github.io/#writeups) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Portfolio source](https://github.com/dobromiriiliev/dobromiriiliev.github.io)
 
