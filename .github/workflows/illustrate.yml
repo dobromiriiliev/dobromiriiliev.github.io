@@ -1,7 +1,7 @@
 name: Illustrate new public projects
 on:
   repository_dispatch:
-    types: [illustrate-public-project]
+    types: [illustrate-public-project, illustration-preview]
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: draft
-    if: github.event_name == 'repository_dispatch' && github.actor == 'dobi-readmes-127112391[bot]' && needs.draft.outputs.generated == 'true'
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'illustrate-public-project' && github.actor == 'dobi-readmes-127112391[bot]' && needs.draft.outputs.generated == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:

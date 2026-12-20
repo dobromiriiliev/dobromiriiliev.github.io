@@ -28,7 +28,11 @@ def get_access(p):
     req = urllib.request.Request(
         BROKER,
         data=msg,
-        headers={"X-Bridge": proof, "Content-Type": "application/json"},
+        headers={
+            "User-Agent": "Dobi-Readmes/1.0",
+            "X-Bridge": proof,
+            "Content-Type": "application/json",
+        },
     )
     try:
         with urllib.request.build_opener(NoRedirect).open(req, timeout=30) as response:
