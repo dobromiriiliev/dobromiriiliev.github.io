@@ -1,0 +1,62 @@
+name: Illustrate new public projects
+on:
+  repository_dispatch:
+    types: [illustrate-public-project]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: illustrate-${{ github.event.client_payload.id || 'preview' }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.repository == 'dobromiriiliev/dobromiriiliev.github.io' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.actor == 'dobi-readmes-127112391[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      generated: ${{ steps.create.outputs.generated }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/illustrate
+      - name: Check public ownership, branch and evidence
+        id: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/illustrate/generate.py probe
+      - name: Create and validate the illustration and prose
+        id: create
+        if: steps.probe.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/illustrate/model.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: steps.create.outputs.generated == 'true'
+        with:
+          name: illustrated-documentation
+          path: ${{ runner.temp }}/illustration/
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: draft
+    if: github.event_name == 'repository_dispatch' && github.actor == 'dobi-readmes-127112391[bot]' && needs.draft.outputs.generated == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/illustrate
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: illustrated-documentation
+          path: ${{ runner.temp }}/illustration/
+      - name: Recheck the project and publish only the README and diagram
+        env:
+          GH_TOKEN: ${{ github.token }}
+          README_BRIDGE: ${{ secrets.README_BRIDGE }}
+        run: python3 tools/illustrate/publish.py
