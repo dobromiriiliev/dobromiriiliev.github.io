@@ -123,6 +123,46 @@ def page():
     )
     (DOCS / "index.html").write_text(markup)
     (DOCS / ".nojekyll").touch()
+    share_pages()
+
+
+def share_pages():
+    """Static addresses for profiles and crawlers that remove URL fragments."""
+    folder = DOCS / "share"
+    folder.mkdir(exist_ok=True)
+    for key in ("soundings-math", "qscope", "atlasfs", "companion", "helix", "tree"):
+        if key == "tree":
+            title = "Interactive skill tree"
+            description = "Explore my courses, projects and skills in 3D."
+            fragment = key
+        else:
+            title = html.escape(ITEMS[key]["title"])
+            description = html.escape(ITEMS[key]["summary"])
+            fragment = "project-" + key
+        url = f"{WEB}share/{key}.html"
+        image = f"share/{key}.png" if (folder / f"{key}.png").exists() else "preview.png"
+        (folder / f"{key}.html").write_text(f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · {NAME}</title>
+<link rel="canonical" href="{url}">
+<meta name="description" content="{description}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title} · {NAME}">
+<meta property="og:description" content="{description}">
+<meta property="og:image" content="{WEB}{image}">
+<script>location.replace("../#{fragment}")</script>
+</head>
+<body>
+<h1>{title}</h1>
+<p>{description}</p>
+<a href="../#{fragment}">Open {title} in {NAME}’s portfolio</a>
+</body>
+</html>
+""")
 
 
 def profile(path=None):
