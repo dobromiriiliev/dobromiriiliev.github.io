@@ -140,7 +140,7 @@ def profile(path=None):
 
 I work on molecular spectroscopy and radar simulation at the Georgia Tech Research Institute. I previously interned at [IBM]({WEB}#project-ibm) and [Sandia National Laboratories]({WEB}#project-sandia).
 
-[**Explore my 3D skill tree**]({WEB}#tree) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
+[**Explore my 3D skill tree**]({WEB}#tree) · [Interactive 3D gallery]({WEB}#studio) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
 
 [![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB}#tree)
 

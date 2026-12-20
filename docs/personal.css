@@ -3,11 +3,6 @@
   src: url(assets/dm-sans.woff2) format("woff2");
   font-display: swap;
 }
-@font-face {
-  font-family: Jersey;
-  src: url(assets/jersey.woff2) format("woff2");
-  font-display: swap;
-}
 body:has(#personal:not([hidden])) {
   background: #080f20;
 }
@@ -23,10 +18,7 @@ body:has(#personal:not([hidden])) {
   color: var(--ink);
   user-select: text;
   -webkit-user-select: text;
-  background:
-    radial-gradient(ellipse at top, #183b65a8, transparent 68%),
-    radial-gradient(#284563 1px, transparent 1px) 0 0/22px 22px,
-    #080f20;
+  background: radial-gradient(ellipse at top, #142b48, #080f20 70%);
   font:
     clamp(16px, 1.26vw, 18px) / 1.58 DM,
     Arial,
@@ -144,63 +136,6 @@ body:has(#personal:not([hidden])) {
 #matches small {
   flex: none;
   text-transform: capitalize;
-}
-.skyline {
-  position: relative;
-  isolation: isolate;
-  height: clamp(128px, 14.1vw, 184px);
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.15vw, 30px);
-  padding-left: clamp(22px, 2.85vw, 38px);
-  background: #67bfff;
-  color: #102b60;
-  box-shadow: inset 0 -3px #16354b;
-}
-.skyline:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(assets/sky.png) center bottom / cover;
-  image-rendering: pixelated;
-  z-index: -1;
-}
-.skyline .portrait {
-  height: 73%;
-  width: auto;
-  aspect-ratio: 1;
-  object-fit: cover;
-  box-shadow:
-    0 0 0 2px #1d447c,
-    4px 5px 0 2px #1a3d6fc4;
-  border: 4px solid #edf8ff;
-  background: #13396a;
-  transform: rotate(-2deg);
-}
-#personal .skyline h1 {
-  font:
-    clamp(52px, 6.2vw, 86px) / 0.88 Jersey,
-    monospace;
-  letter-spacing: -0.01em;
-  text-shadow:
-    0 3px 0 #fff,
-    3px 4px #5396d4;
-}
-#personal .skyline h1 a {
-  color: #103777;
-  text-decoration: none;
-}
-.skyline p {
-  font:
-    bold clamp(14px, 1.3vw, 18px) / 1.3 Tahoma,
-    sans-serif;
-  text-shadow:
-    0 1px 1px #fff,
-    0 0 6px #fff;
-  padding-top: 8px;
-}
-.skyline > div {
-  transform: translateY(-6px);
 }
 .folioDesk {
   display: grid;
@@ -642,12 +577,6 @@ body:has(#personal:not([hidden])) {
     flex: none;
     gap: 7px;
   }
-  .skyline {
-    height: 130px;
-  }
-  .skyline .portrait {
-    height: 68%;
-  }
 }
 @media (max-width: 720px) {
   .folioWrap {
@@ -676,27 +605,6 @@ body:has(#personal:not([hidden])) {
     margin: 0;
     align-self: center;
     width: min(100%, 390px);
-  }
-  .skyline {
-    height: 119px;
-    gap: 14px;
-    padding: 0 14px;
-  }
-  .skyline .portrait {
-    height: auto;
-    width: min(19%, 88px);
-    flex: none;
-    border: 2px solid white;
-  }
-  #personal .skyline h1 {
-    font-size: 8vw;
-    text-shadow:
-      0 2px white,
-      2px 3px #5396d4;
-  }
-  .skyline p {
-    font-size: clamp(12px, 2.6vw, 14px);
-    padding-top: 4px;
   }
   #personal .deskTitle {
     margin-top: 24px;
@@ -738,14 +646,6 @@ body:has(#personal:not([hidden])) {
   }
 }
 @media (max-width: 455px) {
-  .skyline {
-    height: 102px;
-    padding: 0 9px;
-    gap: 10px;
-  }
-  #personal .skyline h1 {
-    font-size: 8.65vw;
-  }
   #personal #chapters {
     padding: 18px 14px;
   }
@@ -1154,8 +1054,7 @@ body:has(#personal:not([hidden])) {
   }
 }
 
-/* The same desktop frame, title hierarchy and navigation for the portfolio
-   and its interactive maps. The large skyline is reserved for the home page. */
+/* Shared desktop frame and navigation. */
 :root {
   --shell: #111f37;
   --bar-blue: #142744;
@@ -1167,27 +1066,8 @@ body:has(#personal:not([hidden])) {
   --highlight: #ffe08d;
 }
 #personal.cover .location,
-#personal:not(.cover) .skyline {
+#personal:not(.cover) .identity {
   display: none;
-}
-#personal .skyline {
-  height: clamp(122px, 11vw, 152px);
-}
-#personal .skyline h1 {
-  font-size: clamp(48px, 5.45vw, 77px);
-}
-#personal .skyline p {
-  font:
-    600 clamp(14px, 1.14vw, 17px) / 1.3 DM,
-    Arial,
-    sans-serif;
-}
-#personal .portrait {
-  transform: none;
-  border-width: 3px;
-  box-shadow:
-    0 0 0 2px #1d447c,
-    4px 4px 0 #2148729e;
 }
 #personal .systemBar,
 #bar {
@@ -1347,6 +1227,9 @@ body:has(#personal:not([hidden])) {
   align-items: end;
   font-size: 15px;
 }
+#personal .evidence a {
+  white-space: nowrap;
+}
 #personal .evidence a::after {
   content: " ↗";
   font-size: 0.82em;
@@ -1406,29 +1289,10 @@ body:has(#personal:not([hidden])) {
     font-size: 14px;
     padding: 12px;
   }
-  #personal .selectedWork li {
-    grid-template-columns: minmax(0, 1fr) 130px;
-  }
-  #personal .skyline {
-    height: 120px;
-  }
 }
 @media (max-width: 720px) {
   #personal #chapters {
     padding: 21px 17px;
-  }
-  #personal .skyline {
-    height: clamp(100px, 20vw, 124px);
-  }
-  #personal .skyline h1 {
-    font-size: min(10.4vw, 54px);
-  }
-  #personal .skyline p {
-    font-size: clamp(12px, 2.6vw, 14px);
-    max-width: 71vw;
-  }
-  #personal .skyline > div {
-    transform: none;
   }
   #personal .brand {
     font-size: 14px;
@@ -1509,7 +1373,7 @@ body:has(#personal:not([hidden])) {
 }
 
 /* Keep the map in the same portfolio. Give the canvas the extra height
-   used by the skyline on the home page. */
+   used on the home page. */
 #app {
   grid-template-rows: auto minmax(0, 1fr);
   color: var(--type);
@@ -2040,12 +1904,6 @@ dialog .titlebar {
 #personal .location {
   color: var(--subtype);
 }
-#personal .skyline p {
-  text-shadow:
-    0 1px 0 white,
-    0 0 6px #fff,
-    0 0 6px #fff;
-}
 @media (max-width: 680px) {
   #app #listing {
     padding: 16px 10px;
@@ -2133,5 +1991,308 @@ dialog .titlebar {
   }
   #pathbar .cameraTools {
     gap: 2px;
+  }
+}
+
+/* Keep the title on an opaque surface. The illustration has its own column. */
+#personal .identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(210px, 34%);
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 32px);
+  padding: 18px 4%;
+  background: #10213b;
+  border-bottom: 1px solid #3d5b80;
+}
+.identity .portrait {
+  display: block;
+  width: clamp(92px, 9.2vw, 120px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid #bce9f1;
+  box-shadow: 4px 4px 0 #07132a;
+}
+#personal .identity h1 {
+  font:
+    750 clamp(40px, 4.3vw, 58px) / 1.09 DM,
+    Arial,
+    sans-serif;
+  color: #fafcff;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+#personal .nameplate p {
+  font-size: clamp(17px, 1.55vw, 22px);
+  font-weight: 600;
+  color: #c0e8fd;
+  line-height: 1.28;
+  margin: 9px 0 3px;
+}
+.nameplate small {
+  font-size: 15px;
+  color: #c3d4ec;
+}
+#personal .studioLink {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-decoration: none;
+  line-height: 1.2;
+  color: #8cebe6;
+  font-size: 15px;
+  font-weight: 650;
+  min-height: 150px;
+}
+.studioLink img {
+  width: 100%;
+  height: clamp(104px, 9.25vw, 135px);
+  object-fit: contain;
+}
+#personal .studioLink:hover span {
+  color: #ffe39e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#personal .studioLink span {
+  margin-top: -4px;
+}
+#personal .folioDesk {
+  border-top: 0;
+}
+#personal .mast b {
+  font:
+    650 12px/1.3 DM,
+    sans-serif;
+  letter-spacing: 0.09em;
+  padding-inline: 14px;
+}
+#personal .systemBar {
+  background: #0c1a30;
+}
+#personal .folioBox .studioIntro {
+  max-width: 68ch;
+}
+#personal .modelDesk {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.54fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.modelViewer {
+  border: 1px solid #426080;
+  background: #0b1931;
+  overflow: hidden;
+}
+.viewerBar {
+  border-bottom: 1px solid #324d6e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: #172e4c;
+}
+#personal .viewerBar h3 {
+  margin: 0;
+  color: white;
+  font-size: 18px;
+}
+#personal .viewerBar button {
+  font:
+    600 14px DM,
+    sans-serif;
+  color: #9be2ff;
+  padding: 6px;
+}
+#personal .viewerBar button:hover {
+  text-decoration: underline;
+}
+#surfaceView {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.45;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  background:
+    radial-gradient(ellipse at 50% 54%, #173563, #071329 80%), #08162a;
+}
+#surfaceView:active {
+  cursor: grabbing;
+}
+#personal #sceneNote {
+  font-size: 16px;
+  color: #dfebff;
+  line-height: 1.5;
+  border-top: 1px solid #324d6e;
+  padding: 15px 17px;
+  margin: 0;
+}
+.scenePick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+#personal .scenePick button {
+  border: 1px solid #345074;
+  background: #0c1a32;
+  color: #dceaff;
+  font:
+    550 13px/1.25 DM,
+    sans-serif;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 8px;
+  min-height: 104px;
+}
+.scenePick img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scenePick span {
+  padding: 0 4px;
+}
+#personal .scenePick button[aria-pressed="true"] {
+  border-color: #85dfeb;
+  background: #1a3c5b;
+  color: white;
+  box-shadow: inset 0 -2px #85dfeb;
+}
+#personal .scenePick button:hover {
+  border-color: #79acd4;
+  background: #162e4a;
+}
+#personal .scenePick button:focus-visible,
+#surfaceView:focus-visible {
+  outline: 2px solid #ffd67b;
+  outline-offset: -3px;
+}
+@media (max-width: 1030px) {
+  #personal .modelDesk {
+    grid-template-columns: 1fr;
+  }
+  .scenePick {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  #personal .identity {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 22px 18px 0;
+    gap: 18px;
+  }
+  .identity .portrait {
+    width: clamp(68px, 19vw, 98px);
+  }
+  #personal .identity h1 {
+    font-size: clamp(25px, 7.4vw, 42px);
+  }
+  #personal .nameplate p {
+    font-size: clamp(13px, 3.7vw, 18px);
+    margin-top: 6px;
+  }
+  .nameplate small {
+    font-size: 13px;
+  }
+  #personal .studioLink {
+    grid-column: 1/-1;
+    min-height: 42px;
+    flex-direction: row;
+    gap: 4px;
+    border-top: 1px solid #315074;
+    justify-content: start;
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  #personal .studioLink img {
+    height: 40px;
+    width: 64px;
+  }
+  #personal .studioLink span {
+    margin: 0;
+  }
+  .scenePick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #personal .modelDesk {
+    margin-top: 12px;
+    gap: 12px;
+  }
+  #personal #sceneNote {
+    font-size: 14px;
+    padding: 11px;
+  }
+}
+@media (max-width: 545px) {
+  .scenePick {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #personal .scenePick button {
+    min-height: 82px;
+    font-size: 12px;
+  }
+  #personal .viewerBar h3 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  #personal .identity {
+    padding-inline: 13px;
+    gap: 12px;
+  }
+  #personal .identity h1 {
+    font-size: 24px;
+  }
+  #personal .nameplate p {
+    font-size: 12.5px;
+  }
+}
+
+.studioLink .samplePair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+}
+.studioLink .samplePair img {
+  flex: none;
+  width: 64%;
+  object-fit: cover;
+}
+.studioLink .samplePair img + img {
+  margin-left: -14%;
+}
+#personal .studioLink span {
+  margin-top: 1px;
+}
+#personal .studioLink span::before {
+  content: "Soundings Math · ";
+  font-weight: 500;
+  color: #cfdef4;
+}
+@media (max-width: 900px) {
+  #personal .mast .galleryNav {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .studioLink .samplePair {
+    width: 74px;
+    height: 40px;
+  }
+  #personal .studioLink .samplePair img {
+    width: 80%;
+    height: 38px;
+    object-fit: contain;
+  }
+  #personal .studioLink .samplePair img + img {
+    margin-left: -28%;
   }
 }

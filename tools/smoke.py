@@ -38,6 +38,11 @@ def check():
                 p.locator('.folioPage[data-section="projects"]').count()
                 == len(ITEMS) + 1
             )
+            p.locator(".studioLink").click()
+            assert p.locator("[data-model]").count() == 12
+            p.locator('[data-model="waves"]').click()
+            assert p.locator("#sceneName").inner_text() == "Interference"
+            p.locator(".systemBar .brand").click()
             assert p.locator("#demo .experiment svg").is_visible()
             p.locator("#nextTool").click()
             p.locator(".pivot").click()
@@ -65,6 +70,12 @@ def check():
             p.locator('.term[data-point="cs1332-2"]').click()
             p.locator('.example[data-project="atlasfs"]').click()
             assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
+            assert not p.locator(".bead .i, .bead img").count()
+            assert p.locator("#routeTrail button").all_text_contents() == [
+                "CS 1332",
+                "Keyed lookups",
+                "AtlasFS",
+            ]
             assert p.locator("#inspector").is_hidden()
             p.locator('.tech[data-point="skill-linux"]').click()
             p.locator('.example[data-project="relayipc"]').click()

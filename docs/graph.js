@@ -165,7 +165,7 @@ function ring(list, center, w, h, rx, ry, start = -Math.PI / 2) {
   });
 }
 const measure = document.createElement("canvas").getContext("2d");
-export function makeGraph(network, { icon, folder, pictures, status }) {
+export function makeGraph(network, { status }) {
   const { nodes, edges } = network;
   const viewport = $("#plot"),
     layer = $("#nodes"),
@@ -217,10 +217,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     a.dataset.key = n.id;
     a.setAttribute("aria-label", n.name + " · " + n.kind);
     a.style.setProperty("--color", n.color);
-    a.innerHTML =
-      n.kind === "skill"
-        ? '<i class="gem"></i>'
-        : icon(folder[n.id] ?? pictures[n.id] ?? 11);
+    a.innerHTML = '<i class="gem" aria-hidden="true"></i>';
     n.label = document.createElement("span");
     n.label.className = "caption";
     n.label.textContent = n.name;
@@ -427,7 +424,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
       );
     }
     $("#hint").textContent = orbit
-      ? "Drag to turn · Folders → projects → shared skills → individual skills"
+      ? "Drag to turn · Field → Project → Skill"
       : focus
         ? "Select a connection to follow it"
         : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";
@@ -643,7 +640,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     cam.yaw = on ? 0.24 : 0;
     cam.pitch = on ? -0.2 : 0;
     $("#hint").textContent = on
-      ? "Drag to turn · Folders → projects → shared skills → individual skills"
+      ? "Drag to turn · Field → Project → Skill"
       : focus
         ? "Select a connection to follow it"
         : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";

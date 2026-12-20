@@ -6,9 +6,9 @@ I study computer science at Georgia Tech. I build tools for scientific computing
 
 I work on molecular spectroscopy and radar simulation at the Georgia Tech Research Institute. I previously interned at [IBM](https://dobromiriiliev.github.io/#project-ibm) and [Sandia National Laboratories](https://dobromiriiliev.github.io/#project-sandia).
 
-[**Explore my 3D skill tree**](https://dobromiriiliev.github.io/#tree) · [Skills](https://dobromiriiliev.github.io/#tags) · [Course notes](https://dobromiriiliev.github.io/#notes)
+[**Explore my 3D skill tree**](https://dobromiriiliev.github.io/#tree) · [Interactive 3D gallery](https://dobromiriiliev.github.io/#studio) · [Skills](https://dobromiriiliev.github.io/#tags) · [Course notes](https://dobromiriiliev.github.io/#notes)
 
-[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=813890046595)](https://dobromiriiliev.github.io/#tree)
+[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=be90a967783a)](https://dobromiriiliev.github.io/#tree)
 
 Select a node and drag to rotate around it. Follow the [Data structures and Architecture branches](https://dobromiriiliev.github.io/#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups](https://dobromiriiliev.github.io/#writeups).
 

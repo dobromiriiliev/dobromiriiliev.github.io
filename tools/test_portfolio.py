@@ -238,6 +238,34 @@ def verify_browser(url, preview=False):
             assert page.locator("#personal").evaluate(
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
+        click(".studioLink")
+        buttons = page.locator(".scenePick button")
+        assert buttons.count() == 12
+        viewer = page.locator("#surfaceView")
+
+        def render_signature():
+            return viewer.evaluate("""canvas => {
+              const pixels=canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
+              let sum=0;
+              for(let i=0;i<pixels.length;i+=16) sum += pixels[i+1]*(i%521);
+              return sum;
+            }""")
+
+        models = set()
+        for button in buttons.all():
+            button.click()
+            frame()
+            assert button.get_attribute("aria-pressed") == "true"
+            value = render_signature()
+            assert value and value not in models
+            models.add(value)
+            viewer.press("ArrowLeft")
+            frame()
+            assert render_signature() != value
+            click("#restoreAngle")
+            assert render_signature() == value
+        print("All twelve gallery models, keyboard rotation and reset passed")
+        go("home")
         for view in page.locator(".folioPage[data-view^=writeup-]").evaluate_all(
             "els=>els.map(el=>el.dataset.view)"
         ):
@@ -282,6 +310,25 @@ def verify_browser(url, preview=False):
         assert page.locator(".course").count() == len(COURSES)
         verify_tree_clearance(page)
         verify_branch_motion(page)
+        click(".readerLine a[href*=atlasfs]")
+        page.mouse.move(0, 0)
+        frame()
+        assert page.locator("#routeTrail button").all_text_contents() == [
+            "CS 1332",
+            "Keyed lookups",
+            "AtlasFS",
+            "Linux",
+        ]
+        before = page.locator(".bead").count()
+        click('#routeTrail button[data-center="p-atlasfs"]')
+        page.locator(".treeView").press("Shift+ArrowRight")
+        frame()
+        assert page.locator(".bead").count() == before
+        assert page.locator(
+            ".glowHover[data-start=p-atlasfs][data-end=skill-linux]"
+        ).count()
+        click('#pathbar a[href="#tree"]')
+        click("#mapReset")
         assert page.locator(".track").count() == len(PATHS)
         assert not page.locator("#plot").is_visible()
         click("#sources")

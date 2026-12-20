@@ -1105,8 +1105,18 @@ body:has(noscript main) {
     0 0 0 1px var(--color),
     0 0 0 3px #080f2e;
 }
-.node .i {
-  --s: var(--diameter);
+.node.project,
+.node.project .gem {
+  border-radius: 4px;
+}
+.node.project .gem {
+  border: 2px solid var(--color);
+  background: color-mix(in srgb, var(--color) 26%, #08132a);
+}
+.node.field .gem {
+  width: 55%;
+  height: 55%;
+  border: none;
 }
 .gem {
   width: var(--diameter);
@@ -1495,13 +1505,16 @@ body:has(noscript main) {
 .wires g.extra {
   stroke-dasharray: 6 6;
 }
-.wires :is(.glow, .glowHover) .strand {
-  stroke-width: 3.6;
-  opacity: 1;
-  filter: drop-shadow(0 0 2px currentColor);
+.wires g.glow .strand {
+  stroke-width: 3;
 }
 .following .wires g:not(.glowHover) {
-  opacity: 0.14;
+  opacity: 0.23;
+}
+.following .wires .glowHover .strand {
+  stroke: #ffdc83;
+  stroke-width: 3.8;
+  opacity: 1;
 }
 .garden .coin {
   scale: calc(var(--proximity, 1) * var(--bud, 1));
@@ -1513,14 +1526,21 @@ body:has(noscript main) {
 .garden .sprouting .beadName {
   opacity: var(--caption, 0);
 }
+.following .bead:not(.adjacent) {
+  opacity: 0.55;
+}
 .following .bloom .bead:not(.adjacent) {
-  opacity: 0.68;
+  opacity: 0.72;
+}
+.garden .bead:hover,
+.garden .bead:focus-visible {
+  opacity: 1;
 }
 .adjacent .beadName {
   color: #ffeda4;
 }
 .bead {
-  --d: 48px;
+  --d: 34px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1553,49 +1573,32 @@ body:has(noscript main) {
   color: var(--tone);
   margin-top: 2px;
 }
+
+/* Keep the hit area and label fixed as the symbol moves in depth. */
 .coin {
   display: grid;
   place-items: center;
   position: relative;
-  height: var(--d);
   width: var(--d);
-  border-radius: 50%;
+  height: var(--d);
   flex: none;
-  border: 2px solid var(--tone);
-  background: linear-gradient(#334c7d, #142451 48%, #0c163c 51%, #203864);
-  box-shadow:
-    0 0 0 2px #02091c,
-    inset 0 2px #fff7,
-    inset 0 -3px #0007,
-    0 0 0 3px color-mix(in srgb, var(--tone) 33%, #050b24),
-    0 0 13px color-mix(in srgb, var(--tone) 24%, transparent);
-}
-.coin .i {
-  --s: round(down, calc(var(--d) * 0.65), 2px);
-  filter: drop-shadow(1px 2px #030a26);
-}
-.bead:hover .coin,
-.bead:focus-visible .coin,
-.bead.chosen .coin {
-  border-color: #fff7c7;
-  box-shadow:
-    0 0 0 2px #2c2213,
-    0 0 0 4px #ffc12a,
-    0 0 16px #ffbe31ad,
-    inset 0 2px #fff6;
+  border-radius: 50%;
+  color: var(--tone);
+  border: 2px solid currentColor;
+  background: #0f2141;
+  box-shadow: 0 0 0 3px #081730;
 }
 .bead:hover,
 .bead.chosen,
 .bead:focus-visible {
-  color: #ffed95;
+  color: #fff0c4;
   z-index: 3;
 }
 #road a:focus-visible,
 #road button:focus-visible {
-  outline: 1px dotted white;
-  outline-offset: 3px;
+  outline: 2px dotted white;
+  outline-offset: 4px;
 }
-
 .garden .bead {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -1604,139 +1607,212 @@ body:has(noscript main) {
 .garden .beadName {
   position: absolute;
   top: calc(100% + 6px);
+  background: transparent;
+  padding: 1px 4px;
   white-space: nowrap;
-  background: #0c1538;
-  padding: 0 3px;
-  border-radius: 3px;
+  text-shadow: 0 1px 3px #050b20;
 }
 .garden .beadName small {
   font-size: 15px;
 }
 .constellation .arm {
-  --d: 63px;
+  --d: 39px;
   color: var(--tone);
-  font-family: "Trebuchet MS", Tahoma, sans-serif;
   font-size: 22px;
 }
-.constellation .arm .coin {
-  border: 3px double var(--tone);
-  background: radial-gradient(
-    ellipse at 50% 0,
-    color-mix(in srgb, var(--tone) 50%, #112451),
-    #142144 65%
-  );
-  outline: 1px solid var(--tone);
-  outline-offset: 2px;
-}
-.constellation .arm .beadName {
-  top: calc(100% + 8px);
+.constellation :is(.arm, .root) .coin::after {
+  content: "";
+  border-radius: 50%;
+  background: currentColor;
+  width: 48%;
+  height: 48%;
 }
 .constellation .root {
-  --d: 102px;
-  color: #ffedaa;
+  --d: 54px;
+  color: #ffdf92;
 }
 .constellation .root .coin {
-  outline: 2px solid #fed555;
-  outline-offset: 4px;
-  border: 3px double #ffed9c;
-  box-shadow:
-    0 0 0 7px #472611,
-    0 0 28px #ffce456e,
-    inset 0 0 13px #9e7626;
-  background: radial-gradient(#234d89, #080e26);
-}
-.constellation .root img {
-  width: 95%;
-  image-rendering: pixelated;
+  outline: 1px solid #ffdf9280;
+  outline-offset: 6px;
+  box-shadow: 0 0 24px #ebbf5333;
 }
 .constellation .root .beadName {
-  top: calc(100% + 12px);
+  top: calc(100% + 13px);
 }
 :is(.course, .term, .example) .coin::after {
   content: "+";
   font:
-    700 13px/12px Tahoma,
+    500 22px/1 Arial,
     sans-serif;
-  position: absolute;
-  right: -5px;
-  bottom: -3px;
-  color: #081132;
-  width: 13px;
-  height: 13px;
-  box-shadow: 1px 1px 0 #010518;
-  border: 1px solid #030b23;
-  background: var(--tone);
-  text-align: center;
 }
 :is(.course, .term, .example).chosen .coin::after {
   content: "−";
-  background: #ffd966;
 }
-
 .bloom .bead {
-  --d: 43px;
-  font-size: 18px;
+  --d: 34px;
+  font-size: 20px;
 }
 .bloom .beadName {
   white-space: normal;
   width: max-content;
   max-width: 164px;
   padding: 2px 5px;
-  background: #091436;
 }
 .bloom .above .beadName {
   transform: translateY(calc(-100% - var(--d) - 12px));
 }
 .bloom .term {
-  --d: 26px;
-}
-.bloom .tech {
-  --d: 19px;
-  color: #cde6ff;
+  --d: 29px;
 }
 .bloom .term .coin {
-  border: 2px solid var(--tone);
-  background: radial-gradient(
-    circle at 36% 30%,
-    white 6%,
-    var(--tone) 19%,
-    #14255a 61%
-  );
+  color: #101d36;
+  background: #9ce8db;
+  border: 0;
 }
-.bloom .term .coin:after {
-  right: -7px;
-  bottom: -4px;
+.bloom .example .coin {
+  color: #111e38;
+  background: #ffd47f;
+  border: 0;
+  border-radius: 5px;
+}
+.bloom .tech {
+  --d: 23px;
+  color: #e2e9ff;
 }
 .bloom .tech .coin {
-  background: radial-gradient(
-    circle at 38% 30%,
-    #fff,
-    #65c9fc 42%,
-    #1549a3 75%
-  );
-  border-width: 1px;
-}
-.bloom .tech.sharedTech .coin {
-  border-color: #ffe798;
-  background: linear-gradient(130deg, #fff4ac, #ffc839 44%, #a4621c);
+  background: #b6b0ff;
+  border: 0;
   border-radius: 3px;
   transform: rotate(45deg);
 }
 .bloom .beadName em {
-  font: 700 14px/1 monospace;
-  color: #ffdb77;
+  font:
+    600 15px/1 DM,
+    sans-serif;
+  color: #ffdd97;
 }
-.live .bloom .joint .coin,
-.live .bloom .chosen .coin,
-.live .bloom .bead:hover .coin {
-  outline: 1px solid #ffdf72;
-  outline-offset: 3px;
-  filter: drop-shadow(0 0 5px #fb4a);
+.garden :is(.chosen, :hover, :focus-visible).bead .coin {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
-.live .bloom .joint .beadName,
-.live .bloom .chosen .beadName,
-.live .bloom .connected .beadName {
-  color: #ffed9b;
+.garden .chosen .beadName,
+.live .bloom .joint .beadName {
+  color: #ffdf94;
+}
+.garden .bead.adjacent .beadName {
+  color: #fff2cb;
+}
+#app .garden .beadName small {
+  font:
+    600 15px/1.18 DM,
+    sans-serif;
+  letter-spacing: 0;
+}
+#app .garden .beadName {
+  font-weight: 650;
+}
+#app .garden .course {
+  font-size: 18px;
+}
+#app .garden .arm .beadName {
+  font-weight: 750;
+}
+
+#applet > .titlebar:has(#routeTrail:not([hidden])) h2 {
+  flex: 0 0 auto;
+}
+#routeTrail {
+  min-height: 24px;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  gap: 11px;
+  overflow: auto;
+  scrollbar-width: none;
+  position: relative;
+  font:
+    600 14px/1.2 DM,
+    sans-serif;
+}
+#routeTrail :is(span, button) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  white-space: nowrap;
+}
+#routeTrail b {
+  color: #a0bddd;
+  font-weight: 400;
+}
+#routeTrail i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+#routeTrail .key-course {
+  border: 1.5px solid #d7f2ff;
+}
+#routeTrail .key-concept {
+  background: #9ce8db;
+}
+#routeTrail .key-project {
+  background: #ffd47f;
+  border-radius: 2px;
+}
+#routeTrail .key-skill {
+  background: #b6b0ff;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+#routeTrail button {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  width: auto;
+  min-width: 0;
+  min-height: 24px;
+  height: auto;
+  color: white;
+  padding: 0;
+  font: inherit;
+}
+#routeTrail button:hover,
+#routeTrail button:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#routeTrail button:last-of-type {
+  color: #ffe2a5;
+}
+@media (max-width: 760px) {
+  #applet > .titlebar:has(#routeTrail:not([hidden])) h2 {
+    display: none;
+  }
+  #routeTrail {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #routeTrail :is(span, button) {
+    gap: 4px;
+  }
+  #routeTrail i {
+    width: 8px;
+    height: 8px;
+  }
+}
+@media (max-width: 390px) {
+  #routeTrail {
+    gap: 4px;
+    font-size: 11px;
+  }
+  #routeTrail b {
+    font-size: 10px;
+  }
 }
 .reading {
   background: #0e1937;
@@ -1975,8 +2051,8 @@ body:has(noscript main) {
   content: "";
   pointer-events: none;
   position: absolute;
-  inset: -9px;
-  border: 2px dashed #ffde78;
+  inset: -10px;
+  border: 1.8px solid #ffde78;
   border-radius: 50%;
   box-shadow: 0 0 7px #ffde782e;
 }

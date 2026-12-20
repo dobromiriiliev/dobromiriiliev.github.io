@@ -1,4 +1,4 @@
-import { router } from "./routes.js?v=simple9";
+import { router } from "./routes.js?v=studio10";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
@@ -558,6 +558,8 @@ export function camera(canvas, controls, reduced) {
     if (animate && !reduced.matches)
       stopMotion = growBranches(wires, links, edgeKeys, key, spatial);
     edgeKeys = new Set(links.map((e) => e.key));
+    // Highlighting changes SVG paint order. Bind each animation to its path first.
+    controls.onLayout?.();
   }
   function startOrbit() {
     const at = anchor(),
@@ -895,5 +897,27 @@ export function camera(canvas, controls, reduced) {
   plus.onclick = () => zoom(1.25);
   fit.onclick = () => fitAll(true);
   branch.onclick = () => closeUp(true);
-  return { resize, update };
+  // A path link inspects an ancestor without collapsing the branch.
+  function center(id) {
+    const n = points.get(id);
+    if (!n) return;
+    target = n;
+    for (const point of points.values())
+      point.el.classList.toggle("axisNode", spatial && point === n);
+    mode = "manual";
+    scale = Math.max(scale, 0.94);
+    x = width / 2 - n.x * scale;
+    y = height / 2 - n.y * scale;
+    paint(true);
+  }
+  function framePath() {
+    const chain = [...points.values()].filter(
+      (n) => n.el.matches(".adjacent") && n.level >= 2,
+    );
+    if (chain.length) {
+      mode = "manual";
+      frame(chain, false, 1.3);
+    }
+  }
+  return { resize, update, center, framePath };
 }

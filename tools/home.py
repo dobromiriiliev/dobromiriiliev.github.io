@@ -73,6 +73,10 @@ def project_detail(key, i):
         )
     else:
         text += f'<p>{e(i["summary"])}</p><p>{e(i["body"])}</p>'
+    if key == "soundings-math":
+        text += (
+            '<p><a href="#studio">Explore all 12 surfaces and curves in 3D →</a></p>'
+        )
     if key in ESSAYS:
         text += '<p class="continue">' + a("#writeup-" + key, ESSAYS[key][0]) + "</p>"
     if i["related"]:
@@ -146,12 +150,89 @@ def card(key):
     return f'<li><h4>{work(key,title)}</h4><small>{e(role)}</small><p>{e(i["summary"])}</p></li>'
 
 
+def studio():
+    models = [
+        (
+            "mobius",
+            "Möbius strip",
+            "I gave a ribbon a half twist before joining the ends. Follow the yellow edge. After one lap you’re on what looked like the opposite edge. It takes a second lap to get back.",
+        ),
+        (
+            "saddle",
+            "Saddle point",
+            "Start at the crossing. Along the yellow curve the origin is a minimum. Along the red curve it’s a maximum. What would a single cross section miss?",
+        ),
+        (
+            "waves",
+            "Interference",
+            "Each source sends out a circular wave. Look between them for places where the two crests add and places where a crest meets a trough.",
+        ),
+        (
+            "descent",
+            "Gradient descent",
+            "I used a larger step than I needed to get across the narrow part of this bowl. The path zigzags because each step takes me past the bottom.",
+        ),
+        (
+            "gaussian",
+            "Gaussian contours",
+            "The two variables are positively correlated. Turn the graph until you’re looking straight down. The rings of equal density stretch along the direction in which both variables increase.",
+        ),
+        (
+            "fourier",
+            "Fourier series",
+            "I added six rotating vectors with odd frequencies. Their combined height traces the red curve. Look at the overshoot near each jump in the square wave.",
+        ),
+        (
+            "sweep",
+            "Solid of revolution",
+            "I rotated the curve y = √x part of the way around the x-axis. Complete the rotation and each slice perpendicular to the axis becomes a disk with area πx.",
+        ),
+        (
+            "standing",
+            "Wave grid",
+            "I multiplied a sine wave in one direction by a cosine wave in the other. Along a line where either factor is zero, the whole surface stays at zero.",
+        ),
+        (
+            "rings",
+            "Circular waves",
+            "Here the height depends only on the distance from the center. Two points on the same ring have the same height, even if their x and y coordinates are completely different.",
+        ),
+        (
+            "vortex",
+            "Product waves",
+            "For z = sin(xy), fixing y gives me a sine wave in x. Move the slice farther from the x-axis and the waves get closer together.",
+        ),
+        (
+            "ridges",
+            "Crossing ridges",
+            "I added two waves at right angles. Compare this surface with Wave grid. An entire row can shift up or down without changing the height difference between its peaks and valleys.",
+        ),
+        (
+            "ripple",
+            "Damped waves",
+            "I divided the wave grid by a term that grows with the square of the distance from the center. You can still see the pattern at the edges, but its peaks are much smaller.",
+        ),
+    ]
+    choices = "".join(
+        f'<button type="button" data-model="{key}" aria-pressed="false" data-description="{e(note,quote=True)}"><img width="240" height="135" alt="" loading="lazy" src="assets/{key}.webp"><span>{e(title)}</span></button>'
+        for key, title, note in models
+    )
+    return f"""
+    <p class="studioIntro">I built {work("soundings-math","Soundings Math")} to show what happens when you look at the same problem from a different angle. Pick a model and drag to rotate it.</p>
+    <div class="modelDesk">
+    <div class="modelViewer"><div class="viewerBar"><h3 id="sceneName"></h3><button id="restoreAngle">Reset view</button></div>
+    <canvas tabindex="0" id="surfaceView" width="1080" height="720" aria-label="Rotate the model by dragging or using the arrow keys" aria-describedby="sceneNote"></canvas>
+    <p id="sceneNote" aria-live="polite"></p></div>
+    <div class="scenePick" role="group" aria-label="Choose a model">{choices}</div>
+    </div>"""
+
+
 def intro():
     featured = [
         (
             "qscope",
             "Q-Scope",
-            "My team won the Georgia Tech Quantum Hackathon. I simulated 98 experiments and used the results to choose which measurement to take next.",
+            "My team won the Georgia Tech Quantum Hackathon. I ranked 98 possible experiments by how much each could tell us about a change in a four-qubit system.",
             ("My contribution", "Repository"),
         ),
         (
@@ -209,7 +290,7 @@ def intro():
 <div hidden data-demo="1">
 <h4>{work("soundings-math","Soundings Math")}</h4>
 <p>The two cross sections bend in opposite directions. Rotate the saddle to see why the origin is a minimum along one axis and a maximum along the other.</p>
-<div class="trailLink">{work("soundings-math","How I built the visualizer →")}</div>
+<div class="trailLink">{a("#studio","Rotate all 12 models →")}</div>
 </div>
 <div hidden data-demo="2">
 <h4>{work("atlasfs","AtlasFS")}</h4>
@@ -254,6 +335,7 @@ def make_home():
         )
 
     section("home", "About me", intro())
+    section("studio", "3D gallery", studio())
     citation = f"<p>A. Goyal, D. Iliev and R. Guardado. {a(PAPER,PAPER_TITLE)}. <em>IEEE Underwater Technology</em>, 2025.</p>"
     section(
         "research",
@@ -412,13 +494,16 @@ def make_home():
 <a href="{PDF}" class="mobileCV" target="_blank" rel="noopener" title="Open résumé (PDF)">Résumé</a>
 <div class="quick"><label><input id="quickSearch" autocomplete="off" type="search" aria-label="Search the website" placeholder="Search"><kbd>/</kbd></label><div id="matches" hidden></div></div>
 </div>
-<header class="skyline">
+<header class="identity">
 <img class="portrait" width="132" height="132" src="assets/channel.webp" alt="Illustrated portrait of Dobromir Iliev from Dobi Games">
-<div><h1><a href="#home">Dobromir Iliev</a></h1><p>Georgia Tech · B.S. in Computer Science · {YEAR}</p></div>
+<div class="nameplate"><h1>Dobromir Iliev</h1>
+<p>Computer Science at Georgia Tech</p><small>B.S. · {YEAR}</small></div>
+<a class="studioLink" href="#studio"><div class="samplePair" aria-hidden="true"><img src="assets/saddle.webp" width="320" height="180" alt=""><img src="assets/waves.webp" width="320" height="180" alt=""></div><span>3D gallery →</span></a>
 </header>
 <div class="folioDesk">
 <nav class="mast" aria-label="Personal website">
-<b>Portfolio</b>{menu}
+<b>Explore</b>{menu}
+<a class="galleryNav" data-section="studio" href="#studio">3D gallery</a>
 <b>Links</b>
 <a href="{GH}">GitHub</a>
 <a href="{LINKEDIN}">LinkedIn</a>
