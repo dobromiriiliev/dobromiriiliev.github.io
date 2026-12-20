@@ -3,6 +3,14 @@ on:
   repository_dispatch:
     types: [illustrate-public-project, illustration-preview]
   workflow_dispatch:
+    inputs:
+      example:
+        description: Public Q-Scope preview
+        type: choice
+        default: recorded-results
+        options:
+          - recorded-results
+          - source-only
 
 permissions:
   contents: read

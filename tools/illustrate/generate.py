@@ -176,6 +176,12 @@ def evidence(p, files, old):
     paths = sorted(candidates(files), key=lambda f: (score(f), f.count("/"), len(f), f))
     if p == FIXTURE:
         paths = ["assets/results/qscope_results.json", "src/qscope/cli.py", "main.py"]
+        if os.environ.get(
+            "GITHUB_EVENT_NAME"
+        ) == "workflow_dispatch" and os.environ.get("GITHUB_EVENT_PATH"):
+            event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+            if event.get("inputs", {}).get("example") == "source-only":
+                paths = ["src/qscope/cli.py"]
     result = []
     for f in paths[:36]:
         if len(result) >= 6 or score(f) == 99:
@@ -369,6 +375,22 @@ def infer(source, trace, old, feedback):
         ensure_ascii=False,
     )
     shape = schema()
+    # Constrain quantities at generation time. Numerical plots and calculations
+    # come from the checked data paths above, never from a guessed value.
+    for key, kind in list(shape["properties"].items()):
+        if key == "evidence" or kind["type"] != "string":
+            continue
+        limit = (
+            18
+            if key.startswith(("input_", "action_", "output_"))
+            else (
+                48
+                if key.endswith("_label") or key == "figure_title"
+                else 80 if key == "title" else 270
+            )
+        )
+        pattern = r"""^[a-zA-Z .,!?_()'&/+#%*-]{0,""" + str(limit) + "}$"
+        shape["properties"][key] = {"type": "string", "pattern": pattern}
     options = evidence_options(source)
     if options:
         shape["properties"]["evidence"] = {"type": "string", "enum": options}
