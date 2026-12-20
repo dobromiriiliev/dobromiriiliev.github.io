@@ -6,11 +6,11 @@
 <title>Dobromir Iliev · Skill tree</title>
 <meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
 <meta property="og:title" content="Dobromir Iliev · Interactive skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=paths1">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=bough2">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#194f9e">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=paths1">
+<link rel="stylesheet" href="design.css?v=bough2">
 </head>
 <body>
 <div id="app" hidden>
@@ -54,7 +54,7 @@
 <a href="#tree" class="command">Course paths</a>
 <a href="#network" class="command">All connections</a>
 <span class="spacer"></span>
-<span>Concepts inspired by Georgia Tech courses</span>
+<span>Select a concept to expand its projects and skills.</span>
 <button id="sources" class="textlink">Course guide</button>
 </div>
 <div id="controls">
@@ -75,16 +75,16 @@
 <dialog id="guide" class="classic">
 <div class="titlebar"><span class="mark">JS</span><h2>Georgia Tech course guide</h2><button aria-label="Close course guide">×</button></div>
 <div class="helpbody"><h3>How to read the paths</h3>
-<p>I used Georgia Tech’s CS curriculum to organize the ideas behind my work. Start with the foundations and follow any branch to see a project that uses each concept.</p>
-<p>The four branches cover different areas of my work. The lines show a suggested reading order. They do not represent a transcript or a formal prerequisite plan.</p>
-<p>Georgia Tech sources</p><div id="references"></div>
+<p>These are concepts from courses I’ve taken at Georgia Tech. Each line connects ideas I’ve used across research, personal projects, teaching and team work.</p>
+<p>The branches group related ideas. A project can draw on several classes, and examples include work I did outside class. Select the highlighted concept again to collapse its branch.</p>
+<p>Georgia Tech course catalog</p><div id="references"></div>
 </div></dialog>
 <dialog id="tips" class="classic">
 <div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Select a concept for an explanation and examples from my projects. Choose All connections for the full network.</p><p>Folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
-<p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use All nodes to return.</p>
+<p>Select a concept to expand the tree. Choose a project to trace its skills, then a shared skill to reach another project. Select the highlighted concept again or choose Course paths to collapse the branch.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
+<p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use Paths to return.</p>
 <p>Drag a node to move it or drag the background to pan. Pinch or scroll to zoom. Select 3D to rotate the network. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
 <p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
 <button id="ok">OK</button>
@@ -92,6 +92,6 @@
 </div>
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=paths1"></script>
+<script type="module" src="ui.js?v=bough2"></script>
 </body>
 </html>

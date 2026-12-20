@@ -8,20 +8,15 @@ The desktop comes from my Dobi Central app. Its original pixel art frames a 3D s
 
 ## Course paths
 
-The first screen is a reading guide inspired by the [Georgia Tech CS curriculum](https://catalog.gatech.edu/programs/computer-science-bs/). I start with programming, objects, data structures, discrete math and algorithms. Four paths show where I use those ideas.
+Each branch connects ideas from courses I’ve taken at Georgia Tech. The lines group related ideas and the examples include independent work. Select a concept to expand the tree, follow a project to its skills, then choose a shared skill to find another project. Select the expanded concept again to collapse it.
 
-* [Systems and Architecture](https://www.cc.gatech.edu/academics/threads/systems-architecture) connects computer organization with networks and operating systems.
-* [Artificial Intelligence](https://www.cc.gatech.edu/academics/threads/intelligence) connects search and reasoning with machine learning and deep learning.
-* [Modeling and Simulation](https://catalog.gatech.edu/programs/modeling-simulation-systems-architecture-computer-science-bs/) connects linear algebra with computational models and simulation.
-* [Media](https://www.cc.gatech.edu/academics/threads/media) connects software design with graphics and data visualization.
-
-The course numbers identify related subjects. These paths describe my projects, without making claims about my transcript or formal prerequisites. Select a concept to read worked examples, or [open the network](https://dobromiriiliev.github.io/#network) to explore shared skills across paths.
+The branching layout takes inspiration from [Cookie Clicker’s Ascension tree](https://cookieclicker.wiki.gg/wiki/Ascension). The [full network](https://dobromiriiliev.github.io/#network) also supports 3D rotation.
 
 ## Automatic publishing
 
 The [catalog workflow](.github/workflows/portfolio.yml) checks public repositories hourly at minute 13. It includes original, nonempty, active public projects owned by this account. It skips forks, the portfolio infrastructure and repositories with the `portfolio-hide` topic. Add that topic before making a repository public to exclude it from the first scan. Public names and links can persist in Git history even after removal from the current pages.
 
-The importer uses the repository number, public name, creation date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to CS 4641 and `simulation` to CX 4230. Without a recognized topic a project goes into Programming. New discoveries update the course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
+The importer uses the repository number, public name, creation date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to MATH 3740 and `simulation` to CS 2740. Without a recognized topic a project goes into Software design. New discoveries update the course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
 
 The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/main/.github/workflows/profile.yml) checks the deployed profile against the site repository hourly at minute 38. Each workflow writes only to its own repository. The site explicitly requests a [Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build) after a generated commit. Both workflows support manual runs. GitHub may delay schedules and [disable them after 60 days without repository activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
 

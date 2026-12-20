@@ -38,7 +38,9 @@ def verify():
     )
     assert len(ids) == len(set(ids))
     examples = {k for c in COURSES.values() for k in c["examples"]}
-    assert examples | {"club"} == set(ITEMS)
+    assert examples == set(ITEMS)
+    assert sum(len(p["courses"]) for p in PATHS) == len(COURSES)
+    assert all(c["examples"] for c in COURSES.values())
 
     for b in BRANCHES:
         assert b["items"]
@@ -122,17 +124,16 @@ def profile(path=None):
 
 [**Open the interactive skill tree**]({WEB}) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
 
-[![Follow my work from programming foundations into systems, AI, modeling and media]({WEB}preview.png?v={version})]({WEB})
+[![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB})
 
-I grouped my work by concepts from [Georgia Tech’s CS curriculum](https://catalog.gatech.edu/programs/computer-science-bs/). These are examples of where I use the ideas, independent of my course history.
+Select a concept from my Georgia Tech coursework to explore where I’ve used it. Follow a shared skill to see how it connects projects across fields.
 
-| Path | Concepts and examples |
+| Path | Concepts |
 | --- | --- |
-| Systems | [Computer organization]({WEB}#cs2110) → [Systems and networks]({WEB}#cs2200) → [Operating systems]({WEB}#cs3210) |
-| AI | [Search and reasoning]({WEB}#cs3600) → [Machine learning]({WEB}#cs4641) → [Deep learning]({WEB}#cs4644) |
-| Modeling | [Linear algebra]({WEB}#math1554) → [Computational models]({WEB}#cx4140) → [Simulation]({WEB}#cx4230) |
-| Media | [Software design]({WEB}#cs2340) → [Computer graphics]({WEB}#cs3451) → [Data visualization]({WEB}#cs4460) |
 """
+    for branch in PATHS:
+        nodes = [f"[{c['title']}]({WEB}#{c['id']})" for c in branch["courses"]]
+        lead += f"| {branch['title']} | {' · '.join(nodes)} |\n"
     if NEW:
         lead += "\n## New public projects\n\n"
         for project in NEW[:5]:

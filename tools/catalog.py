@@ -302,7 +302,7 @@ BRANCHES = [
             "Undergraduate teaching assistant · Georgia Tech",
             "May 2025 – Present",
             "Mechanics|Electromagnetism|Teaching",
-            "I teach mechanics and electromagnetism in the PHYS 2211 and 2212 labs.",
+            "I teach mechanics and electromagnetism in undergraduate physics labs.",
             "I guide students from a physical prediction to a measurement, then help them interpret differences between the model and the data they collected.",
             "companion radar",
         ),
@@ -430,7 +430,7 @@ for repo in PUBLIC:
     name = repo["name"]
     lang = repo["language"]
     signals = [TOPICS[t] for t in repo["topics"]]
-    field, concept, _ = signals[0] if signals else ("tools", "cs1301", "Programming")
+    field, concept, _ = signals[0] if signals else ("tools", "cs2340", "Programming")
     skills = list(
         dict.fromkeys(([lang] if lang else []) + [s[2] for s in signals])
     ) or ["Programming"]

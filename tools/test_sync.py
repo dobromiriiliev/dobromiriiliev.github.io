@@ -68,7 +68,7 @@ def test_sync():
         html, md, pdf, links = build(result + current)
         assert all(sample["name"] in t for t in (html, md, pdf))
         assert any(url.endswith("#repo-" + str(sample["id"])) for url in links)
-        assert '"course": "cs4644"' in html
+        assert '"course": "math3740"' in html
         assert not write(result + current, dest)
         new = snapshot(
             [{**sample, "name": "renamed-" + "x" * 90, "language": "C#", "topics": []}]

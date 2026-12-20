@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
-from curriculum import COURSES
+from curriculum import COURSES, PATHS
 from catalog import BRANCHES, ITEMS, WEB, PDF
 
 docs = Path(__file__).resolve().parents[1] / "docs"
@@ -161,10 +161,12 @@ def verify_browser(url, preview=False):
         if preview:
             page.screenshot(path=docs / "preview.png")
         assert page.locator(".course").count() == len(COURSES)
-        assert page.locator(".track").count() == 4
+        assert page.locator(".track").count() == len(PATHS)
         assert not page.locator("#plot").is_visible()
         click("#sources")
-        assert page.locator("#references a").count() == 5
+        assert page.locator("#references a").count() == len(
+            {c["code"].split()[0] for c in COURSES.values()}
+        )
         page.keyboard.press("Escape")
         for width, height in [
             (1440, 900),
@@ -178,27 +180,65 @@ def verify_browser(url, preview=False):
             assert page.locator("#road").evaluate(
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
-            click('.course[href="#cs2200"]')
-            click('.example[href="#atlasfs"]')
-            detail("atlasfs")
-            click('#inspector a[href="#cs2200"]')
-            click(".progression a:last-child")
-            assert page.locator(".lessonPage .titlebar h2").inner_text() == "CS 3210"
-            click(".close")
+            assert page.evaluate("document.body.scrollWidth<=innerWidth")
+            click('.course[href="#cs1332"]')
+            click('.example[data-project="atlasfs"]')
+            assert page.locator("#inspector").is_hidden()
+            assert (
+                page.locator(".example.chosen").get_attribute("data-project")
+                == "atlasfs"
+            )
+            click(".openNotes")
+            assert page.locator("#projectNotes h3").inner_text() == "AtlasFS"
+            click(".openNotes")
+            click('.tech[data-point="skill-linux"]')
+            assert page.locator(".peer").count() == len(owners["skill-linux"]) - 1
+            click('.peer[data-point="other-relayipc"]')
+            assert (
+                page.locator(".example.chosen").get_attribute("data-project")
+                == "relayipc"
+            )
+            assert page.locator("#inspector").is_hidden()
+            click("#back")
+            assert (
+                page.locator(".tech.chosen").get_attribute("data-point")
+                == "skill-linux"
+            )
+            assert page.locator("#road").evaluate(
+                "el=>el.scrollWidth<=el.clientWidth+1"
+            )
+            click(".course.chosen")
+            assert page.locator(".constellation").is_visible()
+        page.set_viewport_size(dict(width=1440, height=900))
+        reached = set()
         for id, c in COURSES.items():
             go(id)
             assert set(
-                page.locator(".example").evaluate_all("as=>as.map(a=>a.hash.slice(1))")
+                page.locator(".example").evaluate_all(
+                    "as=>as.map(a=>a.dataset.project)"
+                )
             ) == set(c["examples"])
+            for key in c["examples"]:
+                go(id + "?project=" + key)
+                assert (
+                    page.locator("#projectNotes h3").inner_text() == ITEMS[key]["title"]
+                )
+                assert page.locator("#inspector").is_hidden()
+                assert set(
+                    page.locator(".tech").evaluate_all("as=>as.map(a=>a.dataset.point)")
+                ) == {skill_id(name) for name in ITEMS[key]["skills"]}
+                reached.add(key)
+        assert reached == set(ITEMS)
         go("tree")
         page.keyboard.press("/")
-        page.keyboard.type("CS 4641")
+        page.keyboard.type("CS 2051")
         page.keyboard.press("Enter")
         frame()
-        assert page.locator(".lessonPage .titlebar h2").inner_text() == "CS 4641"
+        assert page.locator(".course.chosen small").inner_text() == "CS 2051"
         click('#pathbar a[href="#network"]')
         print(
-            "Course paths, projects, backward links, sources and course search passed"
+            len(COURSES),
+            "concepts with all their inline projects, skills, sources and course search passed",
         )
         verify_graph()
         assert page.locator(".node.project").count() == len(ITEMS)

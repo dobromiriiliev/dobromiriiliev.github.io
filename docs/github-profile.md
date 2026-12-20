@@ -4,16 +4,18 @@ I study computer science at Georgia Tech. I build tools for scientific computing
 
 [**Open the interactive skill tree**](https://dobromiriiliev.github.io/) · [Projects](https://dobromiriiliev.github.io/#work) · [Skills](https://dobromiriiliev.github.io/#skill-index) · [Résumé (PDF)](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
 
-[![Follow my work from programming foundations into systems, AI, modeling and media](https://dobromiriiliev.github.io/preview.png?v=e932ea131c05)](https://dobromiriiliev.github.io/)
+[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=e35474ffe868)](https://dobromiriiliev.github.io/)
 
-I grouped my work by concepts from [Georgia Tech’s CS curriculum](https://catalog.gatech.edu/programs/computer-science-bs/). These are examples of where I use the ideas, independent of my course history.
+Select a concept from my Georgia Tech coursework to explore where I’ve used it. Follow a shared skill to see how it connects projects across fields.
 
-| Path | Concepts and examples |
+| Path | Concepts |
 | --- | --- |
-| Systems | [Computer organization](https://dobromiriiliev.github.io/#cs2110) → [Systems and networks](https://dobromiriiliev.github.io/#cs2200) → [Operating systems](https://dobromiriiliev.github.io/#cs3210) |
-| AI | [Search and reasoning](https://dobromiriiliev.github.io/#cs3600) → [Machine learning](https://dobromiriiliev.github.io/#cs4641) → [Deep learning](https://dobromiriiliev.github.io/#cs4644) |
-| Modeling | [Linear algebra](https://dobromiriiliev.github.io/#math1554) → [Computational models](https://dobromiriiliev.github.io/#cx4140) → [Simulation](https://dobromiriiliev.github.io/#cx4230) |
-| Media | [Software design](https://dobromiriiliev.github.io/#cs2340) → [Computer graphics](https://dobromiriiliev.github.io/#cs3451) → [Data visualization](https://dobromiriiliev.github.io/#cs4460) |
+| Software | [Objects](https://dobromiriiliev.github.io/#cs1331) · [Data structures](https://dobromiriiliev.github.io/#cs1332) · [Software design](https://dobromiriiliev.github.io/#cs2340) · [Architecture](https://dobromiriiliev.github.io/#cs2110) |
+| Algorithms | [Proofs](https://dobromiriiliev.github.io/#math2106) · [Discrete math](https://dobromiriiliev.github.io/#cs2051) · [Combinatorics](https://dobromiriiliev.github.io/#math3012) · [Algorithm design](https://dobromiriiliev.github.io/#cs3510) |
+| Language | [Writing](https://dobromiriiliev.github.io/#engl1102) · [Linguistics](https://dobromiriiliev.github.io/#ling2100) · [Culture](https://dobromiriiliev.github.io/#ml2500) |
+| Modeling | [Linear algebra](https://dobromiriiliev.github.io/#math1554) · [Computation](https://dobromiriiliev.github.io/#cs2740) · [Multivariable](https://dobromiriiliev.github.io/#math2551) · [Diff. equations](https://dobromiriiliev.github.io/#math2552) |
+| Science | [Mechanics](https://dobromiriiliev.github.io/#phys2211) · [Health science](https://dobromiriiliev.github.io/#apph1040) · [Probability](https://dobromiriiliev.github.io/#math3740) |
+| Engineering | [Prototyping](https://dobromiriiliev.github.io/#ece1100) · [Teamwork](https://dobromiriiliev.github.io/#pubp1142) · [Project teams](https://dobromiriiliev.github.io/#vip2601) |
 
 
 

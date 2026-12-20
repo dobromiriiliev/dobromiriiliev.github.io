@@ -28,16 +28,22 @@ def check():
             p.locator(".course").first.wait_for()
             assert p.locator(".course").count() == len(COURSES)
             p.screenshot(path=docs / "preview.png")
-            p.locator('.course[href="#cs2200"]').click()
-            p.locator('.example[href="#atlasfs"]').click()
-            assert p.locator("#detailTitle").inner_text() == "AtlasFS"
+            p.locator('.course[href="#cs1332"]').click()
+            p.locator('.example[data-project="atlasfs"]').click()
+            assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
+            assert p.locator("#inspector").is_hidden()
+            p.locator('.tech[data-point="skill-linux"]').click()
+            p.locator('.peer[data-point="other-relayipc"]').click()
+            assert (
+                p.locator(".example.chosen").get_attribute("data-project") == "relayipc"
+            )
             p.locator('a.nav[href="#network"]').click()
             assert p.locator(".node.project").count() == len(ITEMS)
             if NEW:
                 item = NEW[0]
                 p.evaluate("id=>location.hash=id", item["course"])
-                p.locator(".example[href='#" + item["id"] + "']").click()
-                assert p.locator("#detailTitle").inner_text() == item["title"]
+                p.locator(".example[data-project='" + item["id"] + "']").click()
+                assert p.locator("#projectNotes h3").inner_text() == item["title"]
             assert not errors, errors
             browser.close()
     finally:

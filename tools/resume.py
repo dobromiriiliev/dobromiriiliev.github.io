@@ -105,7 +105,7 @@ def build(target):
     section("Education")
     title(SCHOOL, DEGREE, YEAR)
     line(
-        "Coursework in algorithms, computer organization, machine learning, probability and combinatorics."
+        "Coursework in algorithms, computer organization, linear algebra, probability and combinatorics."
     )
     section("Experience")
     job(
@@ -210,7 +210,7 @@ def build(target):
     job(
         "physics-ta",
         "Georgia Tech",
-        "Undergraduate teaching assistant, PHYS 2211 and 2212",
+        "Undergraduate teaching assistant, physics labs",
         "Guide students in testing their predictions against lab measurements in mechanics and electromagnetism.",
     )
     job(

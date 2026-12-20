@@ -1,9 +1,6 @@
-"""Georgia Tech course references for a concept map, not an enrollment record."""
+"""Connect concepts from my coursework with examples from across my portfolio."""
 
 from catalog import NEW
-
-CC = "https://www.cc.gatech.edu/academics/threads/"
-CAT = "https://catalog.gatech.edu/programs/"
 
 
 def concept(code, title, icon, idea, **examples):
@@ -17,193 +14,241 @@ def concept(code, title, icon, idea, **examples):
     )
 
 
-def path(title, color, icon, source, *courses):
-    return dict(title=title, color=color, icon=icon, source=source, courses=courses)
+def path(title, color, icon, *courses):
+    return dict(title=title, color=color, icon=icon, courses=courses)
 
 
+# The order inside each branch is a reading path. A project may demonstrate
+# several concepts, and each project provides the skills for all its appearances.
 PATHS = [
     path(
-        "CS foundations",
-        "#e3edff",
+        "Software",
+        "#7bddff",
         11,
-        CAT + "computer-science-bs/",
-        concept(
-            "CS 1301",
-            "Programming",
-            11,
-            "Break a repeatable task into inputs, steps and outputs.",
-            lens="Find matching source lines and return short excerpts.",
-            capture="Read media metadata to prepare an editable timeline.",
-            pilot="Turn browser controls into repeatable actions.",
-        ),
         concept(
             "CS 1331",
-            "Objects & interfaces",
+            "Objects",
             28,
-            "Give each part of a program one responsibility and a clear interface.",
-            central="Organize files, tools and launch actions behind a common interface.",
-            relay="Separate patch proposals from review and application.",
-            pilot="Represent a browser control and the actions it supports.",
+            "Give each part of a program its own state and behavior.",
+            pilot="Represent a browser control as a numbered action.",
+            helix="Represent source expressions as nodes in a syntax tree.",
+            capture="Keep the two recordings together as one editable pair.",
         ),
         concept(
             "CS 1332",
             "Data structures",
             3,
-            "Choose how to represent a problem so the next operation is simple.",
-            helix="Represent source code as an abstract syntax tree.",
-            atlasfs="Index file chunks and their replicas by location.",
-            soundings="Use a graph to link related questions.",
+            "Choose how to store information based on the operations it needs.",
+            helix="Walk a syntax tree to check the meaning of a program.",
+            atlasfs="Look up the machines that hold each file chunk.",
+            soundings="Connect related questions in a graph.",
+            lens="Find matching lines while preserving their source locations.",
         ),
-        concept(
-            "CS 2050",
-            "Discrete math",
-            18,
-            "Use logic, graphs and counting to describe which choices are possible.",
-            shadowboxing="Translate spatial and numerical clues into constraints.",
-            folding="Count paths between protein configurations on a lattice.",
-        ),
-        concept(
-            "CS 3510",
-            "Algorithms",
-            20,
-            "Choose a search or optimization strategy and study its cost.",
-            shadowboxing="Prune impossible combinations across five grids.",
-            qscope="Rank 98 measurements by expected information gain.",
-            ibm="Benchmark two approaches to nearest-neighbor retrieval.",
-        ),
-    ),
-    path(
-        "Systems",
-        "#72e1ff",
-        39,
-        CC + "systems-architecture",
-        concept(
-            "CS 2110",
-            "Computer organization",
-            34,
-            "Connect program instructions to the way a machine stores and processes data.",
-            helix="Translate a program into lower-level instructions.",
-            relayipc="Coordinate processes around shared memory.",
-        ),
-        concept(
-            "CS 2200",
-            "Systems & networks",
-            36,
-            "Move data between machines and decide how to handle failure.",
-            atlasfs="Route chunk requests to a healthy replica after a missed heartbeat.",
-            relayipc="Exchange data over pipes and Unix-domain sockets.",
-        ),
-        concept(
-            "CS 3210",
-            "Operating systems",
-            27,
-            "Coordinate concurrent programs and share finite resources.",
-            relayipc="Synchronize processes with semaphores and manage their lifetimes.",
-            makerspace="Schedule CPU and GPU jobs on shared clusters.",
-            atlasfs="Protect individual chunks with reader–writer locks.",
-        ),
-    ),
-    path(
-        "AI",
-        "#ffa2c6",
-        40,
-        CC + "intelligence",
-        concept(
-            "CS 3600",
-            "Search & reasoning",
-            7,
-            "Use search, constraints or uncertainty to decide which action to take.",
-            shadowboxing="Use a constraint solver to search for a consistent solution.",
-            qscope="Update the possible diagnoses after each measurement.",
-            relay="Route coding tasks to a local language model.",
-        ),
-        concept(
-            "CS 4641",
-            "Machine learning",
-            15,
-            "Represent inputs numerically so a model can compare or classify them.",
-            ibm="Compare FAISS and Qdrant on document embeddings.",
-            soundings="Retrieve questions that are close in meaning.",
-            qscope="Choose experiments adaptively as evidence accumulates.",
-        ),
-        concept(
-            "CS 4644",
-            "Deep learning",
-            20,
-            "Use neural networks to learn patterns in images and other high-dimensional inputs.",
-            emory="Segment tissue with U-Net and classify regions with DenseNet.",
-            rahnev="Analyze patterns in functional MRI data.",
-        ),
-    ),
-    path(
-        "Modeling",
-        "#86ecb5",
-        44,
-        CAT + "modeling-simulation-systems-architecture-computer-science-bs/",
-        concept(
-            "MATH 1554",
-            "Linear algebra",
-            18,
-            "Use vectors, matrices and transformations to represent a system.",
-            companion="Animate how matrices transform a grid and how elimination works.",
-            spectroscopy="Use tensor networks to represent molecular systems.",
-        ),
-        concept(
-            "CX 4140",
-            "Computational models",
-            28,
-            "Represent the state of a system and specify how it can change.",
-            folding="Estimate energy from contacts in a lattice model.",
-            spectroscopy="Compare predicted spectral signatures.",
-            bloomberg="Compare option chains and backtest a trading strategy.",
-            **{"physics-ta": "Compare a prediction with a lab measurement."}
-        ),
-        concept(
-            "CX 4230",
-            "Simulation",
-            17,
-            "Run a model and check its output against observations or repeat runs.",
-            radar="Separate numerical regressions from ordinary simulation noise.",
-            sandia="Compare seeded Monte Carlo runs on CPU and GPU clusters.",
-            zebrafish="Simulate water flow before testing a physical prototype.",
-            qscope="Simulate candidate quantum measurements in Qiskit.",
-        ),
-    ),
-    path(
-        "Media",
-        "#ffd875",
-        41,
-        CC + "media",
         concept(
             "CS 2340",
             "Software design",
             29,
-            "Build tools around the tasks people need to perform.",
-            central="Design a desktop launcher for finding work and opening tools.",
-            capture="Turn two recordings into one editable timeline.",
-            pilot="Design a consistent interface for navigating a browser.",
+            "Separate responsibilities so each part can change independently.",
+            central="Bring file search and launching into one desktop interface.",
+            capture="Separate media conversion from timeline construction.",
+            relay="Separate proposing a patch, testing it and applying it.",
+            pilot="Refresh the available actions after each browser interaction.",
+            dobi="Connect video editing with tools for studying audience retention.",
         ),
         concept(
-            "CS 3451",
-            "Computer graphics",
-            12,
-            "Turn mathematical objects into readable images and animations.",
+            "CS 2110",
+            "Architecture",
+            34,
+            "Trace what happens between a program and the hardware that runs it.",
+            helix="Simplify intermediate instructions before generating code.",
+            atlasfs="Protect a shared chunk while a write is in progress.",
+            relayipc="Move data between processes through shared memory and pipes.",
+            makerspace="Choose CPU and GPU resources for a compute job.",
+        ),
+    ),
+    path(
+        "Algorithms",
+        "#c7a5ff",
+        20,
+        concept(
+            "MATH 2106",
+            "Proofs",
+            10,
+            "Explain why a step is valid for every case under consideration.",
+            companion="Show why row operations preserve a solution set.",
+            shadowboxing="Eliminate a configuration when it contradicts a clue.",
+        ),
+        concept(
+            "CS 2051",
+            "Discrete math",
+            18,
+            "Use logic and graphs to express relationships among finite choices.",
+            shadowboxing="Translate spatial clues into logical constraints.",
+            folding="Connect lattice configurations with legal moves.",
+        ),
+        concept(
+            "MATH 3012",
+            "Combinatorics",
+            20,
+            "Analyze the ways a set of objects can be arranged.",
+            folding="Study possible paths between protein configurations.",
+            shadowboxing="Constrain the ways to fill five interdependent grids.",
+        ),
+        concept(
+            "CS 3510",
+            "Algorithm design",
+            7,
+            "Choose which possibilities to examine and which to discard.",
+            qscope="Choose the experiment with the highest expected information gain.",
+            ibm="Compare two algorithms for retrieving nearby document vectors.",
+            shadowboxing="Prune the search with constraints on 979 cells.",
+            lens="Rank excerpts by relevance to a query.",
+        ),
+    ),
+    path(
+        "Language",
+        "#ff9fc8",
+        10,
+        concept(
+            "ENGL 1102",
+            "Writing",
+            4,
+            "Develop an explanation around a question and the evidence for it.",
+            zebrafish="Explain how observations of swimming informed a robot design.",
+            companion="Turn a linear algebra argument into a sequence of visual steps.",
+            dobi="Shape a story through the order and timing of video edits.",
+        ),
+        concept(
+            "LING 2100",
+            "Linguistics",
+            10,
+            "Distinguish the structure of a sentence from its meaning.",
+            soundings="Link questions by meaning even when their wording differs.",
+            helix="Separate syntax from semantic checks in a programming language.",
+        ),
+        concept(
+            "ML 2500",
+            "Culture",
+            14,
+            "Consider how audiences with different backgrounds interpret an idea.",
+            club="Bring student and professional developer communities together.",
             **{
-                "soundings-math": "Render curves and surfaces with animated traces.",
-                "companion": "Animate row operations and linear transformations.",
+                "physics-ta": "Explain a physics experiment to students with different starting points."
+            }
+        ),
+    ),
+    path(
+        "Modeling",
+        "#77efbf",
+        28,
+        concept(
+            "MATH 1554",
+            "Linear algebra",
+            29,
+            "Represent data and transformations with vectors and matrices.",
+            companion="Animate how a matrix transforms a coordinate grid.",
+            spectroscopy="Represent molecular systems with networks of tensors.",
+            ibm="Encode documents as vectors and compare their distances.",
+            rahnev="Connect patterns of brain activity to model representations.",
+        ),
+        concept(
+            "CS 2740",
+            "Computation",
+            11,
+            "Turn mathematical descriptions into calculations a computer can perform.",
+            qscope="Simulate a four-qubit model under competing hypotheses.",
+            sandia="Compare random sequences generated on different hardware.",
+            spectroscopy="Compute simulated spectra for similar compounds.",
+        ),
+        concept(
+            "MATH 2551",
+            "Multivariable",
+            19,
+            "Describe surfaces and quantities that vary across space.",
+            zebrafish="Model water flow around the hull of a submersible.",
+            **{
+                "soundings-math": "Draw surfaces and curves in a three-dimensional scene."
             }
         ),
         concept(
-            "CS 4460",
-            "Data visualization",
+            "MATH 2552",
+            "Diff. equations",
+            17,
+            "Use rates of change to model how a system evolves.",
+            zebrafish="Simulate the motion of fluid around a swimming robot.",
+            **{
+                "physics-ta": "Connect force and acceleration to the motion measured in a lab."
+            }
+        ),
+    ),
+    path(
+        "Science",
+        "#ffcf70",
+        19,
+        concept(
+            "PHYS 2211",
+            "Mechanics",
+            17,
+            "Relate forces and motion to measurements in a physical system.",
+            **{
+                "physics-ta": "Guide students through experiments on motion and forces.",
+                "zebrafish": "Translate a swimming motion into motor control.",
+            }
+        ),
+        concept(
+            "APPH 1040",
+            "Health science",
+            22,
+            "Consider what a measurement can tell us about the body.",
+            emory="Identify regions of interest in digital tissue samples.",
+            rahnev="Study measurements of brain activity from fMRI.",
+        ),
+        concept(
+            "MATH 3740",
+            "Probability",
             19,
-            "Choose visual encodings that make relationships and changes easier to see.",
-            soundings="Explore relationships between study questions in 3D.",
-            dobi="Compare audience retention across video edits.",
-            folding="Show how configurations connect along folding paths.",
+            "Quantify uncertainty when measurements vary between runs.",
+            qscope="Update the likelihood of each hypothesis after a measurement.",
+            sandia="Test the reproducibility of Monte Carlo inputs.",
+            radar="Distinguish regression errors from random variation.",
+            bloomberg="Backtest a strategy using historical options data.",
+            emory="Classify tissue regions with a pretrained model.",
+            dobi="Compare audience retention at different moments in a video.",
+        ),
+    ),
+    path(
+        "Engineering",
+        "#ff9d7b",
+        13,
+        concept(
+            "ECE 1100",
+            "Prototyping",
+            16,
+            "Test an engineering idea by connecting hardware and software.",
+            zebrafish="Connect a printed hull to motors controlled with ROS.",
+            makerspace="Match compute jobs to available GPU hardware.",
+        ),
+        concept(
+            "PUBP 1142",
+            "Teamwork",
+            36,
+            "Coordinate roles and share results across a team.",
+            club="Work with engineers to organize developer events for students.",
+            zebrafish="Coordinate simulation, fabrication and robot control.",
+            qscope="Build the simulation and inference loop for a hackathon team.",
+        ),
+        concept(
+            "VIP 2601",
+            "Project teams",
+            13,
+            "Make experiments repeatable for others using shared infrastructure.",
+            makerspace="Specify resources and submit repeatable jobs with Slurm.",
+            sandia="Automate six workflows for running scientific calculations.",
+            radar="Run numerical checks in a shared build pipeline.",
         ),
     ),
 ]
+
 COURSES = {c["id"]: c for p in PATHS for c in p["courses"]}
 for project in NEW:
     c = COURSES[project["course"]]
