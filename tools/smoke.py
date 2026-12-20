@@ -30,6 +30,8 @@ def check():
                 p.locator('.folioPage[data-section="projects"]').count()
                 == len(ITEMS) + 1
             )
+            assert p.locator("#demo .experiment svg").is_visible()
+            p.locator("#nextTool").click()
             p.locator(".pivot").click()
             assert p.locator(".mapLeaves a").count() == 3
             p.locator("#nextTool").click()
@@ -60,6 +62,9 @@ def check():
             assert p.locator(".course.chosen").count() == 2
             p.locator('.term[data-point="cs2110-3"]').click()
             assert p.locator('.example.joint[data-project="atlasfs"]').count() == 1
+            p.locator("#mapDepth").click()
+            assert p.locator("#angleTools").is_visible()
+            p.locator("#mapDepth").click()
             assert p.locator(".course").count() == len(COURSES)
             p.locator('a.nav[href="#network"]').click()
             assert p.locator(".node.project").count() == len(ITEMS)

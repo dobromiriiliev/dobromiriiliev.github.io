@@ -22,6 +22,7 @@ from catalog import (
 
 from curriculum import PATHS, COURSES
 from home import make_home
+from fieldnotes import SKILLS
 
 TOOL = Path(__file__).resolve().parent
 ROOT = TOOL.parent
@@ -38,6 +39,9 @@ def verify():
         + list(COURSES)
     )
     assert len(ids) == len(set(ids))
+    assert {s for i in ITEMS.values() if not i.get("auto") for s in i["skills"]} == set(
+        SKILLS
+    )
     examples = {k for c in COURSES.values() for k in c["examples"]}
     assert examples == set(ITEMS)
     assert sum(len(p["courses"]) for p in PATHS) == len(COURSES)
@@ -60,6 +64,7 @@ def verify():
 def page():
     data = dict(
         branches=BRANCHES,
+        glossary=SKILLS,
         paths=PATHS,
         github=GH,
         linkedin=LINKEDIN,
@@ -102,10 +107,10 @@ def page():
                 entry[1].append(project_link(i["id"]))
                 tags.append(f'<a href="#{key}">{html.escape(skill)}</a>')
             related = " · ".join(project_link(key) for key in i["related"])
-            intro += f'<article id="{i["id"]}"><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["role"])}</p><p>{html.escape(i["summary"])} {html.escape(i["body"])}</p>{links}<p><b>Skills</b> {" · ".join(tags)}</p><p><b>Related work</b> {related}</p></article>'
+            intro += f'<article id="{i["id"]}"><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["role"])}</p><p>{html.escape(i["summary"])} {html.escape(i["body"])}</p><p>{html.escape(i.get("example",""))}</p>{links}<p><b>Skills</b> {" · ".join(tags)}</p><p><b>Related work</b> {related}</p></article>'
     intro += '</section><h2 id="skill-index">Skill index</h2>'
     for key, (name, projects) in sorted(skills.items()):
-        intro += f'<p id="{key}"><b>{html.escape(name)}</b> {" · ".join(projects)}</p>'
+        intro += f'<p id="{key}"><b>{html.escape(name)}</b> {html.escape(SKILLS.get(name,""))} {" · ".join(projects)}</p>'
     markup = (
         (TOOL / "page.html").read_text().replace("@@GH@@", GH).replace("@@PDF@@", PDF)
     )

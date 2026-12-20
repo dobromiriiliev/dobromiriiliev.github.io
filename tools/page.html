@@ -6,12 +6,12 @@
 <title>Dobromir Iliev · Home</title>
 <meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
 <meta property="og:title" content="Dobromir Iliev · Projects, notes and skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=canopy5">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=layers6">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101b31">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=canopy5">
-<link rel="stylesheet" href="personal.css?v=canopy5">
+<link rel="stylesheet" href="design.css?v=layers6">
+<link rel="stylesheet" href="personal.css?v=layers6">
 </head>
 <body>
 <div id="app" hidden>
@@ -45,6 +45,7 @@
 </div>
 <div id="stage">
 <div id="road"></div>
+<div id="angleTools" hidden><span class="depthKey">Center · Path · Course · Concept · Project · Skill</span><label>Turn <input id="mapYaw" type="range" min="-44" max="44" value="21"></label><label>Tilt <input id="mapPitch" type="range" min="-42" max="42" value="24"></label></div>
 <div id="plot" tabindex="0" role="group" aria-label="Skill tree. Arrow keys pan, plus and minus zoom, and zero fits the network.">
 <svg id="connections" aria-hidden="true"></svg>
 <div id="nodes"></div>
@@ -61,6 +62,7 @@
 <button id="mapFit" class="command" title="Fit the entire tree (0)">Fit</button>
 <button id="mapBranch" class="command" title="Center on the selected branch" hidden>Focus</button>
 </div>
+<button id="mapDepth" class="command" aria-controls="angleTools" aria-pressed="false" title="Separate paths, courses, concepts, projects and skills in depth">3D</button>
 <span class="spacer"></span>
 <span class="mapHint">Choose a course</span>
 <button id="sources" class="textlink">Course guide</button>
@@ -84,14 +86,14 @@
 <div class="titlebar"><span class="mark">JS</span><h2>Georgia Tech course guide</h2><button aria-label="Close course guide">×</button></div>
 <div class="helpbody"><h3>How to read the paths</h3>
 <p>These are concepts from courses I’ve taken at Georgia Tech. Each line connects ideas I’ve used across research, personal projects, teaching and team work.</p>
-<p>The branches group related ideas. A project can draw on several classes, and examples include work I did outside class. Select a highlighted course again to collapse its branch. Browse <a href="#notes">all course notes</a> for explanations and examples.</p>
+<p>The six paths are reading orders I chose. The links between courses show connections I find useful and do not specify official prerequisites. A project can draw on several classes, and examples include work I did outside class. Select a highlighted course again to collapse its branch. Browse <a href="#notes">all course notes</a> for explanations and examples.</p>
 <p>Georgia Tech course catalog</p><div id="references"></div>
 </div></dialog>
 <dialog id="tips" class="classic">
 <div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Drag the map or use the arrow keys to pan. Scroll, pinch or use + and − to zoom. Fit (0) shows every open branch. Focus moves in on your selection.</p><p>Select a course to show its concepts. Select a concept to grow its projects. Add another branch to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
+<p>Drag the map or use the arrow keys to pan. Scroll, pinch or use + and − to zoom. Fit (0) shows every open branch. Focus moves in on your selection. In 3D each step from the central computer to a skill has its own depth. Use Turn and Tilt to change the angle. Switch 3D off to return to the original layout.</p><p>Select a course to show its concepts. Select a concept to grow its projects. Add another branch to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
 <p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use Paths to return.</p>
 <p>Drag a node to move it or drag the background to pan. Pinch or scroll to zoom. Select 3D to rotate the network. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
 <p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
@@ -101,6 +103,6 @@
 @@PERSONAL@@
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=canopy5"></script>
+<script type="module" src="ui.js?v=layers6"></script>
 </body>
 </html>

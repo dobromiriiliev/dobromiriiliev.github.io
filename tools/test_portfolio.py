@@ -172,11 +172,36 @@ def verify_browser(url, preview=False):
             assert page.locator("#personal").evaluate(
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
+        for view in page.locator(".folioPage[data-view^=writeup-]").evaluate_all(
+            "els=>els.map(el=>el.dataset.view)"
+        ):
+            go(view)
+            assert page.locator("figure:visible").count() == 1
+            control = page.locator("figure:visible input")
+            control.press("Home")
+            drawing = page.locator("figure:visible svg").inner_html()
+            control.press("End")
+            assert drawing != page.locator("figure:visible svg").inner_html()
+            assert page.locator("figure:visible figcaption").inner_text()
+        click('.mast a[href="#tags"]')
+        page.locator("#findSkill").fill("Slurm")
+        assert page.locator("details:visible summary").count() >= 1
+        page.locator("#findSkill").fill("")
         click('.mast a[href="#projects"]')
+        click('[data-area="systems"]')
+        page.locator("#lookup").fill("Keyed lookups")
+        assert page.locator(".collection li:visible").count() == 1
+        click('[data-area=""]')
         page.locator("#lookup").fill("AtlasFS")
         assert page.locator(".collection li:visible").count() >= 1
         click('.collection a[href="#project-atlasfs"]')
         assert page.locator(".folioPage:visible h2").inner_text().strip() == "AtlasFS"
+        click(".folioPage:visible .graphlink a")
+        assert page.locator("#orbit").get_attribute("aria-pressed") == "true"
+        click(".paper a[href='#project-atlasfs']")
+        click(".folioPage:visible .trail>p a")
+        assert page.locator('.example.joint[data-project="atlasfs"]').count() == 1
+        click('#bar a[href="#home"]')
         click('.mast a[href="#notes"]')
         click('.folioPage:visible a[href="#note-cs1332"]')
         assert "Syntax trees" in page.locator(".folioPage:visible").inner_text()
@@ -261,6 +286,21 @@ def verify_browser(url, preview=False):
             assert page.locator('.example.joint[data-project="atlasfs"]').count() == 1
             current = positions()
             assert all(current[k] == v for k, v in {**roots, **held}.items())
+            click("#mapDepth")
+            assert page.locator("#angleTools").is_visible()
+            assert set(
+                page.locator(".bead").evaluate_all("els=>els.map(el=>el.dataset.level)")
+            ) == set("012345")
+            tilted = positions()
+            assert current != tilted
+            page.locator("#mapYaw").press("Home")
+            assert positions() != tilted
+            assert page.locator(".bead").evaluate_all("""nodes=>nodes.every(node=>{
+              const r=node.getBoundingClientRect()
+              return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(".bead")===node
+            })""")
+            click("#mapDepth")
+            assert current == positions()
             assert page.locator(".term").count() == sum(
                 len(COURSES[k]["topics"]) for k in ("cs1332", "cs2110")
             )

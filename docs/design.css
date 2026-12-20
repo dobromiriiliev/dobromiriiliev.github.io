@@ -47,7 +47,7 @@ button:disabled {
 }
 #bar,
 #address,
-footer {
+#app > footer {
   display: flex;
   align-items: center;
   border-top: 1px solid white;
@@ -167,12 +167,12 @@ kbd {
   min-height: 0;
   display: flex;
 }
-aside,
+#nav,
 main {
   overflow: auto;
   overscroll-behavior: contain;
 }
-aside {
+#nav {
   display: flex;
   flex-direction: column;
   width: clamp(190px, 20%, 238px);
@@ -325,19 +325,19 @@ main {
     sans-serif;
   color: #143c70;
 }
-footer {
+#app > footer {
   box-shadow: inset 0 1px white;
   gap: 14px;
   font-size: 11.5px;
   padding: 0 12px;
   color: #404c62;
 }
-footer > span {
+#app > footer > span {
   display: flex;
   gap: 5px;
   align-items: center;
 }
-footer > span + span {
+#app > footer > span + span {
   border-left: 1px solid #c0bfb8;
   padding-left: 12px;
 }
@@ -812,7 +812,7 @@ body:has(noscript main) {
 }
 
 @media (max-height: 830px) {
-  aside {
+  #nav {
     padding: 13px 12px;
     gap: 12px;
   }
@@ -849,7 +849,7 @@ body:has(noscript main) {
   .nav {
     gap: 6px;
   }
-  aside {
+  #nav {
     padding-left: 9px;
     padding-right: 9px;
   }
@@ -889,7 +889,7 @@ body:has(noscript main) {
   #bar #menu {
     display: flex !important;
   }
-  aside {
+  #nav {
     display: none;
     position: absolute;
     inset: 0 auto 0 0;
@@ -905,7 +905,7 @@ body:has(noscript main) {
     z-index: 4;
     background: #040e3444;
   }
-  .drawer aside {
+  .drawer #nav {
     display: flex;
   }
   .find {
@@ -1021,11 +1021,11 @@ body:has(noscript main) {
     right: 1%;
     top: 5%;
   }
-  footer {
+  #app > footer {
     padding: 0 6px;
     gap: 6px;
   }
-  footer > span + span {
+  #app > footer > span + span {
     padding-left: 6px;
   }
   #controls {
@@ -1092,7 +1092,7 @@ body:has(noscript main) {
   scrollbar-color: #8497b8 #f7f8fb;
 }
 @media (min-width: 941px) and (max-width: 1110px) {
-  aside {
+  #nav {
     width: 210px;
   }
   .nav {
@@ -1896,7 +1896,7 @@ body:has(noscript main) {
   margin: auto;
   line-height: 1.55;
 }
-.reading h3 {
+.reading :is(h3, h4) {
   margin: 0;
   color: #ffde7a;
   overflow-wrap: anywhere;
@@ -2004,5 +2004,101 @@ body:has(noscript main) {
   }
   .readerLine.intro {
     gap: 4px;
+  }
+}
+
+.peerReason {
+  display: block;
+  margin: 6px 0;
+  line-height: 1.4;
+}
+#stage:has(#angleTools:not([hidden])) #road {
+  top: 36px;
+}
+#angleTools {
+  position: absolute;
+  z-index: 6;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 10px;
+  font:
+    12px Tahoma,
+    sans-serif;
+  color: #e4ebff;
+  border: 1px solid #456b99;
+  background: #0b1c3fee;
+  box-shadow: 2px 2px #030b1e;
+}
+#road[hidden] ~ #angleTools {
+  display: none;
+}
+#angleTools .depthKey {
+  white-space: nowrap;
+  color: #a6d2fa;
+}
+@container (width < 830px) {
+  #angleTools .depthKey {
+    display: none;
+  }
+}
+#angleTools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#angleTools input {
+  width: clamp(54px, 10cqw, 105px);
+  margin: 0;
+  accent-color: #ffcb58;
+  cursor: pointer;
+}
+#mapDepth[aria-pressed="true"] {
+  box-shadow: inset 1px 1px #73819c;
+  background: #c5d3e7;
+  border-color: #343952 white white #343952;
+}
+#pathbar {
+  container-type: inline-size;
+}
+#pathbar .mapHint,
+#hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+@container (max-width:525px) {
+  #pathbar .spacer {
+    display: none;
+  }
+  #sources {
+    margin-left: auto;
+  }
+}
+@media (max-width: 440px) {
+  #mapPercent {
+    display: none;
+  }
+  #pathbar {
+    gap: 3px;
+  }
+}
+@media (max-width: 365px) {
+  #pathbar .command {
+    padding-inline: 3px;
+  }
+  #pathbar #mapPlus,
+  #pathbar #mapMinus {
+    min-width: 23px;
+  }
+  #sources {
+    font-size: 10px;
+  }
+  #pathbar a[href="#tree"] {
+    min-width: 57px;
   }
 }

@@ -4,7 +4,7 @@ I study computer science at Georgia Tech. I build tools for scientific computing
 
 [**Personal website**](https://dobromiriiliev.github.io/) · [**Skill tree**](https://dobromiriiliev.github.io/#tree) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Projects](https://dobromiriiliev.github.io/#work) · [Skills](https://dobromiriiliev.github.io/#skill-index) · [Résumé (PDF)](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
 
-[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=8af4e5a6676c)](https://dobromiriiliev.github.io/#tree)
+[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=0c8965ad14c6)](https://dobromiriiliev.github.io/#tree)
 
 Expand several courses together to see how their concepts connect through my work. Follow the [Data structures and Architecture branches](https://dobromiriiliev.github.io/#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups](https://dobromiriiliev.github.io/#writeups).
 
@@ -21,9 +21,9 @@ Expand several courses together to see how their concepts connect through my wor
 
 ## Selected work
 
-**[Q-Scope](https://dobromiriiliev.github.io/#qscope)** — I built the quantum simulation and inference loop for a diagnostic that chooses what to measure next. [Repository](https://github.com/dobromiriiliev/qscope) · [My contribution](https://github.com/dobromiriiliev/qscope/blob/main/TEAM.md)
+**[Q-Scope](https://dobromiriiliev.github.io/#qscope)** — For our Georgia Tech Quantum Hackathon project I simulated 98 experiments and used each measurement to choose the next one. [Repository](https://github.com/dobromiriiliev/qscope) · [My contribution](https://github.com/dobromiriiliev/qscope/blob/main/TEAM.md)
 
-**[AtlasFS](https://dobromiriiliev.github.io/#atlasfs)** — I built a coordinator that tracks replicas of file chunks across storage nodes and reroutes requests when a node stops responding.
+**[AtlasFS](https://dobromiriiliev.github.io/#atlasfs)** — If a storage node stops responding in the middle of a read, AtlasFS looks up another copy of the same chunk and retries the request.
 
 **[Zebrafish propulsion](https://dobromiriiliev.github.io/#zebrafish)** — We studied how zebrafish swim and built a submersible that translates aspects of their movement into motor control. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) · [Repository](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish)
 
@@ -37,7 +37,7 @@ Expand several courses together to see how their concepts connect through my wor
 | [Systems](https://dobromiriiliev.github.io/#systems) | [Helix](https://dobromiriiliev.github.io/#helix) · [AtlasFS](https://dobromiriiliev.github.io/#atlasfs) · [RelayIPC](https://dobromiriiliev.github.io/#relayipc) · [AI Makerspace](https://dobromiriiliev.github.io/#makerspace) |
 | [Machine learning](https://dobromiriiliev.github.io/#learning) | [IBM Granite](https://dobromiriiliev.github.io/#ibm) · [Pathology](https://dobromiriiliev.github.io/#emory) · [Rahnev Lab](https://dobromiriiliev.github.io/#rahnev) · [Soundings](https://dobromiriiliev.github.io/#soundings) |
 | [Developer tools](https://dobromiriiliev.github.io/#tools) | [Relay](https://dobromiriiliev.github.io/#relay) · [Token Lens](https://dobromiriiliev.github.io/#lens) · [Screen Pilot](https://dobromiriiliev.github.io/#pilot) · [Dual Capture](https://dobromiriiliev.github.io/#capture) · [Dobi Central](https://dobromiriiliev.github.io/#central) |
-| [Teaching & media](https://dobromiriiliev.github.io/#teaching) | [MATH 1554](https://dobromiriiliev.github.io/#companion) · [Physics labs](https://dobromiriiliev.github.io/#physics-ta) · [Developer Club](https://dobromiriiliev.github.io/#club) · [Dobi Games](https://dobromiriiliev.github.io/#dobi) · [Soundings Math](https://dobromiriiliev.github.io/#soundings-math) |
+| [Teaching & media](https://dobromiriiliev.github.io/#teaching) | [1554 Visuals](https://dobromiriiliev.github.io/#companion) · [Physics labs](https://dobromiriiliev.github.io/#physics-ta) · [Developer Club](https://dobromiriiliev.github.io/#club) · [Dobi Games](https://dobromiriiliev.github.io/#dobi) · [Soundings Math](https://dobromiriiliev.github.io/#soundings-math) |
 | [Applied math](https://dobromiriiliev.github.io/#math) | [Protein folding](https://dobromiriiliev.github.io/#folding) · [Sandia](https://dobromiriiliev.github.io/#sandia) · [Shadowboxing](https://dobromiriiliev.github.io/#shadowboxing) · [Bloomberg](https://dobromiriiliev.github.io/#bloomberg) |
 
 ## Publication

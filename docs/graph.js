@@ -408,16 +408,27 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
       .sort((a, b) => b.projects.length - a.projects.length);
     arrangeSkills(satellites, nodes, placed, w, h, scale);
     for (const n of visible) {
-      const depth = n.kind === "skill" ? -0.5 : n.kind === "field" ? 0.5 : 0;
+      // Distinct planes make depth meaningful. Reused skills sit one
+      // plane beyond the projects they connect. Local skills sit further out.
+      const depth =
+        n.kind === "field"
+          ? -0.8
+          : n.kind === "project"
+            ? -0.23
+            : shared(n)
+              ? 0.35
+              : 0.84;
       n.pos = new Vector3(
         n.x - w / 2,
         n.y - h / 2,
-        (depth + seed(n.id) * 0.74 - 0.37) * Math.min(w, h) * 0.54,
+        depth * Math.min(w, h) * 0.49,
       );
     }
-    $("#hint").textContent = focus
-      ? "Select a connection to follow it"
-      : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";
+    $("#hint").textContent = orbit
+      ? "Drag to turn · Folders → projects → shared skills → individual skills"
+      : focus
+        ? "Select a connection to follow it"
+        : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";
     light(null);
   }
   function draw() {
@@ -435,6 +446,58 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
         : 1;
       n.sx = w / 2 + cam.x + point.x * zoom * perspective;
       n.sy = h / 2 + cam.y + point.y * zoom * perspective;
+    }
+    if (orbit) {
+      // Fit the rotated volume before applying the visitor's pan and zoom.
+      let factor = 1;
+      for (const n of visible) {
+        const dx = Math.abs(n.sx - w / 2 - cam.x),
+          dy = Math.abs(n.sy - h / 2 - cam.y);
+        if (dx)
+          factor = Math.min(factor, (Math.max(1, w / 2 - n.r - 8) * zoom) / dx);
+        if (dy)
+          factor = Math.min(factor, (Math.max(1, h / 2 - n.r - 8) * zoom) / dy);
+      }
+      const occupied = [];
+      for (const n of visible) {
+        const midX = w / 2 + cam.x,
+          midY = h / 2 + cam.y;
+        const x = midX + (n.sx - midX) * factor,
+          y = midY + (n.sy - midY) * factor;
+        n.sx = x;
+        n.sy = y;
+        // A rotating stack can place two independent icons at the same
+        // screen coordinate. Keep both hit targets accessible.
+        for (let k = 0; k < 290; k++) {
+          const r = 2.25 * Math.sqrt(k),
+            angle = k * 2.4;
+          const xx = x + r * Math.cos(angle),
+            yy = y + r * Math.sin(angle);
+          if (
+            x > 0 &&
+            x < w &&
+            y > 0 &&
+            y < h &&
+            (xx < n.r + 2 ||
+              xx > w - n.r - 2 ||
+              yy < n.r + 2 ||
+              yy > h - n.r - 2)
+          )
+            continue;
+          if (
+            occupied.every(
+              (p) => Math.hypot(p.sx - xx, p.sy - yy) > n.r + p.r + 2,
+            )
+          ) {
+            n.sx = xx;
+            n.sy = yy;
+            break;
+          }
+        }
+        occupied.push(n);
+      }
+    }
+    for (const n of visible) {
       n.el.style.transform =
         "translate(" +
         Math.round(n.sx) +
@@ -591,6 +654,11 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     viewport.classList.toggle("orbit", orbit);
     cam.yaw = on ? 0.24 : 0;
     cam.pitch = on ? -0.2 : 0;
+    $("#hint").textContent = on
+      ? "Drag to turn · Folders → projects → shared skills → individual skills"
+      : focus
+        ? "Select a connection to follow it"
+        : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";
     redraw();
   }
   function reset() {
@@ -599,11 +667,15 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     setOrbit(false);
     layout();
   }
-  function show(id) {
+  function show(id, in3D = false) {
     focus = nodes.get(id) ?? null;
     if (focus?.kind === "skill") skillSwitch.checked = true;
     skillSwitch.disabled = focus?.kind === "skill";
     cam = focus ? camera() : home;
+    if (in3D) {
+      cam.yaw = 0.24;
+      cam.pitch = -0.2;
+    }
     orbit = !!(cam.yaw || cam.pitch);
     $("#orbit").setAttribute("aria-pressed", String(orbit));
     viewport.classList.toggle("orbit", orbit);

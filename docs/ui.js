@@ -1,6 +1,8 @@
-import { grow, camera } from "./garden.js?v=canopy5";
-import { treeModel } from "./tree.js?v=canopy5";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=canopy5";
+import { Matrix4, Vector3 } from "./assets/three.core.min.js";
+import { mountFigure } from "./figures.js?v=layers6";
+import { grow, camera } from "./garden.js?v=layers6";
+import { treeModel } from "./tree.js?v=layers6";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=layers6";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -11,6 +13,7 @@ const app = $("#app"),
   find = $("#find");
 const {
   branches,
+  glossary,
   paths,
   github,
   linkedin,
@@ -258,7 +261,7 @@ function showField(b) {
 function showItem(i, b) {
   const tags = i.skills.map((s) => route(skillID(s), esc(s))).join(" · ");
   const conceptLinks = conceptsFor(i.id)
-    .map((c) => route(c.id, esc(c.title)))
+    .map((c) => route(c.id + "?project=" + i.id, esc(c.code + " · " + c.title)))
     .join(" · ");
   const sources = i.links
     .map(([name, url], n) =>
@@ -277,6 +280,9 @@ function showItem(i, b) {
       "</p><p>" +
       esc(i.body) +
       "</p>" +
+      "<p>" +
+      route("project-" + i.id, "Full project notes →") +
+      "</p>" +
       (conceptLinks
         ? '<div class="skills"><b>Concepts</b> &nbsp;' + conceptLinks + "</div>"
         : "") +
@@ -289,7 +295,14 @@ function showItem(i, b) {
       (network.related.get(i.id).length ? "<b>Related work</b>" : "") +
       network.related
         .get(i.id)
-        .map((id) => route(id, esc(items.get(id).short)))
+        .map(
+          (id) =>
+            '<span class="peerReason">' +
+            route(id, esc(items.get(id).short)) +
+            " " +
+            esc(i.reasons[id]) +
+            "</span>",
+        )
         .join("") +
       "</div><hr>" +
       route(b.id, "Open " + esc(b.title)) +
@@ -307,6 +320,7 @@ function showSkill(skill) {
       n +
       (n === 1 ? " project or role" : " projects and roles") +
       "</div>" +
+      (glossary[skill.name] ? "<p>" + esc(glossary[skill.name]) + "</p>" : "") +
       projects
         .map((i) =>
           route(
@@ -707,7 +721,10 @@ function drawBranches(model) {
   ].join("");
 }
 function reading(model) {
-  const { focus: i, activeTopic: t, selected: s, open } = model;
+  const { focus: i, selected: s, open } = model;
+  const t =
+    model.activeTopic ??
+    (!s && i ? model.projects.find((p) => p.item === i)?.parents[0] : null);
   if (!i) {
     const course = courses.get(open[0]);
     return (
@@ -758,7 +775,10 @@ function reading(model) {
     " " +
     esc(i.body) +
     "</p>" +
-    route("project-" + i.id, "Project page") +
+    (t?.worked
+      ? "<h4>" + esc(t.title) + "</h4><p>" + esc(t.worked) + "</p>"
+      : "") +
+    route("project-" + i.id, "Full project notes") +
     " &nbsp; " +
     i.links
       .map(([name, url]) => link(url, esc(name) + " ↗"))
@@ -842,6 +862,10 @@ function showCourses(course) {
         fit: $("#mapFit"),
         percent: $("#mapPercent"),
         branch: $("#mapBranch"),
+        depth: $("#mapDepth"),
+        angles: $("#angleTools"),
+        yaw: $("#mapYaw"),
+        pitch: $("#mapPitch"),
       },
       reduce,
     );
@@ -925,7 +949,7 @@ function showCourses(course) {
       tree.topics.length +
       " concepts · " +
       tree.projects.length +
-      " projects"
+      (tree.projects.length === 1 ? " project" : " projects")
     : courses.size + " courses · " + allTopics.length + " concepts";
   $("#pathbar .mapHint").textContent = "Drag to pan · Scroll or pinch to zoom";
   $("#pathbar a").textContent = active ? "Collapse all" : "Course paths";
@@ -952,7 +976,7 @@ function showCourses(course) {
     : tree.activeTopic?.id ||
       tree.selected?.id ||
       (tree.focus ? "p-" + tree.focus.id : tree.open[0]);
-  points = grow(canvas, points, reduce.matches);
+  points = grow(canvas, points);
   lens.update(
     points,
     active ? focus : null,
@@ -966,16 +990,41 @@ const personal = $("#personal");
 const views = new Map(
   $$(".folioPage").map((section) => [section.dataset.view, section]),
 );
+let area = "";
+for (const button of $$(".folderTabs button"))
+  button.onclick = () => {
+    area = button.dataset.area;
+    for (const other of $$(".folderTabs button"))
+      other.setAttribute("aria-pressed", button === other);
+    filterProjects();
+  };
+const skillFilter = $("#findSkill");
+skillFilter.oninput = () => {
+  const q = skillFilter.value.trim().toLowerCase();
+  const rows = $$('[data-view="tags"] details');
+  for (const row of rows)
+    row.hidden = !row.textContent.toLowerCase().includes(q);
+  $("#skillMatches").textContent =
+    rows.filter((row) => !row.hidden).length + " of " + rows.length + " skills";
+};
+skillFilter.oninput();
 const filterProjects = () => {
   const q = $("#lookup").value.trim().toLowerCase();
   const matches = new Set(
     projects
+      .filter((p) => !area || parent.get(p.id).id === area)
       .filter((p) =>
         [
           p.title,
           p.summary,
           p.body,
+          p.heading,
+          p.example,
+          p.short,
           p.role,
+          ...allTopics
+            .filter((t) => t.examples.includes(p.id))
+            .flatMap((t) => [t.title, t.course.code, t.course.title]),
           ...p.skills,
           parent.get(p.id).title,
         ]
@@ -990,8 +1039,9 @@ const filterProjects = () => {
       row.hidden = !matches.has(row.querySelector("a").hash.slice(9));
     group.hidden = !group.querySelector("li:not([hidden])");
   }
-  $("#foundCount").textContent =
-    matches.size + " of " + projects.length + " projects and roles";
+  $("#foundCount").textContent = matches.size
+    ? matches.size + " of " + projects.length + " projects and roles"
+    : "No matches. Try a different search or choose All.";
 };
 $("#lookup").oninput = filterProjects;
 const portrait = $(".portrait");
@@ -1041,8 +1091,9 @@ function showMiniMap() {
       .join("") +
     "</div></div>" +
     '<div class="demoLegend"><span>' +
-    group.length +
-    " projects use " +
+    (group.length > ids.length
+      ? "3 of " + group.length + " use "
+      : group.length + " projects use ") +
     esc(name) +
     "</span>" +
     benchLink(trace, "Trace skill") +
@@ -1058,14 +1109,12 @@ function surface() {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const angle = (rotation * Math.PI) / 180;
+  const camera = new Matrix4()
+    .makeRotationX(-Math.PI * 0.32)
+    .multiply(new Matrix4().makeRotationZ(angle));
   const point = (x, y) => {
-    const cos = Math.cos(angle),
-      sin = Math.sin(angle);
-    return [
-      320 + 155 * (x * cos - y * sin),
-      153 + 63 * (x * sin + y * cos) - 82 * (x * x - y * y),
-      x * sin + y * cos,
-    ];
+    const p = new Vector3(x, y, -0.84 * (x * x - y * y)).applyMatrix4(camera);
+    return [320 + 177 * p.x, 151 + 111 * p.y, p.z];
   };
   ctx.clearRect(0, 0, 640, 300);
   const faces = [];
@@ -1080,7 +1129,7 @@ function surface() {
         point(x, y + 0.1),
       ]);
     }
-  faces.sort((a, b) => a[0][2] - b[0][2]);
+  faces.sort((a, b) => b[0][2] - a[0][2]);
   ctx.lineWidth = 1.5;
   for (const f of faces) {
     ctx.beginPath();
@@ -1154,17 +1203,24 @@ function showStorage() {
     };
 }
 function switchTool(index) {
-  toolNumber = (index + 3) % 3;
-  $(".benchTitle span").textContent = toolNumber + 1 + " / 3";
+  toolNumber = (index + 4) % 4;
+  $(".benchTitle span").textContent = ((toolNumber + 1) % 4) + 1 + " / 4";
   for (const el of $$(".chooser button"))
     el.setAttribute("aria-pressed", Number(el.dataset.tool) === toolNumber);
-  [showMiniMap, showSurface, showStorage][toolNumber]();
+  [showMiniMap, showSurface, showStorage, showRows][toolNumber]();
 }
 $("#nextTool").onclick = () => switchTool(toolNumber + 1);
 $("#prevTool").onclick = () => switchTool(toolNumber - 1);
 for (const el of $$(".chooser button"))
   el.onclick = () => switchTool(Number(el.dataset.tool));
-switchTool(0);
+function showRows() {
+  demo.innerHTML =
+    '<div class="experiment" data-figure="companion"></div><div class="demoLegend"><span>R₁ ← R₁ + tR₂</span>' +
+    benchLink("writeup-companion", "Why it works") +
+    "</div>";
+  mountFigure(demo);
+}
+switchTool(3);
 
 // Every index entry links to an existing page, concept or skill.
 const lookup = $("#quickSearch"),
@@ -1174,11 +1230,13 @@ const siteIndex = [
     p.dataset.view,
     p.dataset.title,
     p.dataset.section === "home" ? "Home" : p.dataset.section,
+    p.querySelector(".story .chapter,.essay")?.textContent || "",
   ]),
   ...allTopics.map((t) => [
     t.course.id + "?topic=" + t.id + "&project=" + t.examples[0],
     t.title,
     t.course.code,
+    t.idea + " " + (t.worked || ""),
   ]),
   ...[...skills.values()].map((s) => [s.id, s.name, "Skill"]),
   ["tree", "Skill tree", "Map"],
@@ -1189,14 +1247,22 @@ function suggest() {
   suggestions.hidden = !q;
   if (!q) return;
   const matches = siteIndex
-    .filter(([id, title, section]) =>
-      [id, title, section].join(" ").toLowerCase().includes(q),
+    .filter(([id, title, section, body]) =>
+      [id, title, section, body].join(" ").toLowerCase().includes(q),
     )
-    .sort(
-      (a, b) =>
-        Number(b[1].toLowerCase().startsWith(q)) -
-        Number(a[1].toLowerCase().startsWith(q)),
-    )
+    .sort((a, b) => {
+      const relevance = ([id, title]) =>
+        title.toLowerCase() === q
+          ? 4
+          : title.toLowerCase().startsWith(q)
+            ? 3
+            : title.toLowerCase().includes(q)
+              ? 2
+              : id.includes(q)
+                ? 1
+                : 0;
+      return relevance(b) - relevance(a);
+    })
     .slice(0, 7);
   suggestions.innerHTML =
     matches
@@ -1239,6 +1305,15 @@ document.addEventListener("click", (e) => {
     suggestions.hidden = true;
 });
 
+const positions = new Map();
+let readingPosition = 0;
+personal.addEventListener(
+  "scroll",
+  () => {
+    if (!personal.hidden) positions.set(readingPosition, personal.scrollTop);
+  },
+  { passive: true },
+);
 function showWebsite(page) {
   $("#where").textContent =
     page.dataset.view === "home" ? "Home" : page.dataset.title;
@@ -1253,7 +1328,14 @@ function showWebsite(page) {
   }
   document.title = "Dobromir Iliev · " + page.dataset.title;
   if (page.dataset.view === "projects") filterProjects();
-  personal.scrollTop = 0;
+  if (page.dataset.view.startsWith("project-")) {
+    const key = page.dataset.view.slice(8);
+    const medal = page.querySelector("h2 .i");
+    if (medal) medal.style.setProperty("--i", pictures[key]);
+  }
+  mountFigure(page);
+  readingPosition = history.state?.pos ?? 0;
+  personal.scrollTop = positions.get(readingPosition) || 0;
 }
 personal.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -1378,13 +1460,14 @@ function render(searching = false) {
   else if (current === "about") showAbout();
   else inspector.replaceChildren();
   updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
-  graph.show(current);
+  graph.show(current, new URLSearchParams(params).get("view") === "3d");
 }
 function go(hash, replace = false, searching = false) {
   if (location.hash !== hash) {
     if (replace) history.replaceState(history.state, "", hash);
     else {
       maxPos = history.state.pos + 1;
+      positions.delete(maxPos);
       history.pushState({ pos: maxPos }, "", hash);
     }
   }

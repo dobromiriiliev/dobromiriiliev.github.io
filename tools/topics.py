@@ -3,6 +3,8 @@ The examples are connections across a portfolio, not lists of assignments.
 Each row contains a term, a concrete explanation and one or more project IDs.
 """
 
+from fieldnotes import EXAMPLES
+
 NOTES = {
     "cs1331": """
 Objects and state | A browser control can hold a label, a role and the action available in the current view. | pilot
@@ -149,10 +151,15 @@ def attach(courses):
             title, idea, examples = (s.strip() for s in line.split("|"))
             topics.append(
                 dict(
-                    id=f"{key}-{n+1}", title=title, idea=idea, examples=examples.split()
+                    id=f"{key}-{n+1}",
+                    title=title,
+                    idea=idea,
+                    worked=EXAMPLES[key][title],
+                    examples=examples.split(),
                 )
             )
         assert {i for t in topics for i in t["examples"]} == set(
             course["examples"]
         ), key
+        assert {t["title"] for t in topics} == set(EXAMPLES[key])
         course["topics"] = topics

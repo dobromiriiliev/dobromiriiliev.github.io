@@ -4,13 +4,15 @@
 
 [![Interactive Web 2003 skill tree in the Dobi Central window](docs/preview.png)](https://dobromiriiliev.github.io/#tree)
 
-The [personal site](https://dobromiriiliev.github.io/) brings my research, experience, writeups, study notes and projects together. The workbench lets visitors try project connections, turn a mathematical surface and reroute a file read across replicas. The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. [Anish Goyal’s mindmap](https://anishgoyal.com/graph/) inspired the links between notes, projects and skills.
+The [personal site](https://dobromiriiliev.github.io/) brings my research, experience, writeups, study notes and projects together. The workbench lets visitors change a row in a system of equations, follow a skill across projects, turn a mathematical surface and reroute a file read across replicas. The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. [Anish Goyal’s mindmap](https://anishgoyal.com/graph/) inspired the links between notes, projects and skills.
 
 ## Course paths
 
 Each branch connects ideas from courses I’ve taken at Georgia Tech. The lines group related ideas and the examples include independent work. Open a course, choose one or more concepts to grow their projects, then open projects to see their skills. Each branch grows from its parent. Existing nodes keep their coordinates as you explore. A project or skill shared by multiple branches appears once. Hover over a node to trace its links. Select a skill to reveal related projects. Select a course again to close just that branch. The URL preserves the comparison.
 
 Drag to pan. Scroll over a node to zoom around it, or pinch with two fingers. The arrow keys, plus and minus work inside the map. **Fit** or **0** frames every branch. **Focus** moves in on the selected branch. After you move the view yourself, opening more nodes preserves your view.
+
+On the course map, **3D** separates the central computer, paths, courses, concepts, projects and skills by depth. Use **Turn** and **Tilt** to change the viewing angle. The 2D coordinates are preserved. On the full network the planes represent fields, projects, shared skills and skills specific to one project.
 
 The branching layout takes inspiration from [Cookie Clicker’s Ascension tree](https://cookieclicker.wiki.gg/wiki/Ascension). The [full network](https://dobromiriiliev.github.io/#network) also supports 3D rotation.
 
@@ -47,7 +49,8 @@ python3 -m venv .venv
 
 Open [the local site](http://127.0.0.1:8000/). The static HTML includes a text index for readers with scripting disabled.
 
-* The personal pages and writeups live in `tools/home.py`. Edit notes and their example mappings in `tools/topics.py`. The map layout and controls live in `docs/garden.js`. The branch state and shared nodes are computed by `docs/tree.js`.
+* The writeups, project details, worked examples, skill explanations and reasons for cross-links live in `tools/fieldnotes.py`. Interactive figures live in `docs/figures.js`.
+* The personal page templates live in `tools/home.py`. Edit notes and their example mappings in `tools/topics.py`. The map layout and controls live in `docs/garden.js`. The branch state and shared nodes are computed by `docs/tree.js`.
 * Edit public facts, dates, source links and relationships in `tools/catalog.py`. Both the site and the profile README use these entries. The one-page résumé in `tools/resume.py` uses the same dates and project keys with shorter descriptions.
 * `docs/graph.js` creates one node per field, project and distinct skill. It merges reciprocal related-work links. Starting positions for fields and projects live in `anchors`. Skill positions depend on the projects that use them. Three.js handles 3D transforms, SVG draws edges and HTML links provide keyboard navigation. The pixel icons in `docs/ui.js` refer to 32-pixel columns in `docs/assets/icons.png`.
 * To update the GitHub profile too, check out the profile repository in the adjacent folder `../dobromiriiliev`, then run `.venv/bin/python tools/build.py --profile ../dobromiriiliev`. This updates that checkout's README and the forwarding page for the previous portfolio URL. Run the tests again and review both diffs before pushing.

@@ -1,3 +1,4 @@
+import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -12,14 +13,14 @@ const bounds = (nodes) => ({
 
 // Reserve room for both the medal and the caption. Sample concentric
 // ellipses outward from the actual parent, leaving existing nodes anchored.
-function sprout(node, parent, placed, siblings) {
+function sprout(node, parent, placed, siblings, joined = false) {
   const { x, y } = parent;
   const preferred = Math.atan2(y, x);
   let best = Infinity,
     spot;
   const avoid = Array.from(placed.values());
   const count = 40;
-  for (let radius = 95; radius < best; radius += 22) {
+  for (let radius = joined ? 1 : 95; radius < best; radius += 22) {
     for (let k = 0; k < count; k++) {
       const angle = preferred + (tau * k) / count;
       const dx = Math.round(Math.cos(angle) * radius * 1.34);
@@ -36,7 +37,7 @@ function sprout(node, parent, placed, siblings) {
       )
         continue;
       // Prefer a fan of separate rays to a line of nodes on the same ray.
-      let cost = radius + 45 * (1 - Math.cos(angle - preferred));
+      let cost = radius + (joined ? 0 : 45 * (1 - Math.cos(angle - preferred)));
       for (const other of siblings) {
         const delta = Math.abs(
           Math.atan2(Math.sin(other - angle), Math.cos(other - angle)),
@@ -171,7 +172,56 @@ function drawEdges(layer, placed) {
   layer.innerHTML = output.join("");
 }
 
-export function grow(canvas, previous, reduced) {
+// Project the same anchored tree into an orthographic Three.js scene.
+// Store the 2D anchors separately, so flattening is exact even after
+// expanding a project in the tilted view.
+const stages = ["root", "arm", "course", "term", "example", "tech"];
+const elevations = [-240, -120, 0, 130, 260, 390];
+function project(world, yaw, pitch) {
+  const matrix = new Matrix4()
+    .makeRotationX(pitch)
+    .multiply(new Matrix4().makeRotationY(yaw));
+  const placed = new Map(),
+    used = [];
+  for (const entry of world.values()) {
+    const q = new Vector3(
+      entry.x,
+      entry.y,
+      elevations[entry.level],
+    ).applyMatrix4(matrix);
+    const n = { ...entry, x: q.x, y: q.y };
+    // Labels stay parallel to the screen. Test their full rectangles at
+    // projection time, moving the overlay to the closest free position.
+    const collides = (x, y) =>
+      used.some(
+        (other) =>
+          Math.abs(x - other.x) < n.half + other.half + 6 &&
+          y + n.down > other.y - other.up - 6 &&
+          y - n.up < other.y + other.down + 6,
+      );
+    if (collides(n.x, n.y)) {
+      search: for (let radius = 10; ; radius += 10) {
+        for (let j = 0; j < 20; j++) {
+          const angle = (tau * j) / 20;
+          const x = q.x + Math.cos(angle) * radius,
+            y = q.y + Math.sin(angle) * radius;
+          if (!collides(x, y)) {
+            n.x = x;
+            n.y = y;
+            break search;
+          }
+        }
+      }
+    }
+    n.el.style.left = n.x + "px";
+    n.el.style.top = n.y + "px";
+    used.push(n);
+    placed.set(n.id, n);
+  }
+  return placed;
+}
+
+export function grow(canvas, previous) {
   const placed = new Map(),
     fresh = [];
   for (const el of canvas.querySelectorAll(".bead")) {
@@ -185,8 +235,10 @@ export function grow(canvas, previous, reduced) {
       up: r + 6,
       down: label.offsetTop + label.offsetHeight - r + 4,
       color: getComputedStyle(el).getPropertyValue("--tone").trim(),
+      level: stages.findIndex((cls) => el.classList.contains(cls)),
       base: el.matches(".root,.arm,.course"),
     };
+    el.dataset.level = n.level;
     const old = previous.get(id);
     if (n.base) {
       n.x = Number(el.dataset.x);
@@ -200,35 +252,41 @@ export function grow(canvas, previous, reduced) {
     }
     placed.set(id, n);
   }
+  const retained = new Map(placed);
+  placed.clear();
+  for (const id of previous.keys())
+    if (retained.has(id)) placed.set(id, retained.get(id));
+  for (const [id, n] of retained) if (!placed.has(id)) placed.set(id, n);
   const fans = new Map();
   // Place each generation after its parents, including the projects that
   // appear at the end of a shared skill's extra links.
   for (const n of fresh) {
-    const parent = parentsOf(n.el)
+    const parents = parentsOf(n.el)
       .map((key) => placed.get(key))
-      .find(Boolean);
+      .filter(Boolean);
+    const [parent] = parents;
     if (!parent) throw new Error("Unattached tree node " + n.id);
     if (!fans.has(parent)) fans.set(parent, []);
-    Object.assign(n, sprout(n, parent, placed, fans.get(parent)));
+    // New shared nodes start near the mean of all their parents.
+    // A node that gains a second parent later stays at its original anchor.
+    const joined = parents.length > 1;
+    const center = joined
+      ? parents.reduce(
+          (a, p) => ({
+            x: a.x + p.x / parents.length,
+            y: a.y + p.y / parents.length,
+          }),
+          { x: 0, y: 0 },
+        )
+      : parent;
+    Object.assign(n, sprout(n, center, placed, fans.get(parent), joined));
     n.source = parent;
     placed.set(n.id, n);
   }
   for (const n of placed.values()) {
     n.el.style.left = n.x + "px";
     n.el.style.top = n.y + "px";
-    if (n.source && previous.size && !reduced) {
-      const dx = n.source.x - n.x,
-        dy = n.source.y - n.y;
-      n.el.animate(
-        [
-          { translate: dx + "px " + dy + "px", opacity: 0 },
-          { translate: "0 0", opacity: 1 },
-        ],
-        { duration: 265, easing: "cubic-bezier(.18,.7,.25,1)" },
-      );
-    }
   }
-  drawEdges(canvas.querySelector(".wires"), placed);
   return placed;
 }
 
@@ -236,7 +294,51 @@ export function grow(canvas, previous, reduced) {
 // explicit, and follows the growing tree until the next manual movement.
 export function camera(canvas, controls, reduced) {
   const view = canvas.parentElement;
-  const { minus, plus, fit, percent, branch } = controls;
+  const { minus, plus, fit, percent, branch, depth, angles, yaw, pitch } =
+    controls;
+  let world = new Map(),
+    spatial = false;
+  const wires = canvas.querySelector(".wires");
+  depth.setAttribute("aria-pressed", "false");
+  angles.hidden = true;
+  yaw.value = 21;
+  pitch.value = 24;
+  function orient() {
+    const key = target?.id;
+    if (spatial) {
+      points = project(
+        world,
+        (Number(yaw.value) * Math.PI) / 180,
+        (Number(pitch.value) * Math.PI) / 180,
+      );
+    } else {
+      points = world;
+      for (const n of points.values()) {
+        n.el.style.left = n.x + "px";
+        n.el.style.top = n.y + "px";
+      }
+    }
+    target = points.get(key);
+    drawEdges(wires, points);
+  }
+  function turn() {
+    const prior = target;
+    orient();
+    if (mode === "fit") fitAll(false);
+    else if (mode === "start") home(false);
+    else if (prior && target) {
+      x += (prior.x - target.x) * scale;
+      y += (prior.y - target.y) * scale;
+      paint();
+    }
+  }
+  depth.onclick = () => {
+    spatial = !spatial;
+    depth.setAttribute("aria-pressed", spatial);
+    angles.hidden = !spatial;
+    turn();
+  };
+  yaw.oninput = pitch.oninput = turn;
   let x = 0,
     y = 0,
     scale = 1,
@@ -329,8 +431,24 @@ export function camera(canvas, controls, reduced) {
   }
   function update(nodes, focus, reset, closingLast) {
     const first = !points.size;
-    points = nodes;
+    world = nodes;
     target = nodes.get(focus);
+    orient();
+    if (!first && !reduced.matches)
+      for (const n of points.values()) {
+        if (!n.source) continue;
+        const parent = points.get(n.source.id);
+        n.el.animate(
+          [
+            {
+              translate: parent.x - n.x + "px " + (parent.y - n.y) + "px",
+              opacity: 0,
+            },
+            { translate: "0 0", opacity: 1 },
+          ],
+          { duration: 265, easing: "cubic-bezier(.18,.7,.25,1)" },
+        );
+      }
     branch.hidden = !target;
     resize();
     if (reset) {
