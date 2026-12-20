@@ -135,6 +135,8 @@ class Safety(unittest.TestCase):
         for overrides in (
             {"evidence": "something made up"},
             {"action_value": "35.6"},
+            {"second_detail": "Reports mean execution time and accuracy."},
+            {"action_value": "Partial("},
             {"lead": "A <script> tag"},
             {"title": "Try https://example.com"},
             {"first_detail": "password=123"},
@@ -145,6 +147,23 @@ class Safety(unittest.TestCase):
                 repo.make_files(PROJ, FILES, "README.md", "", spec)
         with self.assertRaises(ValueError):
             render({"kind": "custom", "drawing": "<script/>"}, "description")
+
+    def test_accessible_description_tracks_displayed_steps(self):
+        src = [dict(path="cli.py", content="rows = run_benchmark(config, engine)")]
+        record = {
+            **RECORD,
+            "evidence": "run_benchmark",
+            "input_value": "config",
+            "action_label": "Operation",
+            "action_value": "run_benchmark(cfg,",
+            "output_value": "rows",
+            "alt": "Unrelated caption.",
+        }
+        spec = generate.assemble(PROJ, record, src, [])
+        self.assertEqual(spec["figure"]["steps"][1][1], ["run_benchmark"])
+        self.assertEqual(
+            spec["alt"], "Input is config. Operation is run_benchmark. Output is rows."
+        )
 
     def test_plot_from_source(self):
         source = [
