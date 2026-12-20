@@ -4,50 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dobromir Iliev · Skill tree</title>
-<meta name="description" content="Explore Dobromir Iliev’s work at Georgia Tech and beyond, from quantum diagnostics and distributed storage to computer vision and teaching.">
-<link rel="icon" href="assets/dobromir.png">
-<meta name="theme-color" content="#02edf8">
-<meta property="og:title" content="Dobromir Iliev · Skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png">
+<meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
+<meta property="og:title" content="Dobromir Iliev · Interactive skill tree">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=2003">
 <meta property="og:type" content="website">
-<link rel="preload" as="font" type="font/woff2" href="assets/dynapuff.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="assets/fredoka.woff2" crossorigin>
-<link rel="stylesheet" href="design.css">
+<meta name="theme-color" content="#194f9e">
+<link rel="icon" href="assets/computer.png">
+<link rel="stylesheet" href="design.css?v=2003">
 </head>
 <body>
-<div id="app">
-<header>
-<a class="brand" href="#tree"><i id="crest"></i><span class="ink">Dobromir Iliev</span></a>
-<nav aria-label="Portfolio">
-<a href="#tree" id="navtree">Skill tree</a>
-<a href="#work" id="navwork">Work</a>
-<a href="#about" id="navabout">About</a>
-</nav>
-<div class="external">
-<a href="@@GH@@" target="_blank" rel="noopener" aria-label="GitHub profile"><i data-i="github"></i><span>GitHub</span><i data-i="arrow"></i></a>
-<a class="resume" href="@@PDF@@" target="_blank" rel="noopener">Résumé<i data-i="arrow"></i></a>
-</div>
+<div id="app" hidden>
+<header id="bar" aria-label="Navigation">
+<button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><i data-i="3"></i></button>
+<button id="back" disabled title="Back"><i data-i="0"></i><span>Back</span></button>
+<button id="forward" disabled aria-label="Forward" title="Forward"><i data-i="1"></i></button>
+<span class="divider"></span>
+<a class="toolbar" href="#tree" title="Home"><i data-i="5"></i><span>Home</span></a>
+<a class="toolbar favorites" href="#favorites"><i data-i="6"></i><span>Favorites</span></a>
+<button id="refresh" title="Refresh the current view"><i data-i="23"></i><span>Refresh</span></button>
+<span class="divider"></span>
+<a class="toolbar resume" href="@@PDF@@" target="_blank" rel="noopener"><i data-i="4"></i><span>Résumé</span></a>
+<div class="spacer"></div>
+<label class="find"><i data-i="7" data-size="20"></i><input id="find" type="search" aria-label="Search projects and skills" placeholder="Search projects &amp; skills" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<button id="help" title="Help" aria-label="Help"><i data-i="25"></i></button>
 </header>
-<div id="stage" aria-label="Interactive project map">
-<canvas id="paths" aria-hidden="true"></canvas>
-
-<div id="nodes"></div>
+<div id="address"><span>Address</span><nav class="crumbs" aria-label="Current location"></nav><a class="anchor" href="#work" id="switch"></a></div>
+<div id="window">
+<button id="veil" aria-label="Close navigation" hidden></button>
+<aside id="nav" aria-label="Portfolio folders"></aside>
+<main>
+<div class="hero">
+<img src="assets/hero.png" alt="">
+<section><h1>Dobromir Iliev<span>.</span></h1><div>Computer Science at Georgia Tech</div></section>
 </div>
-<main id="content"></main>
-<div class="mapfoot">
-<div class="hint"><span><i data-i="move"></i>Drag to rotate</span><span><i data-i="zoom"></i>Scroll to zoom</span><span><i data-i="tap"></i>Select a project</span></div>
-<div class="controls">
-<button data-action="minus" aria-label="Zoom out" title="Zoom out (−)"><i data-i="minus"></i></button>
-<button data-action="plus" aria-label="Zoom in" title="Zoom in (+)"><i data-i="plus"></i></button>
-<button data-action="reset" aria-label="Reset view" title="Reset view (0)"><i data-i="reset"></i></button>
-<button data-action="motion" aria-label="Pause motion" title="Pause motion"></button>
-<button data-action="expand" aria-label="Expand map" title="Expand map"><i data-i="expand"></i></button>
+<div id="desk">
+<section id="applet" class="classic" aria-label="Interactive skill tree">
+<div class="titlebar"><span class="mark">JS</span><h2>Skill tree</h2>
+<button id="expand" aria-label="Maximize skill tree" title="Maximize skill tree"><span class="box"></span></button>
 </div>
+<div id="stage">
+<div id="plot" tabindex="0" role="group" aria-label="3D surface. Drag or use arrow keys to rotate, plus and minus to zoom, and zero to reset.">
+<canvas aria-hidden="true"></canvas>
 </div>
-<div class="sr" aria-live="polite" id="announce"></div>
+<svg id="wires" aria-hidden="true"></svg>
+<div id="branches"></div>
+<section id="inspector" class="classic" aria-labelledby="detailTitle" hidden></section>
 </div>
-<noscript><style>#app{display:none}body{overflow:auto}</style>@@NOSCRIPT@@</noscript>
-<script id="catalog" type="application/json">@@CATALOG@@</script>
-<script type="module" src="ui.js"></script>
+<div id="controls">
+<label>Surface <select id="shape" aria-label="Plot surface"></select></label>
+<button id="shrink" title="Zoom out" aria-label="Zoom out">−</button><button id="grow" title="Zoom in" aria-label="Zoom in">+</button>
+<button id="reset" title="Reset view (0)">Reset</button>
+<label class="spin"><input id="spin" type="checkbox"> Auto rotate</label>
+<span class="spacer"></span>
+<span id="hint">Drag to rotate &nbsp; · &nbsp; Select a project to open it</span>
+</div>
+</section>
+<section id="listing" hidden aria-label="Project index"></section>
+</div>
+</main>
+</div>
+<footer><span id="status" role="status"></span><span id="count"></span><span id="who"><i data-i="14" data-size="16"></i>Dobromir Iliev</span></footer>
+<dialog id="tips" class="classic">
+<div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
+<div class="helpbody">
+<h3>Exploring the tree</h3>
+<p>Open a folder to see its projects and roles. Select a name to read what I built and follow links to related work. The star saves an entry to Favorites in this browser.</p>
+<p>Drag the surface or focus it and use the arrow keys to rotate. Use + and − to zoom, and 0 to reset. The six plots are interactive math illustrations. Their heights and colors don't indicate skill levels.</p>
+<p>Press / to search by title or skill. Escape returns to the tree. The project index lists every entry in one place.</p>
+<button id="ok">OK</button>
+</div></dialog>
+</div>
+<noscript>@@NOSCRIPT@@</noscript>
+<script type="application/json" id="catalog">@@CATALOG@@</script>
+<script type="module" src="ui.js?v=2003"></script>
 </body>
 </html>

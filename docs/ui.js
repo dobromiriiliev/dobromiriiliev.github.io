@@ -1,526 +1,609 @@
-import { picture } from "./sprites.js";
-import { createGraph } from "./graph.js";
+import { makePlot } from "./graph.js?v=2003";
 const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const app = $("#app"),
+  nav = $("#nav"),
+  stage = $("#stage"),
+  inspector = $("#inspector"),
+  listing = $("#listing"),
+  find = $("#find");
 const {
   branches,
   github,
   linkedin,
   pdf,
   bio,
+  school,
   degree,
   year,
   paper,
   paperTitle,
 } = JSON.parse($("#catalog").textContent);
-const projects = branches.flatMap((b) =>
-  b.items.map((p) => ({ ...p, branch: b })),
-);
-const all = [...branches, ...projects];
-const lookup = (id) => all.find((p) => p.id === id);
-const paths = {
-  github:
-    "M9 22v-3.5c-4.1 1.2-4.3-2-6-2.5m12 6v-4c0-1.1-.3-1.9-.9-2.4C18 15.1 21 13.4 21 8.7c0-1.3-.5-2.5-1.4-3.5.2-.9.3-2-.2-3.2-1.5 0-3 1-3.9 1.6a13 13 0 0 0-7 0C7.4 2.9 6 2 4.6 2c-.5 1.2-.4 2.3-.2 3.2A5.3 5.3 0 0 0 3 8.7c0 4.7 3 6.4 6.9 6.9-.7.6-.9 1.4-.9 2.4v1",
-  arrow: "M5 19 19 5M6 5h13v13",
-  next: "m9 5 7 7-7 7",
-  left: "m14.5 5-7 7 7 7",
-  close: "m5 5 14 14M19 5 5 19",
-  zoom: "M20.5 20.5 16 16M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z",
-  move: "m3 12 3-3m-3 3 3 3m-3-3h18m-3-3 3 3-3 3M12 3 9 6m3-3 3 3m-3-3v18m-3-3 3 3 3-3",
-  tap: "m4 3 6 17 2.5-7 7-2.5zM13 13l7 7",
-  minus: "M5 12h14",
-  plus: "M5 12h14M12 5v14",
-  reset: "M3 10a9 9 0 1 1 1 7M3 4v6h6",
-  expand: "M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4",
-  collapse: "M4 8h4V4m8 0v4h4M4 16h4v4m8 0v-4h4",
-  pause: "M8 5v14M16 5v14",
-  play: "M6 4 20 12 6 20Z",
+const projects = branches.flatMap((b) => b.items);
+const fields = new Map(branches.map((b) => [b.id, b]));
+const items = new Map(projects.map((i) => [i.id, i]));
+const parent = new Map(branches.flatMap((b) => b.items.map((i) => [i.id, b])));
+const folder = {
+  physics: 44,
+  systems: 39,
+  learning: 40,
+  tools: 45,
+  teaching: 38,
+  math: 47,
 };
-export function icon(id, size = 18) {
-  const shape = '<path d="' + paths[id] + '"/>';
-  return (
-    '<svg width="' +
-    size +
-    '" height="' +
-    size +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    shape +
-    "</svg>"
-  );
-}
-document
-  .querySelectorAll("[data-i]")
-  .forEach((el) => (el.outerHTML = icon(el.dataset.i)));
-$("#crest").innerHTML = picture("atom");
-const key = "dobromir.explored.v1";
-let seen = new Set();
-try {
-  seen = new Set(
-    JSON.parse(localStorage.getItem(key) || "[]").filter((id) =>
-      projects.some((p) => p.id === id),
-    ),
-  );
-} catch {}
-const art = (p) => picture(p.id, branches.indexOf(p.branch || p));
-function discover(id) {
-  seen.add(id);
+const pictures = {
+  qscope: 28,
+  spectroscopy: 17,
+  radar: 14,
+  zebrafish: 20,
+  helix: 11,
+  atlasfs: 27,
+  relayipc: 36,
+  makerspace: 34,
+  ibm: 15,
+  emory: 12,
+  rahnev: 7,
+  soundings: 20,
+  relay: 16,
+  lens: 7,
+  pilot: 26,
+  capture: 8,
+  central: 34,
+  companion: 10,
+  "physics-ta": 17,
+  club: 29,
+  dobi: 9,
+  "soundings-math": 18,
+  folding: 20,
+  sandia: 28,
+  shadowboxing: 21,
+  bloomberg: 19,
+};
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const icon = (n, size) =>
+  '<i class="i" aria-hidden="true" style="--i:' +
+  n +
+  (size ? ";--s:" + size + "px" : "") +
+  '"></i>';
+const link = (to, text, cls = "") =>
+  '<a class="' +
+  cls +
+  '" href="' +
+  esc(to) +
+  '"' +
+  (to[0] === "#" ? "" : ' target="_blank" rel="noopener"') +
+  ">" +
+  text +
+  "</a>";
+const route = (id, title, cls) => link("#" + id, title, cls);
+const seenKey = "dobromir.explored.v1",
+  favKey = "dobromir.favorites.v1";
+function read(key) {
   try {
-    localStorage.setItem(key, JSON.stringify([...seen]));
+    return new Set(
+      JSON.parse(localStorage.getItem(key) || "[]").filter((id) =>
+        items.has(id),
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+function store(key, s) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...s]));
   } catch {}
 }
-const meter = () =>
-  '<div class="meterText">' +
-  (seen.size === projects.length ? "All entries explored!" : "Explored") +
-  " <span>" +
-  seen.size +
-  " / " +
-  projects.length +
-  '</span></div><div class="meter" aria-label="' +
-  seen.size +
-  " of " +
-  projects.length +
-  ' projects explored">' +
-  projects
-    .map((_, i) => '<i class="' + (i < seen.size ? "lit" : "") + '"></i>')
-    .join("") +
-  "</div>";
-const map = createGraph(branches, icon, seen);
-const main = $("#content");
-let current = null,
-  search = "",
-  filter = "",
-  oldScreen = "tree",
-  scrollPos = 0;
-const ext = (title, url) =>
-  '<a class="cta" href="' +
-  url +
-  '" target="_blank" rel="noopener">' +
-  title +
-  icon("arrow", 15) +
-  "</a>";
-const result = (p) =>
-  '<a class="result" href="#' +
-  p.id +
-  '" style="--t:' +
-  p.branch.color +
-  '" data-ref="' +
-  p.id +
-  '">' +
-  art(p) +
-  p.title +
-  icon("next", 14) +
-  "</a>";
-const field =
-  '<label class="search">' +
-  icon("zoom", 17) +
-  '<input autocomplete="off" type="search" aria-label="Search the portfolio" placeholder="Search skills" maxlength="85"><kbd>/</kbd></label>';
-const matches = (p, query) =>
-  query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .every((w) =>
+const stars = read(favKey),
+  seen = read(seenKey);
+let current = "",
+  fieldFilter = "",
+  ordering = "field",
+  maxPos = 0,
+  plot;
+const labels = {
+  tree: "Skill tree",
+  work: "Project index",
+  about: "About me",
+  favorites: "Favorites",
+};
+const title = (id) =>
+  Object.hasOwn(labels, id)
+    ? labels[id]
+    : fields.get(id)?.title || items.get(id)?.title;
+const navrow = (url, name, n, count = "") =>
+  link(
+    url,
+    icon(n, 18) +
+      '<span class="navtext">' +
+      esc(name) +
+      "</span><small>" +
+      count +
+      "</small>",
+    "nav",
+  );
+const group = (name, body) =>
+  '<section class="group"><button class="groupTitle" aria-expanded="true">' +
+  name +
+  '<b aria-hidden="true"></b></button><div class="groupBody">' +
+  body +
+  "</div></section>";
+function menu() {
+  nav.innerHTML =
+    group(
+      "My portfolio",
+      navrow("#tree", "Skill tree", 20) +
+        navrow("#work", "Project index", 3, projects.length) +
+        navrow("#favorites", "Favorites", 6, stars.size) +
+        navrow("#about", "About me", 13),
+    ) +
+    group(
+      "Fields",
+      branches
+        .map((b) => navrow("#" + b.id, b.title, folder[b.id], b.items.length))
+        .join(""),
+    ) +
+    group(
+      "Links",
+      navrow(pdf, "Résumé (PDF)", 4) +
+        navrow(github, "GitHub", 11) +
+        navrow(linkedin, "LinkedIn", 14) +
+        navrow(paper, "IEEE paper", 10),
+    ) +
+    group("Recently viewed", '<div id="recent"></div>');
+}
+function recent() {
+  $("#recent").innerHTML =
+    Array.from(seen)
+      .reverse()
+      .slice(0, 3)
+      .map((id) => navrow("#" + id, items.get(id).short, pictures[id]))
+      .join("") || '<div class="disk">Open a project to add it here.</div>';
+  $('a.nav[href="#favorites"] small').textContent = stars.size;
+}
+function drawer(on) {
+  app.classList.toggle("drawer", on);
+  $("#veil").hidden = !on;
+  $("#menu").setAttribute("aria-expanded", on);
+}
+function maximize(on) {
+  app.classList.toggle("max", on);
+  const b = $("#expand");
+  b.title = (on ? "Restore" : "Maximize") + " skill tree";
+  b.setAttribute("aria-label", b.title);
+  plot?.resize();
+}
+function updateStatus(text, n = 34) {
+  $("#status").innerHTML = icon(n, 16) + "<b>" + esc(text) + "</b>";
+}
+function favorite(i, compact = false) {
+  return (
+    '<button class="favorite ' +
+    (compact ? "" : "command") +
+    '" data-star="' +
+    i.id +
+    '" aria-label="Favorite ' +
+    esc(i.title) +
+    '" aria-pressed="' +
+    stars.has(i.id) +
+    '" title="' +
+    (stars.has(i.id) ? "Remove from" : "Add to") +
+    ' Favorites">' +
+    icon(6, 18) +
+    (compact ? "" : stars.has(i.id) ? "Saved" : "Favorite") +
+    "</button>"
+  );
+}
+function buildTree() {
+  $("#branches").innerHTML = branches
+    .map(
+      (b) =>
+        '<div class="branch" style="--color:' +
+        b.color +
+        '">' +
+        route(b.id, icon(folder[b.id]) + esc(b.title), "category") +
+        '<div class="leaves">' +
+        b.items
+          .map((i) => route(i.id, icon(pictures[i.id]) + esc(i.short), "leaf"))
+          .join("") +
+        "</div></div>",
+    )
+    .join("");
+  const lines = () => $$("#wires g");
+  $$(".branch").forEach((group, index) => {
+    function highlight(active) {
+      stage.toggleAttribute("data-over", active);
+      group.classList.toggle("over", active);
+      lines()[index]?.classList.toggle("over", active);
+      if (!active) {
+        $$(".relatedNode").forEach((a) => a.classList.remove("relatedNode"));
+        if (current === "tree") updateStatus("Skill tree", 20);
+      }
+    }
+    const lead = lines()[index];
+    lead.onpointerenter = () => {
+      highlight(true);
+      updateStatus(branches[index].intro, folder[branches[index].id]);
+    };
+    lead.onpointerleave = () => highlight(false);
+    lead.onclick = () => go("#" + branches[index].id);
+    for (const a of group.querySelectorAll("a")) {
+      const enter = () => {
+        highlight(true);
+        const key = a.hash.slice(1);
+        for (const id of items.get(key)?.related || [])
+          $('.leaf[href="#' + id + '"]')?.classList.add("relatedNode");
+        updateStatus(
+          items.get(key)?.summary || fields.get(key)?.intro,
+          pictures[key] ?? folder[key],
+        );
+      };
+      a.onpointerenter = a.onfocus = enter;
+      a.onpointerleave = a.onblur = () => highlight(false);
+    }
+  });
+}
+function panel(name, content) {
+  inspector.innerHTML =
+    '<div class="titlebar"><span class="mark">JS</span><h2>' +
+    esc(name) +
+    '</h2><button class="close" title="Return to tree" aria-label="Close panel">×</button></div><div class="paper" tabindex="0">' +
+    content +
+    "</div>";
+}
+const heading = (t) => '<h3 id="detailTitle">' + esc(t) + "</h3>";
+function showField(b) {
+  panel(
+    "Project folder",
+    heading(b.title) +
+      '<div class="inset">' +
+      b.items.length +
+      " projects and roles</div><p>" +
+      esc(b.intro) +
+      "</p><hr>" +
+      b.items
+        .map((i) =>
+          route(
+            i.id,
+            icon(pictures[i.id], 24) +
+              "<span>" +
+              esc(i.title) +
+              "<small>" +
+              esc(i.role) +
+              "</small></span>",
+            "file",
+          ),
+        )
+        .join("") +
+      "<hr>" +
+      route("tree", "Back to skill tree"),
+  );
+}
+function showItem(i, b) {
+  const tags = i.skills
+    .map((s) => route("work?q=" + encodeURIComponent(s), esc(s)))
+    .join(" · ");
+  const sources = i.links
+    .map(([name, url], n) =>
+      link(url, esc(name), "command" + (!n ? " primary" : "")),
+    )
+    .join("");
+  panel(
+    b.title,
+    heading(i.title) +
+      '<div class="inset">' +
+      esc(i.role) +
+      "</div>" +
+      (i.time ? "<time>" + esc(i.time) + "</time>" : "") +
+      "<p>" +
+      esc(i.summary) +
+      "</p><p>" +
+      esc(i.body) +
+      '</p><div class="skills"><b>Skills</b> &nbsp;' +
+      tags +
+      '</div><div class="actions">' +
+      sources +
+      favorite(i) +
+      '</div><hr><div class="related"><b>Related work</b>' +
+      i.related.map((id) => route(id, esc(items.get(id).short))).join("") +
+      "</div><hr>" +
+      route(b.id, "Open " + esc(b.title)) +
+      " &nbsp; · &nbsp; " +
+      route("tree", "Skill tree"),
+  );
+}
+function showAbout() {
+  panel(
+    "About me",
+    heading("Dobromir Iliev") +
+      '<div class="inset">' +
+      esc(degree) +
+      "</div><p>" +
+      esc(school) +
+      "<br>" +
+      esc(year) +
+      "</p><p>" +
+      esc(bio) +
+      "</p><p>I also teach physics labs and make animations for linear algebra. My desktop launcher " +
+      route("central", "Dobi Central") +
+      " and the Web 2003 graphics in " +
+      route("soundings-math", "Soundings Math") +
+      ' inspired this site.</p><div class="actions">' +
+      link(pdf, "Résumé (PDF)", "command primary") +
+      link(github, "GitHub", "command") +
+      link(linkedin, "LinkedIn", "command") +
+      "</div><hr><b>Publication</b><p>" +
+      link(paper, esc(paperTitle)) +
+      '. IEEE Underwater Technology, 2025.</p><hr><button id="clear" class="textlink">Clear recently viewed</button>',
+  );
+}
+function indexView() {
+  const fav = current === "favorites";
+  const q = find.value.trim().toLowerCase();
+  let rows = projects.filter(
+    (i) =>
+      (!fav || stars.has(i.id)) &&
+      (!fieldFilter || parent.get(i.id).id === fieldFilter) &&
       [
-        p.short,
-        p.title,
-        p.role,
-        p.time,
-        p.branch.title,
-        ...p.skills,
-        p.summary,
-        p.body,
+        i.title,
+        i.short,
+        i.role,
+        i.summary,
+        i.body,
+        i.time,
+        parent.get(i.id).title,
+        ...i.skills,
       ]
         .join(" ")
         .toLowerCase()
-        .includes(w),
-    );
-function intro() {
-  main.innerHTML =
-    '<section class="intro panel"><div class="paneltitle"><h1 class="ink">Skill Tree</h1>' +
-    picture("flask") +
-    '</div><p class="lead">' +
-    bio +
-    "</p>" +
-    meter() +
-    field +
-    '<div id="introList"><div class="branchlist">' +
-    branches
-      .map(
-        (b, idx) =>
-          '<a href="#' +
-          b.id +
-          '" data-ref="' +
-          b.id +
-          '" style="--t:' +
-          b.color +
-          '">' +
-          picture(b.id, idx) +
-          "<span>" +
-          b.title +
-          "</span><small>" +
-          b.items.filter((p) => seen.has(p.id)).length +
-          "/4</small></a>",
-      )
-      .join("") +
-    '</div></div><div id="results"></div></section>';
-  const input = $("input");
-  input.addEventListener("input", () => {
-    let q = input.value.trim();
-    $("#introList").hidden = !!q;
-    const list = projects.filter((p) => matches(p, q));
-    $("#results").innerHTML = q
-      ? list.map(result).join("") ||
-        '<p class="blank">No matches. Try Python, teaching or Qiskit.</p>'
-      : "";
-    map.search(q ? list.map((p) => p.id) : null);
-    $("#announce").textContent = list.length + " results";
-  });
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") $("#results a")?.click();
-  };
-}
-function detail(p) {
-  const b = p.branch || p;
-  if (p.branch) discover(p.id);
-  const fromIndex = oldScreen === "work";
-  const back = fromIndex ? "work" : p.branch ? b.id : "tree";
-  const top =
-    '<div class="topline"><a class="back" href="#' +
-    back +
-    '">' +
-    icon("left", 14) +
-    (fromIndex ? "Work" : p.branch ? b.title : "Skill Tree") +
-    '</a><a class="iconbtn" href="#tree" aria-label="Close details">' +
-    icon("close") +
-    "</a></div>";
-  const badge =
-    p.id === "dobi"
-      ? '<a class="channel" href="' +
-        p.links[0][1] +
-        '"><img src="assets/dobi-games.png" alt="Dobi Games on YouTube"></a>'
-      : "";
-  const runs =
-    p.id === "qscope"
-      ? '<div class="label">Simulated cases passed</div>' +
-        ["Seeded validation", "Saved demo"]
-          .map(
-            (s, i) =>
-              '<a class="run" href="' +
-              p.links[i + 2][1] +
-              '" target="_blank" rel="noopener"><strong>' +
-              s +
-              " " +
-              icon("arrow", 12) +
-              "</strong>" +
-              (12 - i) +
-              '/12 adaptive · 2/12 fixed<i aria-hidden="true">' +
-              "<span></span>".repeat(12 - i) +
-              (i ? '<span class="miss"></span>' : "") +
-              "</i></a>",
-          )
-          .join("")
-      : "";
-  const fields = p.branch
-    ? badge +
-      '<div class="role">' +
-      p.role +
-      (p.time ? "<br>" + p.time : "") +
-      '</div><p class="first">' +
-      p.summary +
-      "</p>" +
-      (p.links.length
-        ? '<div class="footlinks">' +
-          p.links
-            .slice(0, p.id === "qscope" ? 2 : 5)
-            .map(([s, u]) => ext(s, u))
-            .join("") +
-          "</div>"
-        : "") +
-      '<div class="chips">' +
-      p.skills
-        .map(
-          (s) =>
-            '<a class="chip" href="#work?q=' +
-            encodeURIComponent(s) +
-            '">' +
-            s +
-            "</a>",
-        )
-        .join("") +
-      "</div><p>" +
-      p.body +
-      "</p>" +
-      runs +
-      '<div class="label">Connected work</div>' +
-      p.related.map((id) => result(lookup(id))).join("")
-    : '<p class="first">' +
-      b.intro +
-      '</p><div class="label">Explore this branch</div>' +
-      projects
-        .filter((x) => x.branch === b)
-        .map(result)
-        .join("") +
-      '<div class="label">Skills</div><div class="chips">' +
-      Array.from(new Set(b.items.flatMap((i) => i.skills)))
-        .map(
-          (s) =>
-            '<a class="chip" href="#work?q=' +
-            encodeURIComponent(s) +
-            '">' +
-            s +
-            "</a>",
-        )
-        .join("") +
-      "</div>";
-  main.innerHTML =
-    '<article tabindex="-1" class="detail panel" style="--t:' +
-    b.color +
-    '">' +
-    top +
-    '<div class="paneltitle">' +
-    art(p) +
-    "<h1>" +
-    p.title +
-    "</h1></div>" +
-    fields +
-    "</article>";
-}
-function work() {
-  main.innerHTML =
-    '<section class="full"><div class="wrap panel"><div class="eyebrow">Projects &amp; experience</div><div class="titleline"><h1>Work</h1>' +
-    field +
-    '</div><div id="filters"></div><div id="rows"></div></div></section>';
-  const input = $("input");
-  function list() {
-    $("#filters").innerHTML = [{ id: "", title: "All" }, ...branches]
-      .map(
-        (b) =>
-          '<button class="pill ' +
-          (b.id === filter ? "selected" : "") +
-          '" aria-pressed="' +
-          (b.id === filter) +
-          '" data-filter="' +
-          b.id +
-          '" style="--t:' +
-          (b.color || "#83e8ff") +
-          '">' +
-          (b.id ? art(b) : "") +
-          b.title +
-          "</button>",
-      )
-      .join("");
-    const shown = projects.filter(
-      (p) => (!filter || p.branch.id === filter) && matches(p, search),
-    );
-    $("#rows").innerHTML =
-      shown
-        .map(
-          (p) =>
-            '<a class="row" href="#' +
-            p.id +
-            '" style="--t:' +
-            p.branch.color +
-            '"><div class="badge">' +
-            art(p) +
-            '</div><div class="name"><h2>' +
-            p.title +
-            "</h2><small>" +
-            p.role +
-            "</small></div><p>" +
-            p.summary +
-            "</p>" +
-            icon("arrow") +
-            "</a>",
-        )
-        .join("") ||
-      '<p class="blank">No matching work. <button data-clear>Clear filters</button></p>';
-    $("#announce").textContent = shown.length + " results";
-  }
-  function update() {
-    let u = new URLSearchParams();
-    if (filter) u.set("branch", filter);
-    if (search) u.set("q", search);
-    history.replaceState(null, "", "#work" + (u.size ? "?" + u : ""));
-    list();
-  }
-  input.value = search;
-  input.oninput = () => {
-    search = input.value;
-    update();
-  };
-  input.onkeydown = (e) => {
-    if (e.key === "Enter") $("#rows a")?.click();
-  };
-  $(".wrap").onclick = (e) => {
-    const f = e.target.closest("[data-filter]");
-    if (f) {
-      filter = f.dataset.filter;
-      update();
-      document
-        .querySelector('[data-filter="' + filter + '"]')
-        .focus({ preventScroll: true });
-    }
-    if (e.target.closest("[data-clear]")) {
-      filter = search = input.value = "";
-      update();
-    }
-    if (e.target.closest(".row")) scrollPos = $(".full").scrollTop;
-  };
-  list();
-  $(".full").scrollTop = scrollPos;
-  scrollPos = 0;
-}
-function about() {
-  main.innerHTML =
-    '<section class="full"><div class="wrap about panel"><div class="eyebrow">About me</div><div class="portrait">' +
-    picture("hero") +
-    "</div><h1>Dobromir Iliev</h1><p>" +
-    bio +
-    '</p><p>I like problems where the experiment matters as much as the algorithm. In <a href="#qscope">Q-Scope</a>, that means deciding which measurement to take next. At <a href="#sandia">Sandia</a>, it meant asking whether the same inputs really produced the same random sequence on different hardware.</p>' +
-    '<div class="footlinks">' +
-    ext("GitHub", github) +
-    ext("LinkedIn", linkedin) +
-    ext("Résumé", pdf) +
+        .includes(q),
+  );
+  if (ordering === "title") rows.sort((a, b) => a.title.localeCompare(b.title));
+  const options = branches
+    .map((b) => '<option value="' + b.id + '">' + esc(b.title) + "</option>")
+    .join("");
+  listing.innerHTML =
+    '<div class="heading"><h2>' +
+    (fav ? "Favorites" : q ? "Search results" : "Project index") +
+    "</h2>" +
+    route("tree", "Skill tree ›") +
     "</div>" +
-    "<h2>Education</h2><p>Georgia Institute of Technology<br>" +
-    degree +
-    " · " +
-    year +
-    "</p>" +
-    "<h2>Experience &amp; community</h2>" +
-    [
-      "spectroscopy",
-      "club",
-      "radar",
-      "physics-ta",
-      "ibm",
-      "bloomberg",
-      "makerspace",
-      "emory",
-      "sandia",
-    ]
-      .map((id) => {
-        let p = lookup(id);
-        return (
-          '<a class="row" href="#' +
-          id +
-          '"><small>' +
-          p.time +
-          "</small><h2>" +
-          ({
-            spectroscopy: "GTRI · Quantum spectroscopy",
-            radar: "GTRI · Radar simulation",
-            emory: "Emory University · Computational pathology",
-          }[id] || p.title) +
-          "</h2>" +
-          icon("arrow", 16) +
-          "</a>"
-        );
-      })
-      .join("") +
-    '<h2>Publication</h2><p>A. Goyal, D. Iliev and R. Guardado. <a href="' +
-    paper +
-    '">' +
-    paperTitle +
-    '.</a> IEEE Underwater Technology, 2025.</p><p><a href="#zebrafish">Explore the prototype ↗</a></p><h2>Beyond research</h2><p>I make <a href="#dobi">Dobi Games</a> videos and build tools for editing them. This site connects those projects with the mathematics, systems and research I work on.</p><p><a href="#tree">Back to the skill tree</a></p><div class="saved">' +
-    meter() +
-    '<p>Opening a project marks it as explored on this device.</p><button class="chip" id="clear-progress">Reset progress</button></div></div></section>';
+    '<div id="filters"><select id="field" aria-label="Filter by field"><option value="">All fields</option>' +
+    options +
+    '</select><select id="order" aria-label="Sort projects"><option value="field">By field</option><option value="title">Name A–Z</option></select><span>' +
+    rows.length +
+    " of " +
+    projects.length +
+    "</span></div>" +
+    (rows.length
+      ? "<table><thead><tr><th>Name</th><th>Field</th><th>Skills</th><th>Favorite</th></tr></thead><tbody>" +
+        rows
+          .map(
+            (i) =>
+              "<tr><td>" +
+              route(
+                i.id,
+                icon(pictures[i.id], 24) + esc(i.title),
+                "fielditem",
+              ) +
+              "</td><td>" +
+              route(parent.get(i.id).id, esc(parent.get(i.id).title)) +
+              "</td><td>" +
+              esc(i.skills.join(", ")) +
+              "</td><td>" +
+              favorite(i, true) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      : "<p>" +
+        (fav && !stars.size
+          ? "Select the star next to any project to save it here. " +
+            route("work", "Browse projects", "textlink")
+          : 'No matches. <button id="clearSearch" class="textlink">Show all</button>') +
+        "</p>");
+  $("#field").value = fieldFilter;
+  $("#order").value = ordering;
+  $("#field").onchange = (e) => {
+    fieldFilter = e.target.value;
+    indexView();
+    $("#field").focus();
+  };
+  $("#order").onchange = (e) => {
+    ordering = e.target.value;
+    indexView();
+    $("#order").focus();
+  };
+  updateStatus(rows.length + " " + (rows.length === 1 ? "item" : "items"), 3);
 }
-main.addEventListener("click", (e) => {
-  if (e.target.id === "clear-progress") {
-    if (e.target.textContent === "Reset progress") {
-      e.target.textContent = "Confirm reset";
-      return;
-    }
-    seen.clear();
-    try {
-      localStorage.removeItem(key);
-    } catch {}
-    $(".saved").innerHTML = meter() + "<p>Exploration progress reset.</p>";
+function render(searching = false) {
+  const [slug, params = ""] = location.hash.slice(1).split("?");
+  current = title(slug) ? slug : "tree";
+  const item = items.get(current),
+    b = fields.get(current) || parent.get(current);
+  const list = current === "work" || current === "favorites";
+  const detail = !list && current !== "tree";
+  if (!searching) {
+    find.value = new URLSearchParams(params).get("q") || "";
+    fieldFilter = "";
   }
-});
-function route() {
-  const [id, args] = location.hash.slice(1).split("?"),
-    params = new URLSearchParams(args);
-  const selected = lookup(id),
-    view = selected ? "detail" : ["work", "about"].includes(id) ? id : "tree";
-  if (current !== "detail") oldScreen = current;
-  if (view === "work") {
-    filter = branches.some((b) => b.id === params.get("branch"))
-      ? params.get("branch")
-      : "";
-    search = (params.get("q") || "").slice(0, 85);
+  document.title = "Dobromir Iliev · " + title(current);
+  $("#back").disabled = history.state?.pos <= 0;
+  $("#forward").disabled = history.state?.pos >= maxPos;
+  drawer(false);
+  if (list) maximize(false);
+  if (item) {
+    seen.delete(current);
+    seen.add(current);
+    store(seenKey, seen);
   }
-  current = view;
-  document.body.classList.toggle("inspect", !!selected);
-  document.body.classList.toggle("sub", view === "work" || view === "about");
-  map.expand(false);
-  document.querySelectorAll("nav a").forEach((el) => {
-    if (el.id === "nav" + (selected ? "tree" : view))
-      el.setAttribute("aria-current", "page");
-    else el.removeAttribute("aria-current");
-  });
-  if (selected) detail(selected);
-  else if (view === "work") work();
-  else if (view === "about") about();
-  else intro();
-  const title = $("h1").textContent;
-  document.title =
-    title === "Dobromir Iliev"
-      ? "About · " + title
-      : title + " · Dobromir Iliev";
-  $("#announce").textContent = title;
-  map.select(selected, view === "tree" || !!selected);
-  if (selected) {
-    const back = $(".detail .back");
-    if (oldScreen === "work")
-      back.href =
-        "#work" +
-        (filter || search
-          ? "?" + new URLSearchParams({ branch: filter, q: search })
-          : "");
-    $(".detail").focus({ preventScroll: true });
-  }
-}
-main.addEventListener("mouseover", (e) => {
-  const el = e.target.closest("[data-ref]");
-  if (el) map.hover(el.dataset.ref);
-});
-main.addEventListener("mouseout", (e) => {
-  if (e.target.closest("[data-ref]")) map.hover(null);
-});
-window.addEventListener("hashchange", route);
-document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === "Escape") {
-    if (e.target.matches("input") && e.target.value) {
-      e.target.value = "";
-      e.target.dispatchEvent(new Event("input"));
-      return;
-    }
-    if (document.body.classList.contains("expanded")) map.expand(false);
-    else if (current !== "tree") location.hash = "tree";
+  recent();
+  for (const a of $$(".nav"))
+    a.classList.toggle("sel", a.hash === "#" + (b?.id || current));
+  const path = [
+    "tree",
+    ...(item ? [b.id] : []),
+    ...(current === "tree" ? [] : [current]),
+  ];
+  $(".crumbs").innerHTML =
+    icon(34, 18) +
+    path
+      .map((key, i) => route(key, i ? esc(title(key)) : "Dobromir Iliev"))
+      .join('<span class="gt">›</span>') +
+    (current === "tree" ? '<span class="gt">›</span>Skill tree' : "");
+  const swap = $("#switch");
+  swap.href = list ? "#tree" : "#work";
+  swap.innerHTML =
+    icon(list ? 20 : 3, 19) + (list ? "Skill tree" : "Project index");
+  $("#count").textContent = projects.length + " projects and roles";
+  $("#applet").hidden = list;
+  listing.hidden = !list;
+  inspector.hidden = !detail;
+  stage.classList.toggle("detail", detail);
+  $("#hint").textContent = detail
+    ? "Drag to rotate the surface"
+    : "Drag to rotate  ·  Select a project to open it";
+  stage.removeAttribute("data-over");
+  $$(".relatedNode").forEach((a) => a.classList.remove("relatedNode"));
+  $$(".over").forEach((a) => a.classList.remove("over"));
+  $("main").scrollTop = 0;
+  if (list) {
+    inspector.replaceChildren();
+    indexView();
     return;
   }
-  if (e.target.matches("input")) return;
-  if (e.key === "/") {
-    e.preventDefault();
-    map.expand(false);
-    if (!$("input")) {
-      window.addEventListener("hashchange", () => $("input")?.focus(), {
-        once: true,
-      });
-      location.hash = "work";
-    } else $("input").focus();
+  listing.replaceChildren();
+  if (item) showItem(item, b);
+  else if (b) showField(b);
+  else if (current === "about") showAbout();
+  else inspector.replaceChildren();
+  updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
+  plot.show(b ? branches.indexOf(b) : 0);
+}
+function go(hash, replace = false, searching = false) {
+  if (location.hash !== hash) {
+    if (replace) history.replaceState(history.state, "", hash);
+    else {
+      maxPos = history.state.pos + 1;
+      history.pushState({ pos: maxPos }, "", hash);
+    }
   }
-  if (!document.body.classList.contains("sub")) {
-    if (["+", "=", "-", "0"].includes(e.key)) {
-      e.preventDefault();
-      map.control(e.key === "0" ? "reset" : e.key === "-" ? "minus" : "plus");
+  render(searching);
+}
+function onSearch() {
+  const q = find.value;
+  const id = current === "favorites" ? "favorites" : "work";
+  go("#" + id + (q ? "?q=" + encodeURIComponent(q) : ""), current === id, true);
+}
+function escape() {
+  if (app.classList.contains("drawer")) drawer(false);
+  else if (app.classList.contains("max")) maximize(false);
+  else if (document.activeElement === find && find.value) {
+    find.value = "";
+    onSearch();
+  } else if (current !== "tree") go("#tree");
+  else find.blur();
+}
+app.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+    e.preventDefault();
+    go(a.hash);
+    if (e.detail === 0) {
+      const target = inspector.hidden
+        ? listing.hidden
+          ? $("#plot")
+          : $("#field")
+        : $(".paper");
+      target.focus({ preventScroll: true });
     }
-    if (e.key.startsWith("Arrow") && !e.target.closest("article")) {
-      e.preventDefault();
-      map.rotate(e.key.slice(5));
+    return;
+  }
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.classList.contains("groupTitle")) {
+    const shut = t.parentNode.classList.toggle("shut");
+    t.setAttribute("aria-expanded", !shut);
+  }
+  if (t.dataset.star) {
+    let id = t.dataset.star;
+    if (stars.has(id)) stars.delete(id);
+    else stars.add(id);
+    store(favKey, stars);
+    recent();
+    if (current === "favorites") indexView();
+    else {
+      t.outerHTML = favorite(items.get(id), current === "work");
+      if (!e.detail) $('[data-star="' + id + '"]').focus();
     }
+  }
+  if (t.classList.contains("close")) go("#tree");
+  if (t.id === "clear") {
+    seen.clear();
+    store(seenKey, seen);
+    recent();
+    t.textContent = "Recently viewed cleared";
+    t.disabled = true;
+  }
+  if (t.id === "clearSearch") {
+    fieldFilter = "";
+    find.value = "";
+    onSearch();
   }
 });
-route();
+$("#menu").onclick = () => drawer(!app.classList.contains("drawer"));
+$("#veil").onclick = () => drawer(false);
+$("#expand").onclick = () => maximize(!app.classList.contains("max"));
+$("#refresh").onclick = () => {
+  plot.reset();
+  render();
+};
+$("#back").onclick = () => history.back();
+$("#forward").onclick = () => history.forward();
+$("#help").onclick = () => $("#tips").showModal();
+$("#ok").onclick = $("#dismiss").onclick = () => $("#tips").close();
+find.oninput = onSearch;
+find.onkeydown = (e) => {
+  if (e.key === "Enter") $("#listing .fielditem")?.click();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || $("#tips").open) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    escape();
+  }
+  if (e.key === "/" && document.activeElement !== find) {
+    e.preventDefault();
+    maximize(false);
+    drawer(false);
+    find.focus();
+    find.select();
+  }
+});
+window.onpopstate = () => {
+  if (history.state?.pos == null)
+    history.replaceState({ pos: ++maxPos }, "", location.href);
+  render();
+};
+history.replaceState({ pos: 0 }, "", location.href);
+$$("[data-i]").forEach(
+  (i) => (i.outerHTML = icon(i.dataset.i, i.dataset.size)),
+);
+app.hidden = false;
+const smallScreen = matchMedia("(max-width:365px)");
+function searchHint() {
+  find.placeholder = smallScreen.matches
+    ? "Search"
+    : "Search projects & skills";
+}
+searchHint();
+smallScreen.addEventListener("change", searchHint);
+menu();
+plot = makePlot(branches.map((b) => b.color));
+buildTree();
+render();

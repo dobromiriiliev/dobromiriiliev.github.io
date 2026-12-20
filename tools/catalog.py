@@ -241,7 +241,7 @@ BRANCHES = [
             "Python|Retrieval|Benchmarking",
             "I built a tool for finding the relevant lines in large logs and source files.",
             "The tool compares a compact excerpt with its input and tracks how much text each version contains. It keeps line references so I can return to the surrounding source when a result needs context.",
-            "relay soundings",
+            "relay soundings central",
         ),
         item(
             "pilot",
@@ -265,6 +265,17 @@ BRANCHES = [
             "The tool inspects the source media and prepares an editable timeline. That lets me start with the recordings together and keep the original files intact.",
             "dobi pilot",
         ),
+        item(
+            "central",
+            "Dobi Central",
+            "Dobi Central",
+            "Project launcher · macOS",
+            "2026",
+            "JavaScript|CSS|Search|Interface design",
+            "I built a desktop app to find and open my projects, files and development tools in one place.",
+            "The home screen groups files by purpose and puts recent work beside shortcuts to the tools I use most. This portfolio uses the same pixel landscape, computer and folder icons.",
+            "lens relay soundings-math",
+        ),
     ),
     branch(
         "teaching",
@@ -281,7 +292,7 @@ BRANCHES = [
             "Python|Manim|Linear algebra|Data visualization",
             "I made 42 animated scenes for the first chapter of Georgia Tech’s introductory linear algebra course.",
             "The sequence follows the course notes. It shows why a row operation preserves the solution set, how columns span a space and what a matrix does to a coordinate grid.",
-            "physics-ta soundings folding",
+            "physics-ta soundings-math folding",
             [("Repository", MATH), ("Course map", MATH + "/blob/main/course_map.yaml")],
         ),
         item(
@@ -317,6 +328,17 @@ BRANCHES = [
             "My Watch Lab dashboard compares audience retention across edits. I also built Media Desk to place relevant clips, stills and audio in editable Final Cut timelines.",
             "capture companion",
             [("YouTube channel", CHANNEL)],
+        ),
+        item(
+            "soundings-math",
+            "Soundings Math",
+            "Soundings Math",
+            "Mathematical animation · macOS",
+            "2026",
+            "C++|JavaScript|Data visualization|Animation",
+            "I built a scene editor for illustrating mathematical ideas with animated surfaces, curves and captions.",
+            "For a saddle point, I trace two directions through the same point. One curve climbs while the other falls. The Web 2003 style from that scene inspired the interactive plot here.",
+            "companion soundings central",
         ),
     ),
     branch(

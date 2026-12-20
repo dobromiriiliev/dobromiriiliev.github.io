@@ -2,15 +2,13 @@
 
 [Explore the skill tree](https://dobromiriiliev.github.io/) · [Browse the index](https://dobromiriiliev.github.io/#work) · [Read the résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf)
 
-[![Interactive skill tree with six branches around the Little Lab portrait](docs/preview.png)](https://dobromiriiliev.github.io/)
+[![Interactive Web 2003 skill tree in the Dobi Central window](docs/preview.png)](https://dobromiriiliev.github.io/)
 
-Click a field to open its projects, or choose a project to follow related work. The dotted paths connect projects across fields. Green checks record which entries you have explored on this device. You can reset them under **About**.
+The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. The idea of exploring related projects through a graph came from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
 
-Drag to turn the map. Use the scroll wheel or pinch to zoom. Shift-drag pans. The arrow keys rotate the map, `+` and `-` zoom, `0` resets the view, `/` opens search and Escape closes details. On a small screen, start with one of the six field icons or use **Work** for the complete list.
+Select a project to read what I built. Each field opens a different mathematical surface. The height and color of the surface illustrate the math. Each colored line links to a field. In an entry, select a skill to find other work that uses it. On a phone, open one of the six folders or use the project index.
 
-## How it works
-
-The map projects 3D positions with Three.js, draws paths on a canvas and keeps every destination accessible as a link. The original Little Lab portrait and wordmark appear alongside inked field symbols and project sprites drawn from pixel grids. All assets are served locally. No account or analytics service is required. The visual navigation takes inspiration from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
+Drag the plot or focus it and use the arrow keys to rotate. Use `+` and `-` to zoom, `0` to reset, `/` to search and Escape to leave a panel. Favorites and recent views stay in the visitor’s browser. The site serves its own assets without analytics.
 
 ## Building the site and résumé
 
@@ -27,8 +25,8 @@ python3 -m venv .venv
 Open [the local site](http://127.0.0.1:8000/). The static HTML includes a text index for readers with scripting disabled.
 
 * Edit public facts, dates, source links and relationships in `tools/catalog.py`. Both the site and the profile README use these entries. The one-page résumé in `tools/resume.py` uses the same dates and project keys with shorter descriptions.
-* The positions of the six fields and their four entries each live in `docs/graph.js`. Their artwork is in `docs/sprites.js`. Keep the layout and sprites in sync if adding a field.
+* The six surface functions in `docs/graph.js` use Three.js vector and matrix operations. The resulting mesh is drawn on canvas. The links in `docs/ui.js` are standard HTML, and the connector lines use SVG. The icon numbers refer to 32-pixel columns in `docs/assets/icons.png`.
 * To update the GitHub profile too, check out the profile repository in the adjacent folder `../dobromiriiliev`, then run `.venv/bin/python tools/build.py --profile ../dobromiriiliev`. This updates that checkout's README and the forwarding page for the previous portfolio URL. Run the tests again and review both diffs before pushing.
-* The tests check the PDF, project navigation, search, keyboard controls, mobile views and local progress. To check a deployment, run `.venv/bin/python tools/test_portfolio.py https://dobromiriiliev.github.io/`.
+* The tests check the PDF, project navigation, search, keyboard controls, mobile views and saved favorites. To check a deployment, run `.venv/bin/python tools/test_portfolio.py https://dobromiriiliev.github.io/`.
 
 The Three.js and font license files are in [docs/assets](docs/assets/).

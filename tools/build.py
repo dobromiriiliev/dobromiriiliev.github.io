@@ -27,10 +27,14 @@ DOCS = ROOT / "docs"
 def verify():
     assert len(BRANCHES) == 6
     assert sum(len(b["items"]) for b in BRANCHES) == len(ITEMS)
-    ids = list(ITEMS) + [b["id"] for b in BRANCHES] + ["work", "tree", "about"]
+    ids = (
+        list(ITEMS)
+        + [b["id"] for b in BRANCHES]
+        + ["work", "tree", "about", "favorites"]
+    )
     assert len(ids) == len(set(ids))
     for b in BRANCHES:
-        assert len(b["items"]) == 4
+        assert b["items"]
         for i in b["items"]:
             assert set(i["related"]) <= ITEMS.keys()
             assert i["id"] not in i["related"]
@@ -45,6 +49,7 @@ def page():
         linkedin=LINKEDIN,
         pdf=PDF,
         bio=BIO,
+        school=SCHOOL,
         degree=DEGREE,
         year=YEAR,
         paper=PAPER,
@@ -76,9 +81,11 @@ def profile(path):
 
 {BIO}
 
-[**Explore my interactive skill tree**]({WEB}) &nbsp; · &nbsp; [All work]({WEB}#work) &nbsp; · &nbsp; [Résumé (PDF)]({WEB}{PDF}) &nbsp; · &nbsp; [LinkedIn]({LINKEDIN})
+[**Open the interactive skill tree**]({WEB}) · [Project index]({WEB}#work) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
 
-[![Open the interactive map of my work in scientific computing, systems, machine learning, developer tools, teaching and applied math]({WEB}preview.png)]({WEB})
+[![Explore my work in a classic desktop window with a rotatable 3D plot and six project folders]({WEB}preview.png?v=2003)]({WEB})
+
+I built this portfolio around two of my Mac apps. {li("central")} supplied the desktop, landscape and pixel icons. {li("soundings-math")} supplied the idea for the 3D plots. Open a folder to see the projects behind it, or select a skill to find where else I used it.
 
 ## Selected work
 
@@ -91,9 +98,7 @@ def profile(path):
                 f"[{label}]({url})" for label, url in i["links"][:2]
             )
         lead += "\n\n"
-    lead += (
-        "## Explore by field\n\n| Field | Projects and experience |\n| --- | --- |\n"
-    )
+    lead += "## Project folders\n\n| Field | Projects and experience |\n| --- | --- |\n"
     for b in BRANCHES:
         links = " · ".join(li(i["id"], i["short"]) for i in b["items"])
         lead += f'| [{b["title"]}]({WEB}#{b["id"]}) | {links} |\n'
@@ -102,7 +107,7 @@ def profile(path):
 
 A. Goyal, D. Iliev and R. Guardado. [{PAPER_TITLE}]({PAPER}). *IEEE Underwater Technology*, 2025.
 
-[More about me]({WEB}#about) · [How I built this map]({GH}/{ACCOUNT}.github.io)
+[More about me]({WEB}#about) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
 """
     assert path.is_dir() and path.name in ("profile", ACCOUNT)
     (path / "README.md").write_text(lead)
