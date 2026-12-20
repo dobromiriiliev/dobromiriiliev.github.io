@@ -65,7 +65,13 @@ def snapshot(repos):
         name = r["name"]
         if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name) or name in {".", ".."}:
             continue
-        row = dict(id=key, name=name)
+        created = datetime.date.fromisoformat(r["created_at"][:10])
+        updated = datetime.date.fromisoformat(
+            (r.get("pushed_at") or r["created_at"])[:10]
+        )
+        row = dict(
+            id=key, name=name, date=created.isoformat(), updated=updated.isoformat()
+        )
         if key not in MANAGED:
             language = r.get("language") or ""
             if not re.fullmatch(r"[A-Za-z][A-Za-z0-9 +.#_-]{0,34}", language):
@@ -73,7 +79,6 @@ def snapshot(repos):
             row.update(
                 language=language,
                 topics=[t for t in TOPICS if t in r.get("topics", [])],
-                date=datetime.date.fromisoformat(r["created_at"][:10]).isoformat(),
             )
         result[key] = row
     return sorted(
@@ -125,9 +130,37 @@ def write(data, target=SNAPSHOT):
     return True
 
 
+def project_summary(rows, previous):
+    """LinkedIn-ready fields for additions and renames, using only approved metadata."""
+    lines = [
+        "## [Latest public projects](https://dobromiriiliev.github.io/share/latest.html)"
+    ]
+    for row in rows:
+        key = row["id"]
+        if key in MANAGED or previous.get(key, {}).get("name") == row["name"]:
+            continue
+        skills = list(
+            dict.fromkeys(
+                filter(None, [row["language"], *(TOPICS[t][2] for t in row["topics"])])
+            )
+        )
+        lines += ["", "### LinkedIn project draft", "", "```", row["name"]]
+        if row["language"]:
+            lines.append("Primary language on GitHub is " + row["language"] + ".")
+        if skills:
+            lines.append("Skills · " + " · ".join(skills[:5]))
+        lines += [f"https://github.com/{ACCOUNT}/{row['name']}", "```"]
+    return "\n".join(lines) + "\n"
+
+
 if __name__ == "__main__":
     result = fetch()
+    previous = {r["id"]: r for r in json.loads(SNAPSHOT.read_text())}
     changed = write(result)
+    # Avoid publishing removed names or raw repository descriptions in the run log.
+    if changed and os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(project_summary(result, previous))
     print(f"{len(result)} original public projects. Metadata changed: {changed}.")
     if os.getenv("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:

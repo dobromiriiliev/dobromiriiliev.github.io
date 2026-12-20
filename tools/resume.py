@@ -9,7 +9,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from catalog import (
     ITEMS,
-    NEW,
+    PUBLIC_WORK,
     GH,
     WEB,
     NAME,
@@ -148,27 +148,28 @@ def build(target):
         "Automated six scientific workflows in Python and Bash, cutting manual processing time by about 40%.",
     )
     section("Selected projects")
-    newest = NEW[0] if NEW else ITEMS["qscope"]
-    latest = newest["title"]
     suffix = f"All {len(ITEMS)} projects and roles"
     sx = right - pdfmetrics.stringWidth(suffix, "Bold", 9.4)
     txt(suffix, y + 1, 9.4, "Bold", teal, sx, WEB + "#work")
-    while (
-        pdfmetrics.stringWidth("Latest public project   " + latest, "Text", 9.4)
-        > sx - 226
-    ):
-        latest = latest[:-2] + "…"
-    label = "Latest public project   " + latest
-    txt(
-        label,
-        y + 1,
-        9.4,
-        "Text",
-        ink,
-        sx - 15 - pdfmetrics.stringWidth(label, "Text", 9.4),
-        WEB + "#" + newest["id"],
-        limit=sx - 5,
-    )
+    newest = PUBLIC_WORK[0][1] if PUBLIC_WORK else None
+    if newest:
+        latest = newest["title"]
+        while (
+            pdfmetrics.stringWidth("Latest public project   " + latest, "Text", 9.4)
+            > sx - 226
+        ):
+            latest = latest[:-2] + "…"
+        label = "Latest public project   " + latest
+        txt(
+            label,
+            y + 1,
+            9.4,
+            "Text",
+            ink,
+            sx - 15 - pdfmetrics.stringWidth(label, "Text", 9.4),
+            WEB + "#" + newest["id"],
+            limit=sx - 5,
+        )
     title(
         "Q-Scope", "Georgia Tech Quantum Hackathon winner", "Python, Qiskit", "qscope"
     )

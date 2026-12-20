@@ -15,6 +15,7 @@ from catalog import (
     DEGREE,
     SCHOOL,
     NEW,
+    PUBLIC_WORK,
 )
 from curriculum import PATHS, COURSES
 
@@ -149,6 +150,46 @@ def card(key):
     return f'<li><h4>{work(key,title)}</h4><small>{e(role)}</small><p>{e(i["summary"])}</p></li>'
 
 
+def latest(static=False):
+    """Only projects that passed public discovery, newest repository first."""
+    from datetime import date
+
+    rows = []
+    for repo, item in PUBLIC_WORK:
+        key = item["id"]
+        updated = date.fromisoformat(repo["updated"])
+        title = e(item["title"])
+        route = "#" + ("" if static else "project-") + key
+        tags = item["skills"][:4]
+        skills = " · ".join(
+            e(skill) if static else skill_link(key, skill) for skill in tags
+        )
+        source = a(GH + "/" + repo["name"], "Source code")
+        tree = "" if static else a(path_for(key), "Skill tree")
+        summary = item["summary"]
+        if item.get("auto"):
+            summary = ""
+        rows.append(
+            f"""<li data-public-id="{repo['id']}">
+<div><small>Updated <time datetime="{updated.isoformat()}">{updated.strftime('%b %d, %Y')}</time></small>
+<h4><a href="{route}">{title}</a></h4>
+{f'<p>{e(summary)}</p>' if summary else ''}
+<div class="buildSkills">{skills}</div></div>
+<div class="evidence">{a(route, 'Project details' if item.get('auto') or static else 'Try the demo')}{tree}{source}</div></li>"""
+        )
+    navigation = (
+        '<nav class="buildLinks" aria-label="Explore my work">'
+        + a("#work" if static else "#projects", "All projects")
+        + ("" if static else a("#tree", "3D skill tree"))
+        + a(PDF, "Résumé")
+        + a(GH, "GitHub")
+        + "</nav>"
+    )
+    if not rows:
+        return navigation + "<p>Visit the project index for my other work.</p>"
+    return navigation + '<ol class="selectedWork buildList">' + "".join(rows) + "</ol>"
+
+
 def intro():
     featured = [
         (
@@ -241,7 +282,7 @@ def make_home():
     pages = []
 
     def section(slug, heading, body, category=None):
-        if category:
+        if category and slug != "latest":
             previous = {
                 "projects": "Projects",
                 "notes": "Course notes",
@@ -257,6 +298,7 @@ def make_home():
         )
 
     section("home", "About me", intro())
+    section("latest", "Latest public projects", latest(), "projects")
     citation = f"<p>A. Goyal, D. Iliev and R. Guardado. {a(PAPER,PAPER_TITLE)}. <em>IEEE Underwater Technology</em>, 2025.</p>"
     section(
         "research",
@@ -312,7 +354,10 @@ def make_home():
     section(
         "projects",
         "Projects",
-        '<label class="filterSite">Find a project or skill <input type="search" id="lookup" placeholder="e.g. simulation"></label><nav class="folderTabs" aria-label="Filter projects by field"><button data-area="" aria-pressed="true">All</button>'
+        '<p class="latestEntry">'
+        + a("#latest", "Latest public projects →")
+        + "</p>"
+        + '<label class="filterSite">Find a project or skill <input type="search" id="lookup" placeholder="e.g. simulation"></label><nav class="folderTabs" aria-label="Filter projects by field"><button data-area="" aria-pressed="true">All</button>'
         + "".join(
             '<button aria-pressed="false" data-area="'
             + b["id"]

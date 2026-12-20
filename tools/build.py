@@ -4,7 +4,7 @@ import argparse, json, html, re
 from pathlib import Path
 from catalog import (
     BRANCHES,
-    NEW,
+    PUBLIC_WORK,
     ITEMS,
     ACCOUNT,
     NAME,
@@ -21,7 +21,7 @@ from catalog import (
 )
 
 from curriculum import PATHS, COURSES
-from home import make_home
+from home import make_home, latest
 from fieldnotes import SKILLS
 
 TOOL = Path(__file__).resolve().parent
@@ -82,6 +82,11 @@ def page():
     def project_link(key):
         return f'<a href="#{key}">{html.escape(ITEMS[key]["short"])}</a>'
 
+    intro += (
+        '<section id="latest"><h2>Latest public projects</h2>'
+        + latest(static=True)
+        + "</section>"
+    )
     intro += '<p><a href="#work">Project index</a> · <a href="#skill-index">Skill index</a></p><section id="work">'
     for path in PATHS:
         intro += f'<h2>{html.escape(path["title"])}</h2>'
@@ -130,8 +135,20 @@ def share_pages():
     """Static addresses for profiles and crawlers that remove URL fragments."""
     folder = DOCS / "share"
     folder.mkdir(exist_ok=True)
-    for key in ("soundings-math", "qscope", "atlasfs", "companion", "helix", "tree"):
-        if key == "tree":
+    for key in (
+        "soundings-math",
+        "qscope",
+        "atlasfs",
+        "companion",
+        "helix",
+        "tree",
+        "latest",
+    ):
+        if key == "latest":
+            title = "Latest public projects"
+            description = "Explore my newest public builds, try the demos and see where the projects connect in my 3D skill tree."
+            fragment = key
+        elif key == "tree":
             title = "Interactive skill tree"
             description = "Explore my courses, projects and skills in 3D."
             fragment = key
@@ -140,7 +157,9 @@ def share_pages():
             description = html.escape(ITEMS[key]["summary"])
             fragment = "project-" + key
         url = f"{WEB}share/{key}.html"
-        image = f"share/{key}.png" if (folder / f"{key}.png").exists() else "preview.png"
+        image = (
+            f"share/{key}.png" if (folder / f"{key}.png").exists() else "preview.png"
+        )
         (folder / f"{key}.html").write_text(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -172,12 +191,16 @@ def profile(path=None):
     from hashlib import sha256
 
     version = sha256((DOCS / "index.html").read_bytes()).hexdigest()[:12]
+    last_build = ""
+    if PUBLIC_WORK:
+        repo, item = PUBLIC_WORK[0]
+        last_build = f"\nLatest public project · **[{item['title']}]({WEB}#project-{item['id']})** · [Code]({GH}/{repo['name']})\n"
     lead = f"""# {NAME}
 
 I study computer science at Georgia Tech. At the Georgia Tech Research Institute, I simulate molecular spectra and test radar simulations. I’ve also worked on document search at [IBM]({WEB}#project-ibm) and numerical reproducibility at [Sandia]({WEB}#project-sandia).
 
-[**Portfolio**]({WEB}) · [**Résumé (PDF)**]({WEB}{PDF}) · [Experience]({WEB}#experience) · [Projects]({WEB}#projects) · [Research]({WEB}#research) · [LinkedIn]({LINKEDIN})
-
+[**Portfolio**]({WEB}) · [**Résumé (PDF)**]({WEB}{PDF}) · [Experience]({WEB}#experience) · [Latest builds]({WEB}share/latest.html) · [Projects]({WEB}#projects) · [Research]({WEB}#research) · [LinkedIn]({LINKEDIN})
+{last_build}
 ## [Explore the 3D skill tree]({WEB}#tree)
 
 [Take a storage node offline in AtlasFS]({WEB}#cs1332?topic=cs1332-2&project=atlasfs) and watch the read move to another copy. Open another project to see where they share a skill. Drag to rotate the tree and its models together.
@@ -214,9 +237,10 @@ I study computer science at Georgia Tech. At the Georgia Tech Research Institute
         refs = [f"[{action}]({WEB}#project-{key})"]
         refs += [f"[{label}]({url})" for label, url in i["links"][:2]]
         lead += f"**{li(key)}** · {desc}\n\n" + " · ".join(refs) + "\n\n"
-    if NEW:
-        lead += "## New public projects\n\n"
-        for project in NEW[:5]:
+    other_builds = [p for _, p in PUBLIC_WORK[1:] if p.get("auto")]
+    if other_builds:
+        lead += "## More public projects\n\n"
+        for project in other_builds[:4]:
             lead += f'- {li(project["id"])} · {", ".join(project["skills"][:3])} · [Repository]({project["links"][0][1]})\n'
     lead += f"""
 ## Publication

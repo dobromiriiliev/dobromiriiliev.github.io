@@ -6,7 +6,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from test_portfolio import Quiet, docs, verify_pdf
 from curriculum import COURSES
-from catalog import ITEMS, NEW, WEB
+from catalog import ITEMS, NEW, WEB, PUBLIC_WORK
 
 
 def check():
@@ -36,7 +36,7 @@ def check():
             ).count()
             assert (
                 p.locator('.folioPage[data-section="projects"]').count()
-                == len(ITEMS) + 1
+                == len(ITEMS) + 2
             )
             p.locator(".studioLink").click()
             assert p.locator(".liveTools option").count() == 12
@@ -118,6 +118,29 @@ def check():
                 p.locator(".example[data-project='" + item["id"] + "']").click()
                 assert not p.locator(".modelBranch").count()
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
+            p.goto(
+                f"http://127.0.0.1:{server.server_port}/share/latest.html",
+                wait_until="commit",
+            )
+            p.wait_for_url("**/#latest")
+            p.locator('[data-view="latest"]:visible h2').wait_for()
+            entries = p.locator(".buildList li")
+            assert entries.count() == len(PUBLIC_WORK)
+            for n, (repo, item) in enumerate(PUBLIC_WORK):
+                row = entries.nth(n)
+                assert row.get_attribute("data-public-id") == str(repo["id"])
+                assert (
+                    row.locator("h4 a").get_attribute("href")
+                    == "#project-" + item["id"]
+                )
+                assert row.locator("time").get_attribute("datetime") == repo["updated"]
+            if PUBLIC_WORK:
+                entries.first.locator(".evidence a").nth(1).click()
+                p.locator(
+                    '.garden .example.chosen[data-project="'
+                    + PUBLIC_WORK[0][1]["id"]
+                    + '"]'
+                ).wait_for()
             assert not errors, errors
             browser.close()
     finally:

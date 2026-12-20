@@ -3,7 +3,7 @@
 import json, subprocess, sys, tempfile, shutil
 from pathlib import Path
 from pypdf import PdfReader
-from discover import ACCOUNT, OWNER_ID, SNAPSHOT, snapshot, write
+from discover import ACCOUNT, OWNER_ID, SNAPSHOT, snapshot, write, project_summary
 
 
 def test_sync():
@@ -38,6 +38,16 @@ def test_sync():
     result = snapshot([sample, sample])
     assert len(result) == 1 and "not-a-public-summary" not in str(result)
     assert "arbitrary text" not in str(result)
+    summary = project_summary(result, {})
+    assert sample["name"] in summary and "Python" in summary
+    assert "arbitrary text" not in summary and "not-a-public-summary" not in summary
+    prior = {r["id"]: r for r in result}
+    assert sample["name"] not in project_summary([], prior)
+    assert sample["name"] not in project_summary(result, prior)
+    later = snapshot([{**sample, "pushed_at": "2027-01-22T14:00:00Z"}])
+    assert later[0]["date"] == result[0]["date"]
+    assert later[0]["updated"] == "2027-01-22"
+    assert sample["name"] not in project_summary(later, prior)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         shutil.copytree(
@@ -55,6 +65,22 @@ def test_sync():
                 [sys.executable, str(root / "tools" / "build.py")], check=True
             )
             read = lambda file: (root / "docs" / file).read_text()
+            assert 'location.replace("../#latest")' in read("share/latest.html")
+            featured = (
+                read("index.html")
+                .split('data-view="latest"', 1)[1]
+                .split("</section>", 1)[0]
+            )
+            assert featured.count("data-public-id=") == len(data)
+            assert (
+                "arbitrary text" not in featured
+                and "not-a-public-summary" not in featured
+            )
+            for row in data:
+                assert f'data-public-id="{row["id"]}"' in featured
+                assert f'https://github.com/{ACCOUNT}/{row["name"]}"' in featured
+                assert row["updated"] in featured
+            assert "share/latest.html" in read("github-profile.md")
             pdf = PdfReader(root / "docs" / "Dobromir-Iliev-Resume.pdf")
             assert len(pdf.pages) == 1
             links = [a.get_object()["/A"]["/URI"] for a in pdf.pages[0]["/Annots"]]
@@ -73,12 +99,19 @@ def test_sync():
         new = snapshot(
             [{**sample, "name": "renamed-" + "x" * 90, "language": "C#", "topics": []}]
         )
+        draft = project_summary(new, prior)
+        assert "renamed-" in draft and sample["name"] not in draft
         html, md, pdf, links = build(new + current)
         assert all("renamed-" in t and sample["name"] not in t for t in (html, md, pdf))
         assert "repo-" + str(sample["id"]) in md
         html, md, pdf, links = build(current)
         assert not any("renamed-" in t or sample["name"] in t for t in (html, md, pdf))
         assert not any(url.endswith("#repo-" + str(sample["id"])) for url in links)
+        html, md, pdf, links = build([])
+        assert (
+            "Latest public project ·" not in md
+            and "Latest public project   " not in pdf
+        )
     print(
         "Public add, rename, removal, repeat run, privacy exclusions and one-page PDF passed."
     )

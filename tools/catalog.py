@@ -423,3 +423,9 @@ for repo in PUBLIC:
     next(b for b in BRANCHES if b["id"] == field)["items"].append(project)
     ITEMS[key] = project
     NEW.append(project)
+
+
+# The website, profile, LinkedIn destination and PDF use the same public order.
+PUBLIC_WORK = [
+    (repo, ITEMS[MANAGED.get(repo["id"], "repo-" + str(repo["id"]))]) for repo in PUBLIC
+]

@@ -2,13 +2,15 @@
 
 I study computer science at Georgia Tech. At the Georgia Tech Research Institute, I simulate molecular spectra and test radar simulations. I’ve also worked on document search at [IBM](https://dobromiriiliev.github.io/#project-ibm) and numerical reproducibility at [Sandia](https://dobromiriiliev.github.io/#project-sandia).
 
-[**Portfolio**](https://dobromiriiliev.github.io/) · [**Résumé (PDF)**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Projects](https://dobromiriiliev.github.io/#projects) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+[**Portfolio**](https://dobromiriiliev.github.io/) · [**Résumé (PDF)**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Latest builds](https://dobromiriiliev.github.io/share/latest.html) · [Projects](https://dobromiriiliev.github.io/#projects) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+
+Latest public project · **[Q-Scope](https://dobromiriiliev.github.io/#project-qscope)** · [Code](https://github.com/dobromiriiliev/qscope)
 
 ## [Explore the 3D skill tree](https://dobromiriiliev.github.io/#tree)
 
 [Take a storage node offline in AtlasFS](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) and watch the read move to another copy. Open another project to see where they share a skill. Drag to rotate the tree and its models together.
 
-[![AtlasFS growing from the keyed lookups branch in my 3D skill tree](https://dobromiriiliev.github.io/preview.png?v=d9180e440349)](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
+[![AtlasFS growing from the keyed lookups branch in my 3D skill tree](https://dobromiriiliev.github.io/preview.png?v=9d0d22325432)](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
 
 ## Selected work
 

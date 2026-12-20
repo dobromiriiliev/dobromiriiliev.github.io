@@ -2478,3 +2478,39 @@ dialog .titlebar {
 .modelBranch:not(.current):not(:hover):not(:focus-within) {
   opacity: 0.84;
 }
+
+/* Public GitHub projects linked from the portfolio and LinkedIn. */
+#personal .buildLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid #415b7a;
+  font-size: 16px;
+}
+#personal .buildList {
+  margin-top: 3px;
+}
+#personal .buildList h4 {
+  margin: 3px 0;
+  font-size: clamp(19px, 1.55vw, 23px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#personal .buildList li:first-child h4 a {
+  color: var(--gold);
+}
+#personal .buildSkills {
+  margin-top: 7px;
+  font-size: 15px;
+  color: var(--muted);
+}
+#personal .buildList .evidence {
+  align-self: center;
+}
+#personal .buildList .evidence a:first-child {
+  font-weight: 700;
+}
+#personal .buildList .evidence a:not(:last-child)::after {
+  content: " →";
+}

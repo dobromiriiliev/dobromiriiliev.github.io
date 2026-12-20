@@ -228,7 +228,7 @@ def verify_browser(url, preview=False):
             page.locator(".folioPage[data-section=notes]").count() == len(COURSES) + 1
         )
         assert (
-            page.locator(".folioPage[data-section=projects]").count() == len(ITEMS) + 1
+            page.locator(".folioPage[data-section=projects]").count() == len(ITEMS) + 2
         )
         assert page.locator(".folioPage[data-view=tags] details").count() == len(owners)
         assert page.locator(".folioPage[data-view^=writeup-]").count() >= 5
