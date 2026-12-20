@@ -49,6 +49,8 @@ def check():
             assert p.locator(".course").count() == len(COURSES)
             p.screenshot(path=docs / "preview.png")
             p.locator('.course[href="#cs1332"]').click()
+            assert not p.locator(".example").count()
+            p.locator('.term[data-point="cs1332-2"]').click()
             p.locator('.example[data-project="atlasfs"]').click()
             assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
             assert p.locator("#inspector").is_hidden()
@@ -56,13 +58,18 @@ def check():
             p.locator('.example[data-project="relayipc"]').click()
             assert p.locator('.example.chosen[data-project="relayipc"]').count() == 1
             assert p.locator(".course.chosen").count() == 2
+            p.locator('.term[data-point="cs2110-3"]').click()
             assert p.locator('.example.joint[data-project="atlasfs"]').count() == 1
             assert p.locator(".course").count() == len(COURSES)
             p.locator('a.nav[href="#network"]').click()
             assert p.locator(".node.project").count() == len(ITEMS)
             if NEW:
                 item = NEW[0]
-                p.evaluate("id=>location.hash=id", item["course"])
+                course = COURSES[item["course"]]
+                topic = next(t for t in course["topics"] if item["id"] in t["examples"])
+                p.evaluate(
+                    "id=>location.hash=id", course["id"] + "?topic=" + topic["id"]
+                )
                 p.locator(".example[data-project='" + item["id"] + "']").click()
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
             assert not errors, errors

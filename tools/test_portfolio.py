@@ -209,31 +209,64 @@ def verify_browser(url, preview=False):
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
+            click("#mapFit")
             first = page.locator('.course[data-point="cs1332"]').element_handle()
+
+            def positions():
+                return page.locator(".garden .bead").evaluate_all(
+                    "els=>Object.fromEntries(els.map(el=>[el.dataset.point,[el.style.left,el.style.top]]))"
+                )
+
+            roots = positions()
             click('.course[data-point="cs1332"]')
             assert first.evaluate("el=>el.isConnected")
             assert page.locator(".course").count() == len(COURSES)
             assert page.locator(".term").count() == len(COURSES["cs1332"]["topics"])
+            assert not page.locator(".example").count()
+            click('.term[data-point="cs1332-2"]')
+            assert page.locator(".example").count() == 1
+            assert (
+                page.locator(
+                    '.wires g[data-start="cs1332-2"][data-end="p-atlasfs"]'
+                ).count()
+                == 1
+            )
             click('.example[data-project="atlasfs"]')
             assert page.locator("#inspector").is_hidden()
-            assert page.locator(".example.chosen").count() == 2
+            assert page.locator(".example.chosen").count() == 1
             click(".openNotes")
             assert page.locator("#projectNotes h3").inner_text() == "AtlasFS"
             click(".openNotes")
+            held = positions()
             click('.tech[data-point="skill-linux"]')
             assert page.locator(".example.connected").count() == len(
                 owners["skill-linux"]
             )
+            assert (
+                page.locator(
+                    '.wires g[data-start="skill-linux"][data-end="p-relayipc"]'
+                ).count()
+                == 1
+            )
             click('.example[data-project="relayipc"]')
             assert page.locator(".course.chosen").count() == 2
             assert page.locator(".tech.joint[data-point=skill-linux]").count() == 1
+            assert (
+                page.locator(
+                    '.wires g[data-start="skill-linux"][data-end="p-relayipc"]'
+                ).count()
+                == 0
+            )
+            click('.term[data-point="cs2110-3"]')
             assert page.locator('.example.joint[data-project="atlasfs"]').count() == 1
+            current = positions()
+            assert all(current[k] == v for k, v in {**roots, **held}.items())
             assert page.locator(".term").count() == sum(
                 len(COURSES[k]["topics"]) for k in ("cs1332", "cs2110")
             )
             assert first.evaluate("el=>el.isConnected")
             assert page.locator(".treeView").evaluate(
-                "el=>el.scrollWidth<=el.clientWidth+1"
+                "el=>getComputedStyle(el).overflow==='clip' && !el.scrollLeft && !el.scrollTop"
             )
             click('.course[data-point="math1554"]')
             assert page.locator(".course.chosen").count() == 3
@@ -252,10 +285,56 @@ def verify_browser(url, preview=False):
             "Simultaneous expansion, deduplication, independent collapse, history and reload passed"
         )
         page.set_viewport_size(dict(width=1440, height=900))
+        frame()
+        click("#mapFit")
+
+        def matrix():
+            return page.locator(".garden").evaluate(
+                "el=>{const m=new DOMMatrix(getComputedStyle(el).transform);return [m.a,m.e,m.f]}"
+            )
+
+        start = matrix()
+        box = page.locator('.course[data-point="cs1332"]').bounding_box()
+        px, py = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.mouse.move(px, py)
+        page.mouse.down()
+        page.mouse.move(px + 110, py + 112, steps=7)
+        page.mouse.up()
+        frame()
+        moved = matrix()
+        assert abs(moved[1] - start[1] - 110) < 1 and abs(moved[2] - start[2] - 112) < 1
+        assert not page.locator(".term").count()
+        page.mouse.wheel(0, -140)
+        page.wait_for_function(
+            "k=>new DOMMatrix(getComputedStyle(document.querySelector('.garden')).transform).a > k",
+            arg=moved[0],
+        )
+        zoomed = matrix()
+        box = page.locator('.course[data-point="cs1332"]').bounding_box()
+        assert abs(box["x"] + box["width"] / 2 - px - 110) < 2
+        assert abs(box["y"] + box["height"] / 2 - py - 112) < 2
+        click('.course[data-point="cs1332"]')
+        assert matrix() == zoomed
+        click("#mapBranch")
+        assert matrix()[0] > zoomed[0]
+        click("#mapMinus")
+        assert matrix()[0] < 1.55
+        page.locator(".treeView").focus()
+        old = matrix()
+        page.keyboard.press("ArrowRight")
+        assert abs(matrix()[1] - old[1] + 72) < 0.01
+        page.keyboard.press("0")
+        assert matrix()[0] < old[0]
+        click('#pathbar a[href="#tree"]')
+        print(
+            "Tree pan, drag protection, pointer-anchored zoom, focus, keyboard and fixed coordinates passed"
+        )
         reached = set()
         for id, c in COURSES.items():
             go(id)
             assert page.locator(".term").count() == len(c["topics"])
+            assert page.locator(".example").count() == 0
+            go(id + "?topics=" + ",".join(t["id"] for t in c["topics"]))
             assert set(
                 page.locator(".example").evaluate_all(
                     "as=>as.map(a=>a.dataset.project)"
@@ -281,7 +360,7 @@ def verify_browser(url, preview=False):
         click('#pathbar a[href="#network"]')
         print(
             len(COURSES),
-            "concepts with all their inline projects, skills, sources and course search passed",
+            "courses with all their inline projects, skills, sources and course search passed",
         )
         verify_graph()
         assert page.locator(".node.project").count() == len(ITEMS)

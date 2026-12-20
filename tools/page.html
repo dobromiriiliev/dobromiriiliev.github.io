@@ -6,12 +6,12 @@
 <title>Dobromir Iliev · Home</title>
 <meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
 <meta property="og:title" content="Dobromir Iliev · Projects, notes and skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=studio4">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=canopy5">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#101b31">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=studio4">
-<link rel="stylesheet" href="personal.css?v=studio4">
+<link rel="stylesheet" href="design.css?v=canopy5">
+<link rel="stylesheet" href="personal.css?v=canopy5">
 </head>
 <body>
 <div id="app" hidden>
@@ -54,6 +54,13 @@
 <div id="pathbar">
 <a href="#tree" class="command">Course paths</a>
 <a href="#network" class="command">All connections</a>
+<div class="cameraTools" role="group" aria-label="Tree view">
+<button id="mapMinus" class="command" aria-label="Zoom out" title="Zoom out (−)">−</button>
+<output id="mapPercent" aria-label="Zoom level">100%</output>
+<button id="mapPlus" class="command" aria-label="Zoom in" title="Zoom in (+)">+</button>
+<button id="mapFit" class="command" title="Fit the entire tree (0)">Fit</button>
+<button id="mapBranch" class="command" title="Center on the selected branch" hidden>Focus</button>
+</div>
 <span class="spacer"></span>
 <span class="mapHint">Choose a course</span>
 <button id="sources" class="textlink">Course guide</button>
@@ -84,7 +91,7 @@
 <div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Select a course to grow its branch. Add a second course to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
+<p>Drag the map or use the arrow keys to pan. Scroll, pinch or use + and − to zoom. Fit (0) shows every open branch. Focus moves in on your selection.</p><p>Select a course to show its concepts. Select a concept to grow its projects. Add another branch to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
 <p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use Paths to return.</p>
 <p>Drag a node to move it or drag the background to pan. Pinch or scroll to zoom. Select 3D to rotate the network. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
 <p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
@@ -94,6 +101,6 @@
 @@PERSONAL@@
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=studio4"></script>
+<script type="module" src="ui.js?v=canopy5"></script>
 </body>
 </html>

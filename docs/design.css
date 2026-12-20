@@ -1478,10 +1478,10 @@ body:has(noscript main) {
 #road {
   position: absolute;
   inset: 0;
-  overflow: auto;
+  overflow: clip;
   color: white;
   overscroll-behavior: contain;
-  scrollbar-color: #6d8acd #0a1638;
+  --bar: 50px;
   background:
     radial-gradient(ellipse at 50% 48%, #19367589, transparent 65%),
     radial-gradient(#849fdc88 0.7px, transparent 1px) 1px 4px/37px 41px,
@@ -1504,16 +1504,71 @@ body:has(noscript main) {
   background: #c5d3e7;
   border-color: #343952 white white #343952;
 }
-.constellation {
-  position: relative;
+
+.touchGuide {
+  display: none;
+}
+.treeView {
+  position: absolute;
+  inset: 0 0 var(--bar);
+  overflow: clip;
+  overscroll-behavior: contain;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -3px;
+}
+.treeView.dragging,
+.treeView.dragging * {
+  cursor: grabbing;
+}
+.garden {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
   isolation: isolate;
   --tone: #ffde71;
 }
-.constellation {
-  height: 100%;
-  min-height: 388px;
-  max-width: 1760px;
-  margin: auto;
+.constellation,
+.bloom {
+  position: absolute;
+  inset: 0;
+}
+.treeView img,
+.treeView a {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+.cameraTools {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border-left: 1px solid #9299ad;
+  padding-left: 8px;
+}
+#pathbar .command {
+  justify-content: center;
+  white-space: nowrap;
+}
+#pathbar #mapMinus,
+#pathbar #mapPlus {
+  font-size: 17px;
+  line-height: 1;
+  padding: 0;
+  min-width: 29px;
+}
+#mapPercent {
+  font:
+    700 13px/1.3 "Courier New",
+    monospace;
+  width: 41px;
+  text-align: center;
+}
+#mapFit[aria-pressed="true"] {
+  box-shadow: inset 1px 1px #73819c;
+  background: #c5d3e7;
+  border-color: #343952 white white #343952;
 }
 .wires {
   position: absolute;
@@ -1546,8 +1601,25 @@ body:has(noscript main) {
 .following .wires g:not(.glowHover):not(.glow) {
   opacity: 0.32;
 }
+
+.wires .twig {
+  stroke-width: 2.5;
+  opacity: 0.86;
+}
+.wires g.extra {
+  stroke-dasharray: 6 6;
+}
+.following .wires g:not(.glowHover) {
+  opacity: 0.25;
+}
+.following .bloom .bead:not(.adjacent) {
+  opacity: 0.68;
+}
+.adjacent .beadName {
+  color: #ffeda4;
+}
 .bead {
-  --d: clamp(34px, min(4.1cqw, 7.2cqh), 56px);
+  --d: 48px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1558,7 +1630,7 @@ body:has(noscript main) {
   outline-offset: 3px;
   color: white;
   line-height: 1.18;
-  font-size: clamp(12px, 1.18cqw, 16px);
+  font-size: 17px;
   font-weight: bold;
 }
 .beadName {
@@ -1622,25 +1694,28 @@ body:has(noscript main) {
   outline: 1px dotted white;
   outline-offset: 3px;
 }
-.constellation .bead {
+
+.garden .bead {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
   transform: translate(-50%, -50%);
+  text-decoration: none;
 }
-.constellation .beadName {
+.garden .beadName {
   position: absolute;
-  top: calc(100% + 5px);
+  top: calc(100% + 6px);
   white-space: nowrap;
+  background: #0c1538dc;
+  padding: 0 3px;
+  border-radius: 3px;
 }
-.constellation .beadName small {
-  font-size: clamp(10px, 1cqw, 12px);
+.garden .beadName small {
+  font-size: 14px;
 }
 .constellation .arm {
-  --d: clamp(43px, min(4.9cqw, 10cqh), 66px);
+  --d: 63px;
   color: var(--tone);
   font-family: "Trebuchet MS", Tahoma, sans-serif;
-  font-size: clamp(14px, 1.56cqw, 21px);
+  font-size: 22px;
 }
 .constellation .arm .coin {
   border: 3px double var(--tone);
@@ -1656,9 +1731,7 @@ body:has(noscript main) {
   top: calc(100% + 8px);
 }
 .constellation .root {
-  --x: 50%;
-  --y: 47%;
-  --d: clamp(64px, 8.2cqw, 103px);
+  --d: 102px;
   color: #ffedaa;
 }
 .constellation .root .coin {
@@ -1678,7 +1751,7 @@ body:has(noscript main) {
 .constellation .root .beadName {
   top: calc(100% + 12px);
 }
-.course .coin::after {
+:is(.course, .term, .example) .coin::after {
   content: "+";
   font:
     700 13px/12px Tahoma,
@@ -1694,269 +1767,60 @@ body:has(noscript main) {
   background: var(--tone);
   text-align: center;
 }
-.course.chosen .coin::after {
+:is(.course, .term, .example).chosen .coin::after {
   content: "−";
   background: #ffd966;
 }
-@container (height < 510px) or (width < 960px) {
-  .constellation .beadName small {
-    display: none;
-  }
-  .constellation .beadName {
-    top: calc(100% + 5px);
-  }
-  .constellation .course {
-    font-size: clamp(11px, 1.25cqw, 14px);
-  }
+
+.bloom .bead {
+  --d: 43px;
+  font-size: 16px;
 }
-@container (max-width: 860px) {
-  .constellation .course {
-    font-size: 10.5px;
-  }
-}
-@container (max-width:769px) {
-  .constellation {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    padding: 16px 6px 10px;
-    gap: 14px;
-  }
-  .constellation .bead {
-    position: relative;
-    left: auto;
-    top: auto;
-    transform: none;
-    gap: 5px;
-    font-size: 12px;
-  }
-  .constellation .beadName {
-    position: static;
-    white-space: normal;
-    background: #0c1533;
-    max-width: 100%;
-  }
-  .constellation .beadName small {
-    display: block;
-    font-size: 10px;
-  }
-  .constellation .root {
-    align-self: flex-start;
-    --d: 48px;
-    font-size: 12px;
-    margin: 0 0 0 10px;
-    gap: 10px;
-  }
-  .constellation .track {
-    display: grid;
-    grid-template-columns: 65px repeat(4, minmax(0, 1fr));
-    align-items: center;
-    gap: 5px;
-    min-height: 93px;
-  }
-  .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: 65px repeat(3, minmax(0, 1fr));
-  }
-  .constellation .arm {
-    --d: 36px;
-    gap: 8px;
-  }
-  .constellation .course {
-    --d: 32px;
-    align-self: start;
-  }
-  .constellation .arm .beadName {
-    font-size: 11px;
-  }
-}
-@container (max-width:460px) {
-  .constellation {
-    gap: 17px;
-    padding-inline: 8px;
-  }
-  .constellation .track,
-  .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-  .constellation .arm {
-    grid-column: 1/-1;
-    justify-self: start;
-    flex-direction: row;
-    gap: 12px;
-    margin-left: 9px;
-  }
-  .constellation .arm .beadName {
-    font-size: 15px;
-  }
-  .constellation .root {
-    margin-left: 3px;
-    flex-direction: row;
-    gap: 14px;
-  }
-  .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.treeView {
-  position: relative;
-  height: 100%;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #758cc7 #0d1834;
-}
-.garden {
-  position: relative;
-  isolation: isolate;
-  height: 100%;
-  min-height: 388px;
-}
-.garden.live {
-  display: grid;
-  grid-template-columns: minmax(330px, 37%) minmax(0, 1fr);
-  min-height: 100%;
-  height: auto;
-  --tone: #82d5ff;
-}
-.lesson #road {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.lesson .treeView {
-  min-height: 0;
-  flex: 1;
-}
-#app:has(.lesson:not(.detail)) .hero {
-  height: clamp(74px, 10vh, 105px);
-  min-height: 0;
-}
-#app:has(.lesson) .hero h1 {
-  font-size: clamp(26px, 3vw, 42px);
-}
-#app:has(.lesson) .hero section {
-  transform: none;
-}
-#app:has(.lesson) .hero img {
-  height: 95%;
-  width: auto;
-}
-.live .constellation {
-  position: sticky;
-  top: 0;
-  height: var(--fit);
-  min-height: 395px;
-  max-height: 1080px;
-  width: 100%;
-  display: grid;
-  grid-template-rows: 40px repeat(6, minmax(0, 1fr));
-  margin: 0;
-  gap: 0;
-  align-items: stretch;
-  padding: 0 14px 0 5px;
-}
-.live .constellation .bead {
-  position: relative;
-  left: auto;
-  top: auto;
-  transform: none;
-  gap: 6px;
-  align-self: center;
-  font-size: clamp(11px, 1cqw, 14px);
-  max-width: 100%;
-  min-width: 0;
-  --d: clamp(26px, min(2.7cqw, 5.4cqh), 38px);
-  margin: 0;
-}
-.live .constellation .beadName {
-  position: static;
+.bloom .beadName {
   white-space: normal;
-  max-width: 100%;
-  background: #0c1533;
+  width: max-content;
+  max-width: 164px;
+  padding: 2px 5px;
+  background: #091436db;
 }
-.live .constellation .beadName small {
-  display: none;
-}
-.live .constellation .arm {
-  grid-column: auto;
-  justify-self: center;
-  --d: clamp(29px, 3cqw, 40px);
-  gap: 7px;
-  flex-direction: column;
-  width: 100%;
-}
-.live .constellation .arm .beadName {
-  font-size: clamp(10px, 1cqw, 13px);
-}
-.live .constellation .root {
-  flex-direction: row;
-  gap: 11px;
+.bloom .term {
   --d: 26px;
-  grid-column: 1/-1;
-  justify-self: start;
-  margin-left: clamp(12px, 2.2cqw, 30px);
-  font-size: 14px;
 }
-.live .constellation .root .coin {
-  outline-width: 1px;
-  outline-offset: 2px;
-  box-shadow: none;
+.bloom .tech {
+  --d: 19px;
+  color: #cde6ff;
 }
-.live .constellation .track,
-.live .constellation .track:has(.course:nth-child(4):last-child) {
-  display: grid;
-  grid-template-columns: 1.12fr repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: 4px;
-  min-height: 0;
-  padding: 0;
+.bloom .term .coin {
+  border: 2px solid var(--tone);
+  background: radial-gradient(
+    circle at 36% 30%,
+    white 6%,
+    var(--tone) 19%,
+    #14255a 61%
+  );
 }
-.live .constellation .track:has(.course:nth-child(4):last-child) {
-  grid-template-columns: 1.12fr repeat(3, minmax(0, 1.35fr));
+.bloom .term .coin:after {
+  right: -7px;
+  bottom: -4px;
 }
-.live .course .coin::after {
-  width: 11px;
-  height: 11px;
-  font-size: 11px;
-  line-height: 10px;
-}
-.live .wires g {
-  stroke-width: 1.55;
-  opacity: 0.72;
-}
-.live .wires g.glow,
-.live .wires g.glowHover {
-  opacity: 1;
-  stroke-width: 2.4;
-}
-.live .wires g.extra {
-  stroke-dasharray: 4 4;
-}
-.live.following .wires g:not(.glowHover) {
-  opacity: 0.2;
-}
-.live.following .bloom .bead:not(.adjacent) {
-  opacity: 0.65;
-}
-.live .bead.adjacent .beadName {
-  color: #fff3b1;
-}
-.live .term .coin,
-.live .tech .coin {
-  border-radius: 50%;
+.bloom .tech .coin {
+  background: radial-gradient(
+    circle at 38% 30%,
+    #fff,
+    #65c9fc 42%,
+    #1549a3 75%
+  );
   border-width: 1px;
-  background: var(--tone);
-  box-shadow:
-    inset 2px 2px #fff5,
-    inset -2px -2px #0007,
-    0 0 0 2px #0a1434;
 }
-.live .tech.sharedTech .coin {
+.bloom .tech.sharedTech .coin {
   border-color: #ffe798;
-  background: #ffb932;
-  border-radius: 2px;
+  background: linear-gradient(130deg, #fff4ac, #ffc839 44%, #a4621c);
+  border-radius: 3px;
   transform: rotate(45deg);
+}
+.bloom .beadName em {
+  font: 700 14px/1 monospace;
+  color: #ffdb77;
 }
 .live .bloom .joint .coin,
 .live .bloom .chosen .coin,
@@ -1970,86 +1834,19 @@ body:has(noscript main) {
 .live .bloom .connected .beadName {
   color: #ffed9b;
 }
-.bloom {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr 0.89fr;
-  gap: 6.3%;
-  padding: 0 1.2cqw 0 3.5cqw;
+#app:has(:is(.lesson, .overview)) .hero {
+  height: clamp(74px, 10vh, 105px);
+  min-height: 0;
 }
-.tier {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
+#app:has(:is(.lesson, .overview)) .hero h1 {
+  font-size: clamp(26px, 3vw, 42px);
 }
-.tier h3 {
-  font:
-    bold clamp(13px, 1.27cqw, 17px) "Trebuchet MS",
-    sans-serif;
-  margin: 9px 0 5px;
-  align-self: start;
-  color: #c8ddff;
-  background: #13234a;
-  padding: 3px 7px;
-  border: 1px solid #466292;
+#app:has(:is(.lesson, .overview)) .hero section {
+  transform: none;
 }
-.leaves {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: flex-start;
-  gap: 9px;
-  padding: 8px 0 12px;
-  flex: 1;
-}
-.leaves .bead {
-  flex-direction: row;
-  gap: 9px;
-  max-width: 100%;
-  text-align: left;
-  min-height: 32px;
-  font-size: clamp(12px, 1.12cqw, 16px);
-  --d: 12px;
-}
-.leaves .beadName {
-  background: #101a3c;
-  box-shadow: 0 0 5px 3px #101a3c;
-  min-width: 0;
-}
-.leaves em {
-  font: bold 0.91em Tahoma;
-  color: #ffdb78;
-}
-.leaves .term {
-  color: var(--tone);
-}
-.leaves .example {
-  --d: clamp(27px, 2.7cqw, 39px);
-  gap: 10px;
-  min-height: 42px;
-}
-.leaves .tech {
-  min-height: 27px;
-}
-.leaves .example .coin::after {
-  content: "+";
-  position: absolute;
-  bottom: -4px;
-  right: -5px;
-  border: 1px solid #081132;
-  background: var(--tone);
-  color: #081132;
-  font: bold 12px/12px Tahoma;
-  text-align: center;
-  width: 12px;
-  height: 12px;
-}
-.leaves .example.chosen .coin::after {
-  content: "−";
-  background: #ffdc77;
-}
-.emptyTree {
-  color: #cad7eb;
-  font-size: 12px;
+#app:has(:is(.lesson, .overview)) .hero img {
+  height: 95%;
+  width: auto;
 }
 .reading {
   background: #0e1937;
@@ -2122,253 +1919,79 @@ body:has(noscript main) {
 .file {
   overflow-wrap: anywhere;
 }
-#road {
-  overflow: hidden;
-}
-.constellation .arm .beadName,
-.constellation .root .beadName {
-  background: #101b40cb;
-}
-@container (min-width:770px) and (width<990px) {
-  .live .constellation .arm .beadName {
-    font-size: 10px;
-  }
-  .live .constellation .bead {
-    font-size: 10px;
-  }
-  .bloom {
-    padding-left: 24px;
-    gap: 5%;
-  }
-  .leaves .bead {
-    font-size: 11.5px;
-    gap: 6px;
-  }
-  .leaves .example {
-    --d: 25px;
-  }
-}
-@container (max-width:769px) {
-  .garden {
-    height: auto;
-    min-height: 100%;
-  }
-  .garden.live {
-    display: block;
-  }
-  .live .constellation {
-    position: relative;
-    min-height: 0;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    padding: 4px 16px 5px 4px;
-    gap: 4px;
-  }
-  .live .constellation .root {
-    align-self: flex-start;
-    margin-left: 4%;
-    --d: 23px;
-    font-size: 12px;
-    margin-bottom: 5px;
-  }
-  .live .constellation .track,
-  .live .constellation .track:has(.course:nth-child(4):last-child) {
-    min-height: 39px;
-    grid-template-columns: 1.1fr repeat(4, minmax(0, 1fr));
-    gap: 2px;
-  }
-  .live .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: 1.1fr repeat(3, minmax(0, 1.34fr));
-  }
-  .live .constellation .bead,
-  .live .constellation .arm {
-    --d: 21px;
-    gap: 3px;
-    font-size: 10px;
-    flex-direction: column;
-    justify-self: center;
-  }
-  .live .constellation .arm {
-    --d: 24px;
-  }
-  .live .constellation .root {
-    flex-direction: row;
-    gap: 10px;
-  }
-  .live .constellation .course .coin::after {
-    width: 9px;
-    height: 9px;
-    line-height: 9px;
-  }
-  .live .constellation .course .beadName {
-    font-size: 10px;
-  }
-  .live .constellation .arm .beadName {
-    font-size: 10px;
-  }
-  .bloom {
-    padding: 5px 6px 0 23px;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 5%;
-    min-height: 215px;
-  }
-  .leaves {
-    gap: 7px;
-  }
-  .leaves .bead {
-    font-size: 11px;
-    --d: 9px;
-    gap: 5px;
-    min-height: 32px;
-  }
-  .leaves .example {
-    --d: 20px;
-    gap: 7px;
-    min-height: 36px;
-  }
-  .leaves .example .coin::after {
-    width: 9px;
-    height: 9px;
-    line-height: 8px;
-  }
-  .leaves .beadName {
-    box-shadow: none;
-  }
-  .tier h3 {
-    font-size: 11px;
-    padding: 2px 4px;
-  }
-  .readerLine {
-    flex-wrap: wrap;
-    gap: 5px 12px;
-    font-size: 11px;
-    padding: 5px 8px;
-  }
-  .readerLine > span {
-    flex-basis: calc(100% - 38px);
-  }
-  .readerLine button.openNotes {
-    max-width: 60%;
-  }
-  .readerLine .readMore {
-    margin-left: 31px;
-  }
-  .readerLine .readMore i {
-    display: none;
-  }
-  .reading {
-    max-height: 36%;
-  }
-}
-@container (max-width:370px) {
-  .live .constellation .course .beadName {
-    font-size: 0;
-  }
-  .live .constellation .course .beadName small {
-    display: block;
-    font-size: 9px;
-    letter-spacing: 0;
-    white-space: nowrap;
-  }
-  .live .constellation .arm .beadName {
-    font-size: 9px;
-  }
-  .leaves .bead {
-    font-size: 10.5px;
-    flex-direction: column;
-    text-align: center;
-  }
-}
-@media (max-width: 1100px) {
-  #pathbar .mapHint {
-    display: none;
-  }
-}
-@media (max-width: 430px) {
-  #pathbar {
-    gap: 4px;
-    padding-inline: 0;
-  }
-  #pathbar .command {
-    font-size: 11px;
-    padding: 4px 6px;
-  }
-  #sources {
-    font-size: 11px;
-  }
-}
 
-/* A pointer moving between short and long hints must not move the graph. */
+.reading {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+}
 .readerLine {
-  height: 54px;
+  height: calc(var(--bar) - 1px);
   min-height: 0;
 }
 #treeHint {
   max-height: 100%;
   overflow: auto;
-  overflow-wrap: anywhere;
   scrollbar-width: thin;
 }
-.leaves .term .beadName small {
-  font:
-    10px/1.05 "Courier New",
-    monospace;
-  letter-spacing: 0.2px;
-  color: #bbc9ea;
-  margin-top: 2px;
-}
-.live .constellation .course .beadName {
-  font-size: 0;
-}
-.live .constellation .course .beadName:before {
-  content: attr(data-compact);
-  font:
-    700 clamp(10px, 1cqw, 13px) / 1.14 Tahoma,
-    sans-serif;
-}
-@container (min-width:770px) and (width<1100px) {
-  .live .constellation .course .beadName:before {
-    font-size: 10px;
+@media (max-width: 1130px) {
+  #pathbar .mapHint {
+    display: none;
+  }
+  .touchGuide {
+    display: inline;
   }
 }
-@container (min-width:770px) and (height<530px) {
-  .leaves {
+@media (max-width: 680px) {
+  #pathbar {
     gap: 4px;
-    padding: 6px 0;
+    padding-inline: 0;
+    flex-wrap: wrap;
   }
-  .leaves .term {
-    min-height: 29px;
+  #pathbar .command {
+    font-size: 11px;
+    padding: 4px 5px;
+    min-height: 30px;
   }
-  .leaves .example {
-    min-height: 36px;
+  .cameraTools {
+    padding-left: 0;
+    border-left: 0;
+    gap: 2px;
   }
-  .leaves .tech {
-    min-height: 23px;
+  #mapPercent {
+    font-size: 11px;
+    width: 32px;
   }
-  .live .constellation .track {
-    gap: 1px;
+  #pathbar a[href="#network"] {
+    display: none;
   }
-  .live .constellation .arm {
-    --d: 27px;
+  #sources {
+    font-size: 11px;
   }
-  .tier h3 {
-    margin: 6px 0 3px;
-    padding: 2px 4px;
+}
+@media (max-width: 385px) {
+  #mapPercent,
+  #pathbar .spacer {
+    display: none;
+  }
+  #sources {
+    margin-left: auto;
   }
 }
 @container (max-width:769px) {
-  .readerLine {
-    height: 84px;
+  #road {
+    --bar: 84px;
+  }
+  .readerLine:not(.intro) {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr) auto;
-    grid-template-rows: 50px 19px;
+    grid-template-rows: 48px 20px;
     gap: 3px 8px;
   }
-  .readerLine > span {
+  .readerLine:not(.intro) > span {
     grid-column: 2/-1;
   }
-  .readerLine .readMore {
+  .readerLine:not(.intro) .readMore {
     grid-column: 2;
     margin-left: 0;
   }
@@ -2379,30 +2002,7 @@ body:has(noscript main) {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .live .constellation .course .beadName:before {
-    font-size: 10px;
-  }
-  .leaves .term .beadName small {
-    font-size: 9px;
-  }
-}
-@container (max-width:370px) {
-  .live .constellation .course .beadName:before {
-    display: none;
-  }
-  .garden:not(.live) .course .beadName {
-    font-size: 10px;
-  }
-}
-@container (max-width:460px) {
-  .garden:not(.live) .constellation .course[data-point="math3012"] .beadName {
-    font-size: 0;
-  }
-  .garden:not(.live)
-    .constellation
-    .course[data-point="math3012"]
-    .beadName:before {
-    content: "Counting";
-    font-size: 11px;
+  .readerLine.intro {
+    gap: 4px;
   }
 }
