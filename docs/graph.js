@@ -179,13 +179,13 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     visible = [],
     lines = [],
     hover = null,
-    orbit = false;
+    orbit = true;
   const camera = () => ({
     zoom: 1,
     x: 0,
     y: 0,
-    yaw: 0,
-    pitch: 0,
+    yaw: orbit ? 0.24 : 0,
+    pitch: orbit ? -0.2 : 0,
     moved: new Map(),
   });
   let home = camera(),
@@ -313,7 +313,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
       const size = important
         ? Math.max(base + 7, 22)
         : Math.max(n.kind === "skill" ? 7 : 14, Math.round(base * scale));
-      n.r = size * 0.5 + 1;
+      n.r = size * 0.5 + (n.kind === "field" ? 4 : 2);
       n.el.style.setProperty("--diameter", size + "px");
       const font = important
         ? 15
@@ -327,8 +327,10 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
       measure.font =
         (n.kind === "field" || important || shared(n) ? "bold " : "") +
         n.font +
-        "px Tahoma,Arial,sans-serif";
-      n.labelWidth = Math.ceil(measure.measureText(n.name).width) + 8;
+        (n.kind === "field"
+          ? "px Trebuchet MS,Tahoma,sans-serif"
+          : "px Tahoma,Arial,sans-serif");
+      n.labelWidth = Math.ceil(measure.measureText(n.name).width) + 12;
     }
     lines = [];
     for (const e of edges) {
@@ -468,7 +470,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
         n.sy = y;
         // A rotating stack can place two independent icons at the same
         // screen coordinate. Keep both hit targets accessible.
-        for (let k = 0; k < 290; k++) {
+        for (let k = 0; k < 1600; k++) {
           const r = 2.25 * Math.sqrt(k),
             angle = k * 2.4;
           const xx = x + r * Math.cos(angle),
@@ -614,21 +616,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
         }
         if (!cost) break;
       }
-      if (least > 3 && rank < 5) continue;
-      if (least > 12 && rank < 6) continue;
-      if (
-        least > 0 &&
-        rank < 8 &&
-        visible.some(
-          (p) =>
-            p !== n &&
-            p.sx >= pick[0] - 3 &&
-            p.sy >= pick[1] - 3 &&
-            p.sx <= pick[2] + 3 &&
-            p.sy <= pick[3] + 3,
-        )
-      )
-        continue;
+      if (least > 0 && n !== hover && (n !== focus || hover)) continue;
       n.labelPosition = [pick[0] - x, pick[1] - y];
       reserved.push(pick);
       n.label.style.transform =
@@ -664,21 +652,21 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
   function reset() {
     cam = camera();
     if (!focus) home = cam;
-    setOrbit(false);
+    setOrbit(orbit);
     layout();
   }
-  function show(id, in3D = false) {
+  function show(id, view) {
     focus = nodes.get(id) ?? null;
     if (focus?.kind === "skill") skillSwitch.checked = true;
     skillSwitch.disabled = focus?.kind === "skill";
     cam = focus ? camera() : home;
-    if (in3D) {
-      cam.yaw = 0.24;
-      cam.pitch = -0.2;
+    const spatial = view === "3d" || (view !== "2d" && orbit);
+    if (spatial !== orbit || spatial !== !!(cam.yaw || cam.pitch))
+      setOrbit(spatial);
+    else {
+      $("#orbit").setAttribute("aria-pressed", String(orbit));
+      viewport.classList.toggle("orbit", orbit);
     }
-    orbit = !!(cam.yaw || cam.pitch);
-    $("#orbit").setAttribute("aria-pressed", String(orbit));
-    viewport.classList.toggle("orbit", orbit);
     layout();
   }
   let dragging = null,

@@ -1,3 +1,4 @@
+import { router } from "./routes.js?v=branch7";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
@@ -30,9 +31,9 @@ function sprout(node, parent, placed, siblings, joined = false) {
       if (
         avoid.some(
           (n) =>
-            Math.abs(n.x - nextX) < n.half + node.half + 12 &&
-            nextY - node.up < n.y + n.down + 12 &&
-            nextY + node.down > n.y - n.up - 12,
+            Math.abs(n.x - nextX) < n.half + node.half + 24 &&
+            nextY - node.up < n.y + n.down + 24 &&
+            nextY + node.down > n.y - n.up - 24,
         )
       )
         continue;
@@ -63,120 +64,12 @@ function sprout(node, parent, placed, siblings, joined = false) {
   siblings.push(spot.angle);
   return spot;
 }
-// Keep a straight connection whenever possible. Where a line would cut
-// through a label, try gentle curves to either side of the obstacle.
-function branchPath(p, n, nodes) {
-  const dx = n.x - p.x,
-    dy = n.y - p.y,
-    length = Math.hypot(dx, dy);
-  const start = "M" + p.x + " " + p.y;
-  const line = start + " L" + n.x + " " + n.y;
-  if (n.base || length < 75) return line;
-  const obstacles = nodes.filter(
-    (o) =>
-      o !== n &&
-      o !== p &&
-      o.x + o.half >= Math.min(n.x, p.x) - 95 &&
-      o.x - o.half <= Math.max(n.x, p.x) + 95 &&
-      o.y + o.down >= Math.min(n.y, p.y) - 95 &&
-      o.y - o.up <= Math.max(n.y, p.y) + 95,
-  );
-  let best = Infinity,
-    path = line;
-  const steps = Math.ceil(length / 10);
-  for (const bend of [0, 27, -27, 54, -54, 86, -86]) {
-    if (Math.abs(bend) >= best) break;
-    const bx = (-bend * dy) / length,
-      by = (bend * dx) / length;
-    let score = Math.abs(bend);
-    for (let j = 1; j < steps && score < best; j++) {
-      const t = j / steps,
-        u = 4 * t * (1 - t),
-        x = p.x + t * dx + bx * u,
-        y = p.y + t * dy + by * u;
-      for (const o of obstacles) {
-        const gapX = Math.abs(x - o.x),
-          gapY = y - o.y;
-        if (gapX > o.half + 4 || gapY < -o.up || gapY > o.down) continue;
-        if (gapY >= o.up - 6) score += 32;
-        else if (gapX < o.up) score += 85;
-      }
-    }
-    if (score < best) {
-      best = score;
-      path = bend
-        ? start +
-          " Q" +
-          ((p.x + n.x) / 2 + 2 * bx) +
-          " " +
-          ((p.y + n.y) / 2 + 2 * by) +
-          " " +
-          n.x +
-          " " +
-          n.y
-        : line;
-    }
-  }
-  return path;
-}
-function drawEdges(layer, placed) {
-  const nodes = [...placed.values()];
-  const output = [];
-  for (const [id, n] of placed) {
-    for (const from of parentsOf(n.el)) {
-      const p = placed.get(from);
-      if (!p) continue;
-      const hot =
-        n.el.matches(".joint,.tech.chosen") ||
-        p.el.matches(".joint,.term.chosen");
-      const shade = hot
-        ? "#ffe475"
-        : n.el.matches(".example,.tech")
-          ? p.color
-          : n.color;
-      const lit =
-        n.el.matches(".chosen,.joint") || p.el.matches(".term.chosen");
-      const midX = (p.x + n.x) / 2,
-        midY = (p.y + n.y) / 2;
-      const gap = Math.hypot(n.x - p.x, n.y - p.y);
-      const path = branchPath(p, n, nodes);
-      const gem =
-        n.base && gap > 96
-          ? '<rect x="-3" y="-3" width="6" height="6" transform="translate(' +
-            midX +
-            " " +
-            midY +
-            ') rotate(45)"/>'
-          : "";
-      const cls =
-        (lit ? "glow " : "") +
-        (n.base ? "trunk" : "twig") +
-        (n.el.matches(".guest") ? " extra" : "");
-      output.push(
-        '<g style="color:' +
-          shade +
-          '" data-start="' +
-          from +
-          '" data-end="' +
-          id +
-          '" class="' +
-          cls +
-          '"><path d="' +
-          path +
-          '"/>' +
-          gem +
-          "</g>",
-      );
-    }
-  }
-  layer.innerHTML = output.join("");
-}
-
-// Project the same anchored tree into an orthographic Three.js scene.
-// Store the 2D anchors separately, so flattening is exact even after
-// expanding a project in the tilted view.
+// Camera space has positive Z towards the reader. The same lens projects
+// both the medals and the curved paths that grow towards them.
 const stages = ["root", "arm", "course", "term", "example", "tech"];
-const elevations = [-240, -120, 0, 130, 260, 390];
+const elevations = [-160, -80, 0, 145, 290, 435];
+const lensDistance = 2950;
+const perspective = (z) => 1 / (1 - z / lensDistance);
 function project(world, yaw, pitch) {
   const matrix = new Matrix4()
     .makeRotationX(pitch)
@@ -184,41 +77,264 @@ function project(world, yaw, pitch) {
   const placed = new Map(),
     used = [];
   for (const entry of world.values()) {
-    const q = new Vector3(
-      entry.x,
-      entry.y,
-      elevations[entry.level],
-    ).applyMatrix4(matrix);
-    const n = { ...entry, x: q.x, y: q.y };
-    // Labels stay parallel to the screen. Test their full rectangles at
-    // projection time, moving the overlay to the closest free position.
-    const collides = (x, y) =>
+    const q = new Vector3(entry.x, entry.y, entry.z).applyMatrix4(matrix);
+    const magnification = perspective(q.z);
+    const x = q.x * magnification,
+      y = q.y * magnification;
+    const n = { ...entry, x, y, depth: q.z };
+    // Keep the whole caption clear, with room to route a connection
+    // between two neighboring labels. Resolve in insertion order so that
+    // expanding another course never moves a previously placed node.
+    const gap = n.base ? 23 : 33;
+    const collides = (px, py) =>
       used.some(
         (other) =>
-          Math.abs(x - other.x) < n.half + other.half + 6 &&
-          y + n.down > other.y - other.up - 6 &&
-          y - n.up < other.y + other.down + 6,
+          Math.abs(px - other.x) < n.half + other.half + gap &&
+          py + n.down > other.y - other.up - gap &&
+          py - n.up < other.y + other.down + gap,
       );
-    if (collides(n.x, n.y)) {
-      search: for (let radius = 10; ; radius += 10) {
-        for (let j = 0; j < 20; j++) {
-          const angle = (tau * j) / 20;
-          const x = q.x + Math.cos(angle) * radius,
-            y = q.y + Math.sin(angle) * radius;
-          if (!collides(x, y)) {
-            n.x = x;
-            n.y = y;
+    if (collides(x, y)) {
+      const source = placed.get(entry.anchor);
+      const preferred = Math.atan2(y - (source?.y || 0), x - (source?.x || 0));
+      search: for (let r = 8; ; r += 8) {
+        for (let j = 0; j < 24; j++) {
+          const angle =
+            preferred + (Math.ceil(j / 2) * (j % 2 ? 1 : -1) * tau) / 24;
+          const px = x + r * Math.cos(angle),
+            py = y + r * Math.sin(angle);
+          if (!collides(px, py)) {
+            n.x = px;
+            n.y = py;
             break search;
           }
         }
       }
     }
-    n.el.style.left = n.x + "px";
-    n.el.style.top = n.y + "px";
+    // For an upward sprout, put the caption on the far side of the
+    // medal. Exchange their places inside the already reserved rectangle.
+    const parent = placed.get(entry.anchor);
+    if (parent && (n.level === 3 || n.level === 5) && n.y + n.down < parent.y) {
+      n.above = true;
+      n.y += n.down - n.up;
+      [n.up, n.down] = [n.down, n.up];
+      n.labelTop = 4 - n.up;
+      n.labelBottom = -entry.labelTop;
+    }
     used.push(n);
     placed.set(n.id, n);
   }
   return placed;
+}
+
+// Lift the on-screen anchors back to their camera planes after resolving
+// collisions. Bend towards the viewer, then settle on the child's plane.
+function branchArc(a, b, spatial) {
+  const start = new Vector3(a.x, a.y, 0).divideScalar(perspective(a.depth));
+  const end = new Vector3(b.x, b.y, 0).divideScalar(perspective(b.depth));
+  start.z = a.depth;
+  end.z = b.depth;
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    gap = Math.hypot(dx, dy);
+  const lift = spatial ? Math.min(115, gap * 0.48) : 0;
+  const mid = start.clone().lerp(end, 0.5);
+  mid.z += lift;
+  return (bend) => {
+    const c = mid.clone();
+    c.x -= (2 * bend * dy) / gap;
+    c.y += (2 * bend * dx) / gap;
+    const path = [a],
+      steps = 16;
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps;
+      const q = start.clone().lerp(c, t).lerp(c.clone().lerp(end, t), t);
+      const s = perspective(q.z);
+      path.push({ x: q.x * s, y: q.y * s, depth: q.z });
+    }
+    path.push(b);
+    return path;
+  };
+}
+
+function drawEdges(layer, placed, spatial) {
+  const nodes = [...placed.values()];
+  const route = router(nodes, bounds(nodes));
+  const links = [];
+  for (const n of nodes)
+    for (const key of parentsOf(n.el)) {
+      const p = placed.get(key);
+      if (!p) continue;
+      const hot =
+        n.el.matches(".joint,.tech.chosen") ||
+        p.el.matches(".joint,.term.chosen");
+      const color = hot
+        ? "#ffe475"
+        : n.el.matches(".example,.tech")
+          ? p.color
+          : n.color;
+      const lit =
+        n.el.matches(".chosen,.joint") || p.el.matches(".term.chosen");
+      const cls =
+        (lit ? "glow " : "") +
+        (n.base ? "trunk" : "twig") +
+        (n.el.matches(".guest") ? " extra" : "");
+      const path = route(p, n, branchArc(p, n, spatial));
+      const d = path
+        .map(
+          ({ x, y }, i) => (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2),
+        )
+        .join("");
+      const z = (p.depth + n.depth) / 2;
+      links.push({ p, n, lit, color, cls, path, d, z, key: p.id + "|" + n.id });
+    }
+  // A dark under-stroke makes a bridge at a crossing. Bring the closer
+  // strand to the front, and give a selected connection precedence.
+  links.sort((a, b) => a.lit - b.lit || a.z - b.z);
+  layer.innerHTML = links
+    .map(
+      ({ p, n, color, cls, d }, i) =>
+        '<g data-order="' +
+        i +
+        '" style="color:' +
+        color +
+        '" data-start="' +
+        p.id +
+        '" data-end="' +
+        n.id +
+        '" class="' +
+        cls +
+        '"><path class="bridge" d="' +
+        d +
+        '"/><path class="strand" d="' +
+        d +
+        '"/></g>',
+    )
+    .join("");
+  return links;
+}
+
+// Walk the route by distance in three dimensions. A detour is lifted
+// from the routing plane into the same volume as the free arcs. The
+// projected distance drives the visible stroke, including foreshortening.
+function trajectory(path, spatial) {
+  let projected = 0,
+    length = 0;
+  const first = path[0],
+    last = path.at(-1);
+  const stops = path.map(({ x, y, depth }, i) => {
+    if (i) projected += Math.hypot(x - path[i - 1].x, y - path[i - 1].y);
+    return { x, y, depth, offset: projected };
+  });
+  for (const [i, s] of stops.entries()) {
+    const t = s.offset / projected;
+    const z =
+      s.depth ??
+      first.depth +
+        (last.depth - first.depth) * t +
+        (spatial ? Math.min(72, projected * 0.25) * 4 * t * (1 - t) : 0);
+    const k = perspective(z);
+    s.pos = new Vector3(s.x / k, s.y / k, z);
+    if (i) length += s.pos.distanceTo(stops[i - 1].pos);
+    s.distance = length;
+  }
+  let i = 1;
+  return (t) => {
+    const travel = length * t;
+    while (i + 1 < stops.length && stops[i].distance < travel) i++;
+    const a = stops[i - 1],
+      b = stops[i];
+    const u = (travel - a.distance) / (b.distance - a.distance || 1);
+    const q = a.pos.clone().lerp(b.pos, u);
+    const scale = perspective(q.z);
+    const x = q.x * scale,
+      y = q.y * scale;
+    const offset = a.offset + Math.hypot(x - a.x, y - a.y);
+    return { x, y, scale, progress: clamp(offset / projected, 0, 1) };
+  };
+}
+
+// Animate only new connections, including a new route to an existing shared
+// project. A single clock drives each line and its tip, so a zoom or pan
+// cannot separate them. Stop the old clock before replacing any geometry.
+function growBranches(layer, links, oldKeys, focus, spatial) {
+  const arrival = new Map(),
+    tips = new Map(),
+    moving = [];
+  let frame;
+  const jobs = links
+    .map((link, i) => ({ ...link, el: layer.children[i] }))
+    .filter((link) => !oldKeys.has(link.key));
+  for (const job of jobs) {
+    if (!job.n.source) continue;
+    const current = tips.get(job.n.id);
+    if (
+      !current ||
+      job.p.id === focus ||
+      (current.p.id !== focus && job.p.id === job.n.source)
+    )
+      tips.set(job.n.id, job);
+  }
+  const siblings = new Map();
+  function schedule(job) {
+    if (job.delay !== undefined) return;
+    const parent = tips.get(job.p.id);
+    if (parent) schedule(parent);
+    const count = siblings.get(job.p.id) || 0;
+    siblings.set(job.p.id, count + 1);
+    job.delay = (arrival.get(job.p.id) || 0) + Math.min(6, count) * 32;
+    job.owns = tips.get(job.n.id) === job;
+    job.duration = job.owns ? 440 : 380;
+    if (job.owns) arrival.set(job.n.id, job.delay + job.duration * 0.86);
+    job.at = trajectory(job.path, spatial);
+    job.length = job.el.lastElementChild.getTotalLength();
+    job.el.style.strokeDasharray = job.length + " " + (job.length + 2);
+    if (job.owns) {
+      const el = job.n.el;
+      el.classList.add("sprouting");
+      moving.push(el);
+    }
+  }
+  for (const job of jobs) schedule(job);
+  function stop() {
+    cancelAnimationFrame(frame);
+    for (const job of jobs) {
+      job.el.style.strokeDasharray = "";
+      job.el.style.strokeDashoffset = "";
+      job.el.style.visibility = "";
+    }
+    for (const el of moving) {
+      el.classList.remove("sprouting");
+      el.style.removeProperty("--bud");
+      el.style.removeProperty("--caption");
+      el.style.translate = "";
+    }
+  }
+  let start;
+  function tick(now) {
+    start ??= now;
+    let running = false;
+    for (const job of jobs) {
+      const { el, n, delay, duration, length, owns } = job;
+      const t = clamp((now - start - delay) / duration, 0, 1);
+      if (t < 1) running = true;
+      const u = t * t * (3 - 2 * t);
+      const tip = job.at(u);
+      el.style.visibility = t === 0 ? "hidden" : "";
+      el.style.strokeDashoffset = (1 - tip.progress) * length;
+      if (!owns) continue;
+      const size = tip.scale / perspective(n.depth);
+      n.el.style.translate = tip.x - n.x + "px " + (tip.y - n.y) + "px";
+      n.el.style.setProperty("--bud", Math.min(1, u * 1.18) * size);
+      n.el.style.setProperty(
+        "--caption",
+        clamp(1 - (length * (1 - tip.progress)) / 9, 0, 1),
+      );
+    }
+    if (running) frame = requestAnimationFrame(tick);
+    else stop();
+  }
+  if (jobs.length) tick(performance.now());
+  return stop;
 }
 
 export function grow(canvas, previous) {
@@ -232,13 +348,18 @@ export function grow(canvas, previous) {
       el,
       id,
       half: Math.max(r + 5, label.offsetWidth / 2),
-      up: r + 6,
+      up: r + 8,
+      radius: r + 8,
+      labelTop: label.offsetTop - r,
+      labelBottom: label.offsetTop - r + label.offsetHeight,
+      depth: 0,
       down: label.offsetTop + label.offsetHeight - r + 4,
       color: getComputedStyle(el).getPropertyValue("--tone").trim(),
       level: stages.findIndex((cls) => el.classList.contains(cls)),
       base: el.matches(".root,.arm,.course"),
     };
     el.dataset.level = n.level;
+    n.z = elevations[n.level];
     const old = previous.get(id);
     if (n.base) {
       n.x = Number(el.dataset.x);
@@ -246,6 +367,8 @@ export function grow(canvas, previous) {
     } else if (old) {
       n.x = old.x;
       n.y = old.y;
+      n.z = old.z;
+      n.anchor = old.anchor;
     } else {
       fresh.push(n);
       continue;
@@ -280,7 +403,10 @@ export function grow(canvas, previous) {
         )
       : parent;
     Object.assign(n, sprout(n, center, placed, fans.get(parent), joined));
-    n.source = parent;
+    n.source = n.anchor = parent.id;
+    // Siblings fan out on both sides of the generation's depth plane.
+    n.z += 44 * Math.sin(n.angle * 2 + fans.get(parent).length);
+
     placed.set(n.id, n);
   }
   for (const n of placed.values()) {
@@ -297,29 +423,41 @@ export function camera(canvas, controls, reduced) {
   const { minus, plus, fit, percent, branch, depth, angles, yaw, pitch } =
     controls;
   let world = new Map(),
-    spatial = false;
+    spatial = true,
+    stopMotion = () => {},
+    edgeKeys = new Set();
   const wires = canvas.querySelector(".wires");
-  depth.setAttribute("aria-pressed", "false");
-  angles.hidden = true;
-  yaw.value = 21;
-  pitch.value = 24;
-  function orient() {
+  depth.setAttribute("aria-pressed", "true");
+  angles.hidden = false;
+  function orient(animate = false) {
+    stopMotion();
     const key = target?.id;
+    view.classList.toggle("spatial", spatial);
+    view.style.setProperty("--pitch", pitch.value + "deg");
+    view.style.setProperty("--yaw", yaw.value + "deg");
     if (spatial) {
       points = project(
         world,
         (Number(yaw.value) * Math.PI) / 180,
         (Number(pitch.value) * Math.PI) / 180,
       );
-    } else {
-      points = world;
-      for (const n of points.values()) {
-        n.el.style.left = n.x + "px";
-        n.el.style.top = n.y + "px";
-      }
+    } else points = world;
+    for (const n of points.values()) {
+      n.el.classList.toggle("above", !!n.above);
+      n.el.style.left = n.x + "px";
+      n.el.style.top = n.y + "px";
+      n.el.style.setProperty(
+        "--proximity",
+        clamp(perspective(n.depth), 0.9, 1.12),
+      );
     }
     target = points.get(key);
-    drawEdges(wires, points);
+    const links = drawEdges(wires, points, spatial);
+    stopMotion =
+      animate && !reduced.matches
+        ? growBranches(wires, links, edgeKeys, key, spatial)
+        : () => {};
+    edgeKeys = new Set(links.map((e) => e.key));
   }
   function turn() {
     const prior = target;
@@ -422,33 +560,20 @@ export function camera(canvas, controls, reduced) {
   }
   function home(smooth) {
     mode = "start";
+    // A phone starts with the six main paths and their captions in
+    // view. Fit still includes every course, even on the smallest screen.
+    const compact = width < 780;
     frame(
-      [...points.values()].filter((n) => n.base),
+      [...points.values()].filter((n) => (compact ? n.level < 2 : n.base)),
       smooth,
-      1.5,
-      width < 780 ? 0.8 : 0.08,
+      compact ? 0.9 : 1.5,
     );
   }
   function update(nodes, focus, reset, closingLast) {
     const first = !points.size;
     world = nodes;
     target = nodes.get(focus);
-    orient();
-    if (!first && !reduced.matches)
-      for (const n of points.values()) {
-        if (!n.source) continue;
-        const parent = points.get(n.source.id);
-        n.el.animate(
-          [
-            {
-              translate: parent.x - n.x + "px " + (parent.y - n.y) + "px",
-              opacity: 0,
-            },
-            { translate: "0 0", opacity: 1 },
-          ],
-          { duration: 265, easing: "cubic-bezier(.18,.7,.25,1)" },
-        );
-      }
+    orient(!first);
     branch.hidden = !target;
     resize();
     if (reset) {

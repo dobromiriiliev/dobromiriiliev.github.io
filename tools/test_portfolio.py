@@ -34,6 +34,72 @@ def verify_pdf():
     )
 
 
+def verify_tree_clearance(page):
+    """Check projected geometry, including the labels on an edge's own ends."""
+    collisions = page.evaluate("""()=>{
+      const all = query => [...document.querySelectorAll(query)]
+      const scene = document.querySelector(".garden").getBoundingClientRect()
+      const labels = all(".garden .beadName").map(el => {
+        const r=el.getBoundingClientRect(), k=scene.width
+        return {id:el.parentElement.dataset.point,
+          l:(r.left-scene.left)/k-1,r:(r.right-scene.left)/k+1,
+          t:(r.top-scene.top)/k-1,b:(r.bottom-scene.top)/k+1}
+      })
+      const hits = []
+      for(const [i,a] of labels.entries()) for(const b of labels.slice(i+1))
+        if(a.l<b.r && a.r>b.l && a.t<b.b && a.b>b.t) hits.push([a.id,b.id])
+      for(const line of all(".wires .strand")){
+        const length=line.getTotalLength()
+        for(let i=0;i<length;i+=3) {
+          const {x,y}=line.getPointAtLength(i)
+          const label=labels.find(b=>x>=b.l && x<=b.r && y>=b.t && y<=b.b)
+          if(label) {
+            hits.push([line.parentNode.dataset.start,line.parentNode.dataset.end,label.id])
+            break
+          }
+        }
+      }
+      return hits
+    }""")
+    assert not collisions, collisions[:8]
+
+
+def verify_branch_motion(page):
+    page.emulate_media(reduced_motion="no-preference")
+    # Sample the route before the first paint, in flight and after arrival.
+    result = page.evaluate("""async ()=>{
+      const node = id => document.querySelector('[data-point="'+id+'"]')
+      const center = el => {
+        const r=el.getBoundingClientRect()
+        return {x:r.left+r.width/2,y:r.top+r.height/2}
+      }
+      const distance = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+      const source=node('cs1332')
+      source.click()
+      const tip=node('cs1332-1')
+      const group=document.querySelector('.wires g[data-end="cs1332-1"]')
+      const wire=group.querySelector('.strand')
+      const start=distance(center(source),center(tip))
+      let error=0, moved=false
+      const time=performance.now()
+      while(tip.classList.contains('sprouting') && performance.now()-time<3000) {
+        const offset=parseFloat(group.style.strokeDashoffset)
+        const x=wire.getTotalLength()-offset
+        const point=wire.getPointAtLength(x).matrixTransform(wire.getScreenCTM())
+        error=Math.max(error,distance(point,center(tip)))
+        if(x>2 && offset>2) moved=true
+        await new Promise(requestAnimationFrame)
+      }
+      return [start,error,moved,tip.classList.contains('sprouting'),distance(center(source),center(tip))]
+    }""")
+    start, error, moved, growing, final = result
+    assert start < 1 and error < 1 and moved and not growing and final > 5, result
+    page.emulate_media(reduced_motion="reduce")
+    page.locator('[data-point="cs1332"]').click()
+    assert not page.locator(".sprouting").count()
+    print("3D branch origin, moving tip, completion and reduced motion passed")
+
+
 def verify_browser(url, preview=False):
     errors = []
     with sync_playwright() as pw:
@@ -214,6 +280,8 @@ def verify_browser(url, preview=False):
         if preview:
             page.screenshot(path=docs / "preview.png")
         assert page.locator(".course").count() == len(COURSES)
+        verify_tree_clearance(page)
+        verify_branch_motion(page)
         assert page.locator(".track").count() == len(PATHS)
         assert not page.locator("#plot").is_visible()
         click("#sources")
@@ -284,22 +352,35 @@ def verify_browser(url, preview=False):
             )
             click('.term[data-point="cs2110-3"]')
             assert page.locator('.example.joint[data-project="atlasfs"]').count() == 1
+            assert not page.locator(".sprouting").count()
+            verify_tree_clearance(page)
             current = positions()
             assert all(current[k] == v for k, v in {**roots, **held}.items())
-            click("#mapDepth")
+            assert page.locator("#mapDepth").get_attribute("aria-pressed") == "true"
             assert page.locator("#angleTools").is_visible()
             assert set(
                 page.locator(".bead").evaluate_all("els=>els.map(el=>el.dataset.level)")
             ) == set("012345")
+            click("#mapDepth")
+            assert page.locator("#angleTools").is_hidden()
+            flat = positions()
+            assert current != flat
+            click("#mapDepth")
             tilted = positions()
-            assert current != tilted
+            assert current == tilted
             page.locator("#mapYaw").press("Home")
             assert positions() != tilted
+            verify_tree_clearance(page)
             assert page.locator(".bead").evaluate_all("""nodes=>nodes.every(node=>{
               const r=node.getBoundingClientRect()
               return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(".bead")===node
             })""")
             click("#mapDepth")
+            assert flat == positions()
+            click("#mapDepth")
+            page.locator("#mapYaw").evaluate(
+                "e=>{e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}"
+            )
             assert current == positions()
             assert page.locator(".term").count() == sum(
                 len(COURSES[k]["topics"]) for k in ("cs1332", "cs2110")
@@ -563,7 +644,11 @@ def verify_browser(url, preview=False):
         print(
             "Hover, cross-field paths, search, visibility controls and navigation passed"
         )
+        assert page.locator("#orbit").get_attribute("aria-pressed") == "true"
+        angled = signature()
+        click("#orbit")
         initial = signature()
+        assert initial != angled
         page.locator("#plot").focus()
         page.keyboard.press("ArrowLeft")
         frame()
@@ -598,7 +683,7 @@ def verify_browser(url, preview=False):
         click("#reset")
         click("#orbit")
         rotated = signature()
-        assert rotated != initial
+        assert rotated == angled
         drag(box["x"] + 8, box["y"] + 8)
         assert signature() != rotated
         click("#orbit")

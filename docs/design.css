@@ -1244,7 +1244,7 @@ body:has(noscript main) {
   text-align: center;
   line-height: calc(var(--font) + 5px);
   font-size: var(--font);
-  background: #080f2ee8;
+  background: #080f2e;
   text-shadow: 1px 1px #030416;
 }
 .skill .caption {
@@ -1517,6 +1517,21 @@ body:has(noscript main) {
   cursor: grab;
   outline-offset: -3px;
 }
+/* A fixed-depth grid provides a visual reference as the camera turns. */
+.treeView.spatial::before {
+  content: "";
+  position: absolute;
+  inset: -115%;
+  pointer-events: none;
+  background: radial-gradient(
+      circle at 50% 50%,
+      #86b4f63d 1px,
+      transparent 1.45px
+    )
+    50% 50%/34px 34px;
+  transform: perspective(1250px) translateZ(-300px) rotateX(var(--pitch))
+    rotateY(var(--yaw));
+}
 .treeView.dragging,
 .treeView.dragging * {
   cursor: grabbing;
@@ -1580,37 +1595,42 @@ body:has(noscript main) {
   overflow: visible;
 }
 .wires g {
-  opacity: 0.72;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.wires rect {
-  fill: currentColor;
-  stroke: #112451;
-  stroke-width: 1;
+.wires .bridge {
+  stroke: #0b1639;
+  stroke-width: 9;
 }
-.wires .glow,
-.wires .glowHover {
-  opacity: 1;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 3px currentColor);
+.wires .strand {
+  opacity: 0.83;
 }
-.following .wires g:not(.glowHover):not(.glow) {
-  opacity: 0.32;
-}
-
 .wires .twig {
-  stroke-width: 2.5;
-  opacity: 0.86;
+  stroke-width: 2.6;
 }
 .wires g.extra {
   stroke-dasharray: 6 6;
 }
+.wires :is(.glow, .glowHover) .strand {
+  stroke-width: 3.6;
+  opacity: 1;
+  filter: drop-shadow(0 0 2px currentColor);
+}
 .following .wires g:not(.glowHover) {
-  opacity: 0.25;
+  opacity: 0.14;
+}
+.garden .coin {
+  scale: calc(var(--proximity, 1) * var(--bud, 1));
+}
+.garden .bead.sprouting {
+  pointer-events: none;
+  z-index: -1;
+}
+.garden .sprouting .beadName {
+  opacity: var(--caption, 0);
 }
 .following .bloom .bead:not(.adjacent) {
   opacity: 0.68;
@@ -1704,12 +1724,12 @@ body:has(noscript main) {
   position: absolute;
   top: calc(100% + 6px);
   white-space: nowrap;
-  background: #0c1538dc;
+  background: #0c1538;
   padding: 0 3px;
   border-radius: 3px;
 }
 .garden .beadName small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .constellation .arm {
   --d: 63px;
@@ -1774,14 +1794,17 @@ body:has(noscript main) {
 
 .bloom .bead {
   --d: 43px;
-  font-size: 16px;
+  font-size: 18px;
 }
 .bloom .beadName {
   white-space: normal;
   width: max-content;
   max-width: 164px;
   padding: 2px 5px;
-  background: #091436db;
+  background: #091436;
+}
+.bloom .above .beadName {
+  transform: translateY(calc(-100% - var(--d) - 12px));
 }
 .bloom .term {
   --d: 26px;

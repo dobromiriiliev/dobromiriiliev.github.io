@@ -12,7 +12,7 @@ Each branch connects ideas from courses I’ve taken at Georgia Tech. The lines 
 
 Drag to pan. Scroll over a node to zoom around it, or pinch with two fingers. The arrow keys, plus and minus work inside the map. **Fit** or **0** frames every branch. **Focus** moves in on the selected branch. After you move the view yourself, opening more nodes preserves your view.
 
-On the course map, **3D** separates the central computer, paths, courses, concepts, projects and skills by depth. Use **Turn** and **Tilt** to change the viewing angle. The 2D coordinates are preserved. On the full network the planes represent fields, projects, shared skills and skills specific to one project.
+The tree opens in **3D**. Each branch grows from the node you select, with separate depths for the central computer, paths, courses, concepts, projects and skills. Use **Turn** and **Tilt** to look around the branches. Lines curve around labels. At a crossing, the line with a small gap goes behind the other line. Hover or use Tab to bring a path to the front. Switch off **3D** for a flat map. With reduced motion enabled, the branches appear immediately. On the full network the planes represent fields, projects, shared skills and skills specific to one project.
 
 The branching layout takes inspiration from [Cookie Clicker’s Ascension tree](https://cookieclicker.wiki.gg/wiki/Ascension). The [full network](https://dobromiriiliev.github.io/#network) also supports 3D rotation.
 
@@ -33,7 +33,7 @@ Open a field to see its projects and skills. Hover over any icon to trace the co
 
 Colored folders represent fields. Pixel icons represent projects and roles. Gold diamonds mark skills shared across projects, and small colored dots mark skills used once. Solid lines show field membership and skill use. Dashed lines follow the related work listed for each project.
 
-Drag a node to move it, drag the background to pan and use the wheel or pinch to zoom. Select 3D to orbit the same network. The arrow keys move the view, `+` and `-` adjust zoom, `0` fits the network, `/` opens search and Escape leaves a panel. Favorites and recent views stay in the visitor’s browser. The site serves its own assets without analytics.
+Drag to rotate the network. Use the wheel or pinch to zoom. Switch off 3D to move individual nodes or pan the background. The arrow keys move the view, `+` and `-` adjust zoom, `0` fits the network, `/` opens search and Escape leaves a panel. Favorites and recent views stay in the visitor’s browser. The site serves its own assets without analytics.
 
 ## Building the site and résumé
 
@@ -50,7 +50,7 @@ python3 -m venv .venv
 Open [the local site](http://127.0.0.1:8000/). The static HTML includes a text index for readers with scripting disabled.
 
 * The writeups, project details, worked examples, skill explanations and reasons for cross-links live in `tools/fieldnotes.py`. Interactive figures live in `docs/figures.js`.
-* The personal page templates live in `tools/home.py`. Edit notes and their example mappings in `tools/topics.py`. The map layout and controls live in `docs/garden.js`. The branch state and shared nodes are computed by `docs/tree.js`.
+* The personal page templates live in `tools/home.py`. Edit notes and their example mappings in `tools/topics.py`. The map layout, camera and growth animation live in `docs/garden.js`. The path finder in `docs/routes.js` reserves space for each caption and medal before routing the connections. The branch state and shared nodes are computed by `docs/tree.js`.
 * Edit public facts, dates, source links and relationships in `tools/catalog.py`. Both the site and the profile README use these entries. The one-page résumé in `tools/resume.py` uses the same dates and project keys with shorter descriptions.
 * `docs/graph.js` creates one node per field, project and distinct skill. It merges reciprocal related-work links. Starting positions for fields and projects live in `anchors`. Skill positions depend on the projects that use them. Three.js handles 3D transforms, SVG draws edges and HTML links provide keyboard navigation. The pixel icons in `docs/ui.js` refer to 32-pixel columns in `docs/assets/icons.png`.
 * To update the GitHub profile too, check out the profile repository in the adjacent folder `../dobromiriiliev`, then run `.venv/bin/python tools/build.py --profile ../dobromiriiliev`. This updates that checkout's README and the forwarding page for the previous portfolio URL. Run the tests again and review both diffs before pushing.

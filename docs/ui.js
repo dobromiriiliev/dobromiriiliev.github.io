@@ -1,8 +1,8 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=layers6";
-import { grow, camera } from "./garden.js?v=layers6";
-import { treeModel } from "./tree.js?v=layers6";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=layers6";
+import { mountFigure } from "./figures.js?v=branch7";
+import { grow, camera } from "./garden.js?v=branch7";
+import { treeModel } from "./tree.js?v=branch7";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=branch7";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -587,7 +587,7 @@ function overview() {
         flip = k >= 3;
       const position = (x, y) =>
         'data-x="' + (flip ? x : -x) + '" data-y="' + y + '"';
-      const y = (row - 1) * 202;
+      const y = (row - 1) * 238;
       const branch = bead(
         "arm" + k,
         "root",
@@ -597,21 +597,21 @@ function overview() {
         esc(p.title),
         "Explore " + p.title,
         "",
-        position(159, (row - 1) * 167),
+        position(164, (row - 1) * 175),
       );
       // A fork rejoins at the outermost concept on four-course paths.
       const positions =
         p.courses.length === 4
           ? [
-              [302, y, [-1]],
-              [454, y - 51, [0]],
-              [454, y + 51, [0]],
-              [606, y, [1, 2]],
+              [326, y, [-1]],
+              [490, y - 63, [0]],
+              [490, y + 63, [0]],
+              [654, y, [1, 2]],
             ]
           : [
-              [302, y, [-1]],
-              [454, y + (row === 2 ? 34 : -32), [0]],
-              [606, y, [1]],
+              [326, y, [-1]],
+              [490, y + (row === 2 ? 34 : -32), [0]],
+              [654, y, [1]],
             ];
       return (
         '<section class="track" aria-label="' +
@@ -824,11 +824,19 @@ function trace(el) {
     }
   }
   canvas.classList.toggle("following", !!el);
-  for (const edge of edges)
-    edge.classList.toggle(
-      "glowHover",
-      neighbors.has(edge.dataset.start) && neighbors.has(edge.dataset.end),
-    );
+  for (const edge of edges) {
+    const lit =
+      neighbors.has(edge.dataset.start) && neighbors.has(edge.dataset.end);
+    edge.classList.toggle("glowHover", lit);
+    // The traced strand crosses in front so a visitor can follow it all
+    // the way through a busy intersection. Restore depth order on exit.
+    if (lit) edge.parentNode.append(edge);
+  }
+  if (!el) {
+    const layer = canvas.querySelector(".wires");
+    for (const edge of edges.sort((a, b) => a.dataset.order - b.dataset.order))
+      layer.append(edge);
+  }
   for (const pt of canvas.querySelectorAll(".bead"))
     pt.classList.toggle("adjacent", neighbors.has(pt.dataset.point));
   const info = $("#treeHint");
@@ -1460,7 +1468,7 @@ function render(searching = false) {
   else if (current === "about") showAbout();
   else inspector.replaceChildren();
   updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
-  graph.show(current, new URLSearchParams(params).get("view") === "3d");
+  graph.show(current, new URLSearchParams(params).get("view"));
 }
 function go(hash, replace = false, searching = false) {
   if (location.hash !== hash) {
