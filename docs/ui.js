@@ -1,5 +1,5 @@
-import { treeModel } from "./tree.js?v=atlas3";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=atlas3";
+import { treeModel } from "./tree.js?v=studio4";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=studio4";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -1180,7 +1180,248 @@ function backupPortrait() {
 }
 portrait.onerror = backupPortrait;
 if (portrait.complete && !portrait.naturalWidth) backupPortrait();
+// Small interactive examples from the catalog. The workbench stays local.
+const demo = $("#demo");
+let toolNumber = 0,
+  skillNumber = 0,
+  rotation = 32;
+const examplesBySkill = [
+  "Linux",
+  "C++",
+  "Retrieval",
+  "Simulation",
+  "Data visualization",
+];
+const replicas = [true, true, true];
+const benchLink = (url, label) => route(url, esc(label) + " →", "benchLink");
+function showMiniMap() {
+  const name = examplesBySkill[skillNumber],
+    key = skillID(name);
+  const group = skills.get(key).projects,
+    ids = group.slice(0, 3);
+  const first = ids[0],
+    origin = conceptsFor(first)[0];
+  const trace = origin.id + "?project=" + first + "&skill=" + key;
+  demo.innerHTML =
+    '<div class="miniMap"><svg viewBox="0 0 300 151" preserveAspectRatio="none" aria-hidden="true"><path d="M150,35 C150,73 53,55 53,97 M150,35 V97 M150,35 C150,73 247,55 247,97"/></svg>' +
+    '<button class="pivot" title="Show the next shared skill" aria-label="Change shared skill. Currently ' +
+    esc(name) +
+    '">' +
+    esc(name) +
+    " " +
+    icon(23) +
+    '</button><div class="mapLeaves">' +
+    ids
+      .map((id) =>
+        route("project-" + id, icon(pictures[id]) + esc(items.get(id).short)),
+      )
+      .join("") +
+    "</div></div>" +
+    '<div class="demoLegend"><span>' +
+    group.length +
+    " projects use " +
+    esc(name) +
+    "</span>" +
+    benchLink(trace, "Trace skill") +
+    "</div>";
+  $(".pivot").onclick = () => {
+    skillNumber = (skillNumber + 1) % examplesBySkill.length;
+    showMiniMap();
+    $(".pivot").focus({ preventScroll: true });
+  };
+}
+function surface() {
+  const canvas = $("#saddle");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const angle = (rotation * Math.PI) / 180;
+  const point = (x, y) => {
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    return [
+      320 + 155 * (x * cos - y * sin),
+      153 + 63 * (x * sin + y * cos) - 82 * (x * x - y * y),
+      x * sin + y * cos,
+    ];
+  };
+  ctx.clearRect(0, 0, 640, 300);
+  const faces = [];
+  for (let i = -10; i < 10; i++)
+    for (let j = -10; j < 10; j++) {
+      const x = i / 10,
+        y = j / 10;
+      faces.push([
+        point(x, y),
+        point(x + 0.1, y),
+        point(x + 0.1, y + 0.1),
+        point(x, y + 0.1),
+      ]);
+    }
+  faces.sort((a, b) => a[0][2] - b[0][2]);
+  ctx.lineWidth = 1.5;
+  for (const f of faces) {
+    ctx.beginPath();
+    f.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = f[0][1] < 153 ? "#163e63" : "#1a315c";
+    ctx.fill();
+    ctx.strokeStyle = "#4ed9e8";
+    ctx.stroke();
+  }
+  ctx.lineWidth = 4;
+  for (const xAxis of [true, false]) {
+    ctx.beginPath();
+    for (let u = -40; u <= 40; u++) {
+      const [x, y] = xAxis ? point(u / 40, 0) : point(0, u / 40);
+      ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = xAxis ? "#ffcd57" : "#ffa4d1";
+    ctx.stroke();
+  }
+}
+function showSurface() {
+  demo.innerHTML =
+    '<div class="surfaceBox"><canvas width="640" height="300" id="saddle" aria-label="A saddle surface. The yellow trace curves up, and the pink trace curves down."></canvas><span>z = x² − y²</span></div><div class="demoLegend"><label>Rotate <input aria-label="Rotate the saddle" type="range" min="0" max="360" value="' +
+    rotation +
+    '"></label>' +
+    benchLink("project-soundings-math", "Soundings Math") +
+    "</div>";
+  $(".surfaceBox + .demoLegend input").oninput = (e) => {
+    rotation = Number(e.target.value);
+    surface();
+  };
+  surface();
+}
+function showStorage() {
+  demo.innerHTML =
+    '<div class="fileDemo"><strong>AtlasFS · Replica demo</strong><span>Toggle a server to reroute the read.</span><div class="disks">' +
+    replicas
+      .map(
+        (up, i) =>
+          '<button data-replica="' +
+          i +
+          '" aria-label="Server ' +
+          (i + 1) +
+          '" aria-pressed="' +
+          up +
+          '">' +
+          icon(27) +
+          "<b>0" +
+          (i + 1) +
+          "</b><span>" +
+          (up ? "Online" : "Offline") +
+          "</span></button>",
+      )
+      .join("") +
+    '</div></div><div class="demoLegend"><span role="status">' +
+    (replicas.some(Boolean)
+      ? "Reading from 0" + (replicas.indexOf(true) + 1)
+      : "No replica online") +
+    "</span>" +
+    benchLink("writeup-atlasfs", "Read the design") +
+    "</div>";
+  for (const el of $$(".disks button"))
+    el.onclick = () => {
+      const i = Number(el.dataset.replica);
+      replicas[i] = !replicas[i];
+      showStorage();
+      $(".disks button[data-replica='" + i + "']").focus({
+        preventScroll: true,
+      });
+    };
+}
+function switchTool(index) {
+  toolNumber = (index + 3) % 3;
+  $(".benchTitle span").textContent = toolNumber + 1 + " / 3";
+  for (const el of $$(".chooser button"))
+    el.setAttribute("aria-pressed", Number(el.dataset.tool) === toolNumber);
+  [showMiniMap, showSurface, showStorage][toolNumber]();
+}
+$("#nextTool").onclick = () => switchTool(toolNumber + 1);
+$("#prevTool").onclick = () => switchTool(toolNumber - 1);
+for (const el of $$(".chooser button"))
+  el.onclick = () => switchTool(Number(el.dataset.tool));
+switchTool(0);
+
+// Every index entry links to an existing page, concept or skill.
+const lookup = $("#quickSearch"),
+  suggestions = $("#matches");
+const siteIndex = [
+  ...[...views.values()].map((p) => [
+    p.dataset.view,
+    p.dataset.title,
+    p.dataset.section === "home" ? "Home" : p.dataset.section,
+  ]),
+  ...allTopics.map((t) => [
+    t.course.id + "?topic=" + t.id + "&project=" + t.examples[0],
+    t.title,
+    t.course.code,
+  ]),
+  ...[...skills.values()].map((s) => [s.id, s.name, "Skill"]),
+  ["tree", "Skill tree", "Map"],
+  ["network", "3D network", "Map"],
+];
+function suggest() {
+  const q = lookup.value.trim().toLowerCase();
+  suggestions.hidden = !q;
+  if (!q) return;
+  const matches = siteIndex
+    .filter(([id, title, section]) =>
+      [id, title, section].join(" ").toLowerCase().includes(q),
+    )
+    .sort(
+      (a, b) =>
+        Number(b[1].toLowerCase().startsWith(q)) -
+        Number(a[1].toLowerCase().startsWith(q)),
+    )
+    .slice(0, 7);
+  suggestions.innerHTML =
+    matches
+      .map(([id, label, area]) =>
+        route(id, esc(label) + "<small>" + esc(area) + "</small>"),
+      )
+      .join("") || "<p>No results</p>";
+}
+lookup.oninput = lookup.onfocus = suggest;
+document.addEventListener("keydown", (e) => {
+  if (personal.hidden || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === "/" && !e.target.closest("input")) {
+    e.preventDefault();
+    lookup.focus();
+    lookup.select();
+  }
+  if (e.key === "Escape") {
+    suggestions.hidden = true;
+    lookup.blur();
+  }
+  if (e.target === lookup && e.key === "Enter" && !suggestions.hidden)
+    suggestions.querySelector("a")?.click();
+  if (
+    e.target.closest(".quick") &&
+    ["ArrowDown", "ArrowUp"].includes(e.key) &&
+    !suggestions.hidden
+  ) {
+    e.preventDefault();
+    const results = [lookup, ...suggestions.querySelectorAll("a")];
+    results[
+      (results.indexOf(e.target) +
+        (e.key === "ArrowDown" ? 1 : -1) +
+        results.length) %
+        results.length
+    ].focus();
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".quick") || e.target.closest("a"))
+    suggestions.hidden = true;
+});
+
 function showWebsite(page) {
+  $("#where").textContent =
+    page.dataset.view === "home" ? "Home" : page.dataset.title;
+  $("#quickSearch").value = "";
+  $("#matches").hidden = true;
+
   for (const p of views.values()) p.hidden = p !== page;
   for (const a of $$(".mast a[data-section]")) {
     if (a.dataset.section === page.dataset.section)

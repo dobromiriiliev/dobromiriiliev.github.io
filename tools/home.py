@@ -204,14 +204,22 @@ def intro():
     )
     return f"""
 <div class="welcome">
-<figure><img class="portrait" width="232" height="253" src="https://avatars.githubusercontent.com/u/127112391?v=4" referrerpolicy="no-referrer" alt="Dobromir Iliev">
-<figcaption>{a(GH,"GitHub")} · {a(LINKEDIN,"LinkedIn")} · {a(PDF,"Résumé")}</figcaption></figure>
-<div><p><strong>Hi, I’m Dobromir Iliev.</strong> I study computer science at {a("#experience","Georgia Tech")} in Atlanta.</p>
-<p>At the Georgia Tech Research Institute, I work on {work("spectroscopy","quantum spectroscopy")} and {work("radar","radar simulation")}. How do you tell if a simulation has changed when the same code can give a different answer each time? That’s one of the questions I work on.</p>
-<p>I also teach {work("physics-ta","physics labs")}, make {work("companion","linear algebra animations")} and run {a(CHANNEL,"Dobi Games")}. When I’m building software for myself, I start with the tools I wish I had, like {work("soundings","a graph of my study questions")} and {work("central","a desktop for my projects")}.</p>
-<p>Explore my {a("#projects","projects")}, read my {a("#notes","course notes")}, or follow the connections on my {a("#tree","interactive skill tree")}.</p></div></div>
-<div class="trailLink">{icon(20)}<span>Try a path through the tree</span>{a("#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux","Data structures → AtlasFS → Linux")}</div>
-</div><div class="folioBox"><h2>{icon(4)} Selected writeups</h2><ul class="essayLinks">{featured}</ul>{newest}
+<div class="hello">
+<p>I’m Dobromir, a computer science student at {a("#experience","Georgia Tech")}. At the Georgia Tech Research Institute, I work on {work("spectroscopy","quantum spectroscopy")} and test {work("radar","radar simulations")}.</p>
+<p>I build tools for the way I study and work. {work("soundings","Soundings")} connects my study questions in 3D. {work("central","Dobi Central")} puts my projects in one place. Its pixel landscape and icons made their way here, too.</p>
+<p>I also teach {work("physics-ta","physics labs")}, make {work("companion","math animations")} and run {a(CHANNEL,"Dobi Games")}.</p>
+<div class="trailLink">{a("#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux","Explore my skill tree →")}</div>
+</div>
+<div class="workbench" aria-label="Interactive project demos">
+<div class="benchTitle">{icon(29)}<b>Workbench</b><span>1 / 3</span><button id="prevTool" aria-label="Previous demo">{icon(0)}</button><button id="nextTool" aria-label="Next demo">{icon(1)}</button></div>
+<div class="demo" id="demo"></div>
+<div class="chooser"><button data-tool="0" aria-label="Project connections">{icon(20)} Map</button><button data-tool="1" aria-label="Soundings Math demo">{icon(18)} Math</button><button data-tool="2" aria-label="AtlasFS demo">{icon(27)} Files</button></div>
+</div>
+</div>
+<div class="deskTitle">{icon(4)}<h3>Project writeups</h3>{a("#writeups","All writeups →")}</div>
+<ul class="essayLinks">{featured}</ul>{newest}
+<div class="deskTitle">{icon(10)}<h3>From my course notes</h3>{a("#notes","All notes →")}</div>
+<div class="readingList">{a("#note-cs1332","CS 1332 · Data structures")} {a("#note-math1554","MATH 1554 · Linear algebra")} {a("#note-math3740","MATH 3740 · Probability")}</div>
 """
 
 
@@ -227,7 +235,7 @@ def make_home():
             f'<section hidden class="folioPage" data-view="{slug}" data-section="{category or slug}" data-title="{e(heading,quote=True)}"><div class="folioBox"><h2 tabindex="-1">{icon(n)} {e(heading)}</h2>{body}</div></section>'
         )
 
-    section("home", "Home", 5, intro())
+    section("home", "About me", 14, intro())
     citation = f"<p>A. Goyal, D. Iliev and R. Guardado. {a(PAPER,PAPER_TITLE)}. <em>IEEE Underwater Technology</em>, 2025.</p>"
     section(
         "research",
@@ -381,8 +389,28 @@ def make_home():
         )
     section("tags", "Skills", 6, taglist)
     return f"""<div id="personal" hidden>
-<div class="folioWrap"><header class="folioBox mast">
-<h1><a href="#home" aria-label="Dobromir Iliev home"><span>&gt;</span> dobromiriliev<span class="cursor" aria-hidden="true"></span></a></h1>
-<nav aria-label="Personal website">{menu}</nav></header>
+<div class="folioWrap">
+<div class="systemBar">
+<a href="#home" class="brand">{icon(34)} Dobi Central</a>
+<span class="location" id="where">Home</span>
+<a href="{PDF}" class="mobileCV" title="Download résumé">{icon(27)} Résumé</a>
+<div class="quick"><label>{icon(7)}<input id="quickSearch" autocomplete="off" type="search" aria-label="Search the website" placeholder="Search"><kbd>/</kbd></label><div id="matches" hidden></div></div>
+</div>
+<header class="skyline">
+<img class="portrait" width="132" height="132" src="https://avatars.githubusercontent.com/u/127112391?v=4" referrerpolicy="no-referrer" alt="Dobromir Iliev">
+<div><h1><a href="#home">Dobromir Iliev</a></h1><p>Computer Science at Georgia Tech</p></div>
+<a class="crt" href="#project-central" title="How I built Dobi Central"><img alt="Dobi Central" width="103" height="82" src="assets/hero.png"></a>
+</header>
+<div class="folioDesk">
+<nav class="mast" aria-label="Personal website">
+<b>My folders</b>{menu}
+<b>Elsewhere</b>
+<a href="{GH}">{icon(11)}GitHub</a>
+<a href="{LINKEDIN}">{icon(14)}LinkedIn</a>
+<a href="{CHANNEL}">{icon(9)}Dobi Games</a>
+</nav>
 <div role="main" id="chapters">{"".join(pages)}</div>
-<div class="signoff">© Dobromir Iliev · {a(GH,"GitHub")} · {a(LINKEDIN,"LinkedIn")} · {a(CHANNEL,"Dobi Games")} · {a("#tree","Skill tree")}</div></div></div>"""
+</div>
+<div class="mobileLinks">{a(GH,"GitHub")} · {a(LINKEDIN,"LinkedIn")} · {a(CHANNEL,"Dobi Games")}</div>
+<div class="signoff">{icon(27)}<span>© Dobromir Iliev</span><span>Atlanta, GA</span>{a(GH+"/dobromiriiliev.github.io","Source code")}</div>
+</div></div>"""

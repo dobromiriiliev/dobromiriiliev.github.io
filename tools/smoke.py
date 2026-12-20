@@ -30,6 +30,20 @@ def check():
                 p.locator('.folioPage[data-section="projects"]').count()
                 == len(ITEMS) + 1
             )
+            p.locator(".pivot").click()
+            assert p.locator(".mapLeaves a").count() == 3
+            p.locator("#nextTool").click()
+            assert p.locator("#saddle").is_visible()
+            p.locator("#nextTool").click()
+            p.locator('[data-replica="0"]').click()
+            assert "02" in p.locator(".demoLegend").inner_text()
+            p.locator("#quickSearch").fill("Keyed lookups")
+            assert (
+                p.locator("#matches a")
+                .first.get_attribute("href")
+                .startswith("#cs1332?")
+            )
+            p.keyboard.press("Escape")
             p.locator('.mast a[href="#tree"]').click()
             p.locator(".course").first.wait_for()
             assert p.locator(".course").count() == len(COURSES)

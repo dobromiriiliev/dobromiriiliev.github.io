@@ -4,7 +4,7 @@
 
 [![Interactive Web 2003 skill tree in the Dobi Central window](docs/preview.png)](https://dobromiriiliev.github.io/#tree)
 
-The [personal site](https://dobromiriiliev.github.io/) brings my research, experience, writeups, study notes and projects together. Its terminal header and navigation take inspiration from [Anish Goyal’s website](https://anishgoyal.com/). The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. The idea of exploring related projects through a graph came from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
+The [personal site](https://dobromiriiliev.github.io/) brings my research, experience, writeups, study notes and projects together. The workbench lets visitors try project connections, turn a mathematical surface and reroute a file read across replicas. The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. [Anish Goyal’s mindmap](https://anishgoyal.com/graph/) inspired the links between notes, projects and skills.
 
 ## Course paths
 

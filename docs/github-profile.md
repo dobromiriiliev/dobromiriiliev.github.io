@@ -4,7 +4,7 @@ I study computer science at Georgia Tech. I build tools for scientific computing
 
 [**Personal website**](https://dobromiriiliev.github.io/) · [**Skill tree**](https://dobromiriiliev.github.io/#tree) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Projects](https://dobromiriiliev.github.io/#work) · [Skills](https://dobromiriiliev.github.io/#skill-index) · [Résumé (PDF)](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
 
-[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=645630564ee3)](https://dobromiriiliev.github.io/#tree)
+[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=7e386e142940)](https://dobromiriiliev.github.io/#tree)
 
 Expand several courses together to see how their concepts connect through my work. Follow the [Data structures and Architecture branches](https://dobromiriiliev.github.io/#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups](https://dobromiriiliev.github.io/#writeups).
 
