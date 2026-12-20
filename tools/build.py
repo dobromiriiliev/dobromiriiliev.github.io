@@ -136,11 +136,15 @@ def profile(path=None):
 
 {BIO}
 
-[**Personal website**]({WEB}) · [**Skill tree**]({WEB}#tree) · [Course notes]({WEB}#notes) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
+[**Portfolio**]({WEB}) · [**Résumé (PDF)**]({WEB}{PDF}) · [Experience]({WEB}#experience) · [Projects]({WEB}#projects) · [Research]({WEB}#research) · [LinkedIn]({LINKEDIN})
+
+I work on molecular spectroscopy and radar simulation at the Georgia Tech Research Institute. I previously interned at [IBM]({WEB}#project-ibm) and [Sandia National Laboratories]({WEB}#project-sandia).
+
+[**Explore my 3D skill tree**]({WEB}#tree) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
 
 [![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB}#tree)
 
-Expand several courses together to see how their concepts connect through my work. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
+Select a node and drag to rotate around it. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
 
 | Path | Concepts |
 | --- | --- |

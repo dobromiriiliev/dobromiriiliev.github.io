@@ -20,28 +20,15 @@ from curriculum import PATHS, COURSES
 
 NAV = [
     ("home", 5, "Home"),
-    ("research", 18, "Research"),
     ("experience", 13, "Experience"),
     ("projects", 3, "Projects"),
+    ("research", 18, "Research"),
+    ("tree", 20, "Skill tree"),
     ("writeups", 4, "Writeups"),
     ("notes", 10, "Notes"),
-    ("tree", 20, "Skill tree"),
     ("tags", 6, "Skills"),
-    ("resume", 27, "Résumé"),
 ]
 
-EXPERIENCE = [
-    "spectroscopy",
-    "club",
-    "radar",
-    "physics-ta",
-    "ibm",
-    "makerspace",
-    "emory",
-    "bloomberg",
-    "sandia",
-    "rahnev",
-]
 from fieldnotes import ESSAYS, SKILLS
 
 
@@ -74,6 +61,12 @@ def path_for(key):
 def project_detail(key, i):
     role = " · ".join(filter(None, [i["role"], i["time"]]))
     text = f'<div class="story"><div class="chapter"><small>{e(role)}</small>'
+    if i["links"]:
+        text += (
+            '<nav class="sourceLinks" aria-label="Project resources">'
+            + links(i)
+            + "</nav>"
+        )
     if i.get("example"):
         text += (
             f'<h3>{e(i["heading"])}</h3><p>{e(i["body"])}</p><p>{e(i["example"])}</p>'
@@ -87,8 +80,6 @@ def project_detail(key, i):
             + a("#writeup-" + key, ESSAYS[key][0])
             + "</p>"
         )
-    if i["links"]:
-        text += "<h3>Sources and project files</h3><p>" + links(i) + "</p>"
     if i["related"]:
         text += '<h3>Related work</h3><ul class="peers">'
         for peer in i["related"]:
@@ -157,24 +148,52 @@ def skill_link(key, skill, label=None):
 def card(key):
     i = ITEMS[key]
     role = " · ".join(filter(None, [i["role"], i["time"]]))
-    return (
-        f'<li><h3>{work(key)}</h3><small>{e(role)}</small><p>{e(i["summary"])}</p></li>'
-    )
+    title = {
+        "ibm": "IBM · Granite",
+        "spectroscopy": "GTRI · Quantum spectroscopy",
+        "radar": "GTRI · Radar simulation",
+    }.get(key)
+    return f'<li><h4>{work(key,title)}</h4><small>{e(role)}</small><p>{e(i["summary"])}</p></li>'
 
 
 def intro():
-    featured = "".join(
-        f'<li>{icon(n)}{a("#writeup-"+key,ESSAYS[key][0])}<small>{e(ITEMS[key]["short"])}</small></li>'
-        for key, n in [
-            ("qscope", 28),
-            ("atlasfs", 27),
-            ("zebrafish", 20),
-            ("companion", 10),
-            ("helix", 11),
-        ]
-    )
+    featured = [
+        (
+            "qscope",
+            28,
+            "Q-Scope",
+            "My team won the Georgia Tech Quantum Hackathon. I simulated 98 experiments and used the results to choose which measurement to take next.",
+            ("My contribution", "Repository"),
+        ),
+        (
+            "atlasfs",
+            27,
+            "AtlasFS",
+            "I built a distributed file system in C++. When a server stops responding mid-read, the client finds another copy of the chunk and retries.",
+            (),
+        ),
+        (
+            "zebrafish",
+            20,
+            "Zebrafish propulsion",
+            "We built a submersible that translates zebrafish swimming patterns into motor commands. I co-authored the paper for IEEE Underwater Technology.",
+            ("IEEE paper", "Repository"),
+        ),
+    ]
+    selected = ""
+    for key, image, title, summary, actions in featured:
+        refs = dict(ITEMS[key]["links"])
+        shortcuts = [a(refs[label], label) for label in actions if label in refs]
+        if not shortcuts:
+            shortcuts = [a("#writeup-" + key, "Interactive demo")]
+        selected += (
+            f"<li>{icon(image)}<div><h4>{work(key,title)}</h4><p>{e(summary)}</p></div>"
+            + '<div class="evidence">'
+            + "".join(shortcuts)
+            + "</div></li>"
+        )
     newest = (
-        '<h2>New public projects</h2><ul class="booklist">'
+        '<h3>New public projects</h3><ul class="booklist">'
         + "".join(card(i["id"]) for i in NEW[:4])
         + "</ul>"
         if NEW
@@ -183,10 +202,38 @@ def intro():
     return f"""
 <div class="welcome">
 <div class="hello">
-<p>I’m Dobromir. I study computer science at {a("#experience","Georgia Tech")} and work at the Georgia Tech Research Institute on {work("spectroscopy","quantum spectroscopy")} and {work("radar","radar simulation")}.</p>
-<p>While studying linear algebra, I wanted to see what happened to the lines in a system of equations every time I {a("#writeup-companion","performed a row operation")}. I ended up making {work("companion","42 animations")} for the first chapter of Georgia Tech’s notes.</p>
-<p>I teach {work("physics-ta","physics labs")}, make videos for {work("dobi","Dobi Games")} and use {work("soundings","Soundings")} to connect the questions I’m studying. This site borrows its artwork from {work("central","Dobi Central")}.</p>
-<div class="trailLink">{a("#math1554?open=math2106&topics=math1554-1,math2106-1&project=companion","Follow row reduction through my skill tree →")}</div>
+<p>I simulate molecular spectra and test radar software at the {a("#experience","Georgia Tech Research Institute")}. I previously built a document search pipeline at {work("ibm","IBM")} and automated six scientific workflows at {work("sandia","Sandia National Laboratories")}.</p>
+<div class="introLinks">
+<a class="openCV" href="{PDF}" target="_blank" rel="noopener">{icon(4)} Résumé <small>PDF</small></a>
+<a href="{GH}">{icon(11)} GitHub</a><a href="{LINKEDIN}">{icon(14)} LinkedIn</a>
+<a href="#tree">{icon(20)} Skill tree</a></div>
+</div>
+</div>
+<div class="deskTitle"><h3>Selected projects</h3>{a("#projects","All projects →")}</div>
+<ul class="selectedWork">{selected}</ul>{newest}
+<div class="deskTitle"><h3>Interactive demos</h3>{a("#writeups","All writeups →")}</div>
+<div class="lab">
+<div class="demoNotes" aria-live="polite">
+<div hidden data-demo="0">
+<h4>{a("#tree","Skill tree")}</h4>
+<p>Choose the skill in the center to cycle through examples. Each branch shows a project where I used it.</p>
+<div class="trailLink">{a("#tree","Explore the skill tree →")}</div>
+</div>
+<div hidden data-demo="1">
+<h4>{work("soundings-math","Soundings Math")}</h4>
+<p>The two cross sections bend in opposite directions. Rotate the saddle to see why the origin is a minimum along one axis and a maximum along the other.</p>
+<div class="trailLink">{work("soundings-math","How I built the visualizer →")}</div>
+</div>
+<div hidden data-demo="2">
+<h4>{work("atlasfs","AtlasFS")}</h4>
+<p>Take a storage server offline. The client tries another copy of the same chunk. Turn off all three to see what happens when there’s no replica left to read.</p>
+<div class="trailLink">{a("#writeup-atlasfs","Follow a read through AtlasFS →")}</div>
+</div>
+<div data-demo="3">
+<h4>{work("companion","MATH 1554 Visual Companion")}</h4>
+<p>I made 42 animations for the first chapter of Georgia Tech’s linear algebra notes. Try adding a multiple of the second equation to the first. The line moves, but the solution stays put.</p>
+<div class="trailLink">{a("#math1554?open=math2106&topics=math1554-1,math2106-1&project=companion","Follow row reduction through the tree →")}</div>
+</div>
 </div>
 <div class="workbench" aria-label="Interactive project demos">
 <div class="benchTitle">{icon(29)}<b>Workbench</b><span>1 / 4</span><button id="prevTool" aria-label="Previous demo">{icon(0)}</button><button id="nextTool" aria-label="Next demo">{icon(1)}</button></div>
@@ -194,16 +241,12 @@ def intro():
 <div class="chooser"><button data-tool="3" aria-label="Row operation demo">{icon(10)} Rows</button><button data-tool="0" aria-label="Project connections">{icon(20)} Map</button><button data-tool="1" aria-label="Soundings Math demo">{icon(18)} 3D</button><button data-tool="2" aria-label="AtlasFS demo">{icon(27)} Files</button></div>
 </div>
 </div>
-<div class="deskTitle">{icon(4)}<h3>Project writeups</h3>{a("#writeups","All writeups →")}</div>
-<ul class="essayLinks">{featured}</ul>{newest}
-<div class="deskTitle">{icon(10)}<h3>From my course notes</h3>{a("#notes","All notes →")}</div>
-<div class="readingList">{a("#note-cs1332","CS 1332 · Data structures")} {a("#note-math1554","MATH 1554 · Linear algebra")} {a("#note-math3740","MATH 3740 · Probability")}</div>
 """
 
 
 def make_home():
     menu = "".join(
-        f'<a data-section="{slug}" href="{PDF if slug=="resume" else "#"+slug}">{icon(n)}{e(label)}</a>'
+        f'<a data-section="{slug}" href="#{slug}">{icon(n)}{e(label)}</a>'
         for slug, n, label in NAV
     )
     pages = []
@@ -230,7 +273,7 @@ def make_home():
         "research",
         "Research",
         18,
-        "<p>When we were designing our submersible, we wanted to know how the timing of neurological signals in zebrafish could be used to control a motor. In my current work I use computational models to study which differences in a physical system I can distinguish from its measurements.</p><h3>Publication</h3>"
+        "<p>I use simulations to study physical systems, from radar signals and molecular spectra at GTRI to the swimming motion of zebrafish.</p><h3>Publication</h3>"
         + citation
         + "<p>"
         + a("#writeup-zebrafish", "How we went from a signal to a motor command →")
@@ -257,15 +300,31 @@ def make_home():
         "experience",
         "Experience",
         13,
-        f'<h3>{SCHOOL}</h3><p>{DEGREE} · {YEAR} · {a(PDF,"Download résumé")}</p><h3>Current work</h3><ul class="booklist">'
-        + "".join(card(k) for k in EXPERIENCE[:4])
-        + '</ul><h3>Previous work</h3><ul class="booklist">'
-        + "".join(card(k) for k in EXPERIENCE[4:])
-        + "</ul>",
+        f'<p class="degree">{SCHOOL} · {DEGREE} · {YEAR}</p>'
+        + "".join(
+            f'<h3>{label}</h3><ul class="booklist positions">'
+            + "".join(card(k) for k in keys)
+            + "</ul>"
+            for label, keys in [
+                (
+                    "Research and engineering",
+                    [
+                        "spectroscopy",
+                        "radar",
+                        "ibm",
+                        "sandia",
+                        "emory",
+                        "makerspace",
+                        "rahnev",
+                    ],
+                ),
+                ("Teaching and leadership", ["physics-ta", "club", "bloomberg"]),
+            ]
+        ),
     )
     section(
         "projects",
-        "Projects and roles",
+        "Projects",
         3,
         '<label class="filterSite">Find a project or skill <input type="search" id="lookup" placeholder="e.g. simulation"></label><nav class="folderTabs" aria-label="Filter projects by field"><button data-area="" aria-pressed="true">All</button>'
         + "".join(
@@ -296,7 +355,7 @@ def make_home():
         4,
         '<ul class="booklist">'
         + "".join(
-            f'<li><h3>{a("#writeup-"+key,title)}</h3><p>{e(parts[0][1])}</p></li>'
+            f'<li><h4>{a("#writeup-"+key,title)}</h4><p>{e(parts[0][1])}</p></li>'
             for key, (title, parts) in ESSAYS.items()
         )
         + "</ul>",
@@ -370,20 +429,20 @@ def make_home():
     return f"""<div id="personal" hidden>
 <div class="folioWrap">
 <div class="systemBar">
-<a href="#home" class="brand">{icon(34)} Dobi Central</a>
+<a href="#home" class="brand">{icon(34)} <span>Dobromir Iliev</span></a>
 <span class="location" id="where">Home</span>
-<a href="{PDF}" class="mobileCV" title="Download résumé">{icon(27)} Résumé</a>
+<a href="{PDF}" class="mobileCV" target="_blank" rel="noopener" title="Open résumé (PDF)">{icon(4)} Résumé</a>
 <div class="quick"><label>{icon(7)}<input id="quickSearch" autocomplete="off" type="search" aria-label="Search the website" placeholder="Search"><kbd>/</kbd></label><div id="matches" hidden></div></div>
 </div>
 <header class="skyline">
 <img class="portrait" width="132" height="132" src="https://avatars.githubusercontent.com/u/127112391?v=4" referrerpolicy="no-referrer" alt="Dobromir Iliev">
-<div><h1><a href="#home">Dobromir Iliev</a></h1><p>Computer Science at Georgia Tech</p></div>
+<div><h1><a href="#home">Dobromir Iliev</a></h1><p>Georgia Tech · B.S. in Computer Science · {YEAR}</p></div>
 <a class="crt" href="#project-central" title="How I built Dobi Central"><img alt="Dobi Central" width="103" height="82" src="assets/hero.png"></a>
 </header>
 <div class="folioDesk">
 <nav class="mast" aria-label="Personal website">
-<b>My folders</b>{menu}
-<b>Elsewhere</b>
+<b>Portfolio</b>{menu}
+<b>Links</b>
 <a href="{GH}">{icon(11)}GitHub</a>
 <a href="{LINKEDIN}">{icon(14)}LinkedIn</a>
 <a href="{CHANNEL}">{icon(9)}Dobi Games</a>

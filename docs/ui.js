@@ -1,8 +1,8 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=branch7";
-import { grow, camera } from "./garden.js?v=branch7";
-import { treeModel } from "./tree.js?v=branch7";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=branch7";
+import { mountFigure } from "./figures.js?v=orbit8";
+import { grow, camera } from "./garden.js?v=orbit8";
+import { treeModel } from "./tree.js?v=orbit8";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=orbit8";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -157,26 +157,26 @@ const group = (name, body) =>
 function menu() {
   nav.innerHTML =
     group(
-      "My portfolio",
-      navrow("#tree", "Skill tree", 20) +
-        navrow("#network", "All connections", 36) +
-        navrow("#work", "Project index", 3, projects.length) +
-        navrow("#skill-index", "Skill index", 10, skills.size) +
-        navrow("#favorites", "Favorites", 6, stars.size) +
-        navrow("#about", "About me", 13) +
-        navrow("#notes", "Course notes", 10) +
-        navrow("#home", "Personal website", 14),
+      "Portfolio",
+      navrow("#home", "Home", 5) +
+        navrow("#experience", "Experience", 13) +
+        navrow("#projects", "Projects", 3) +
+        navrow("#research", "Research", 18) +
+        navrow("#tree", "Skill tree", 20) +
+        navrow("#writeups", "Writeups", 4) +
+        navrow("#notes", "Notes", 10) +
+        navrow("#tags", "Skills", 6),
     ) +
     group(
       "Course paths",
       paths.map((p) => navrow("#" + p.courses[0].id, p.title, p.icon)).join(""),
     ) +
     group(
-      "Links",
-      navrow(pdf, "Résumé (PDF)", 4) +
-        navrow(github, "GitHub", 11) +
-        navrow(linkedin, "LinkedIn", 14) +
-        navrow(paper, "IEEE paper", 10),
+      "Browse",
+      navrow("#network", "Network", 36) +
+        navrow("#work", "Project index", 3, projects.length) +
+        navrow("#skill-index", "Skill index", 10, skills.size) +
+        navrow("#favorites", "Favorites", 6, stars.size),
     ) +
     group("Recently viewed", '<div id="recent"></div>');
 }
@@ -187,6 +187,7 @@ function recent() {
       .slice(0, 3)
       .map((id) => navrow("#" + id, items.get(id).short, pictures[id]))
       .join("") || '<div class="disk">Open a project to add it here.</div>';
+  $("#recent").closest(".group").hidden = !seen.size;
   $('a.nav[href="#favorites"] small').textContent = stars.size;
 }
 function drawer(on) {
@@ -224,7 +225,7 @@ function favorite(i, compact = false) {
 }
 function panel(name, content) {
   inspector.innerHTML =
-    '<div class="titlebar"><span class="mark">JS</span><h2>' +
+    '<div class="titlebar"><h2>' +
     esc(name) +
     '</h2><button class="close" title="Return to tree" aria-label="Close panel">×</button></div><div class="paper" tabindex="0">' +
     content +
@@ -277,11 +278,9 @@ function showItem(i, b) {
       (i.time ? "<time>" + esc(i.time) + "</time>" : "") +
       "<p>" +
       esc(i.summary) +
-      "</p><p>" +
-      esc(i.body) +
       "</p>" +
       "<p>" +
-      route("project-" + i.id, "Full project notes →") +
+      route("project-" + i.id, "Read the full project →") +
       "</p>" +
       (conceptLinks
         ? '<div class="skills"><b>Concepts</b> &nbsp;' + conceptLinks + "</div>"
@@ -371,7 +370,6 @@ function skillIndex() {
   );
   listing.innerHTML =
     '<div class="heading"><h2>Skill index</h2>' +
-    route("tree", "Skill tree ›") +
     "</div>" +
     '<table class="allSkills"><thead><tr><th>Skill</th><th>Projects and roles</th></tr></thead><tbody>' +
     rows
@@ -446,7 +444,6 @@ function indexView() {
     '<div class="heading"><h2>' +
     (fav ? "Favorites" : q ? "Search results" : "Project index") +
     "</h2>" +
-    route("tree", "Skill tree ›") +
     "</div>" +
     '<div id="filters"><select id="field" aria-label="Filter by field"><option value="">All fields</option>' +
     options +
@@ -614,7 +611,9 @@ function overview() {
               [654, y, [1]],
             ];
       return (
-        '<section class="track" aria-label="' +
+        '<section class="track" data-lane="' +
+        k +
+        '" aria-label="' +
         esc(p.title) +
         '" style="--tone:' +
         p.color +
@@ -635,7 +634,16 @@ function overview() {
               esc(c.title) + "<small>" + c.code + "</small>",
               c.code + " · " + c.idea,
               "",
-              position(x, h) + ' aria-expanded="false"',
+              position(x, h) +
+                ' data-fork="' +
+                (j === 0
+                  ? -85
+                  : j === positions.length - 1
+                    ? 120
+                    : j === 1
+                      ? 58
+                      : -45) +
+                '" aria-expanded="false"',
             );
           })
           .join("") +
@@ -800,7 +808,11 @@ function reading(model) {
 }
 const watchTree = new ResizeObserver(() => lens?.resize());
 function trace(el) {
-  if (!canvas?.isConnected) return;
+  if (
+    !canvas?.isConnected ||
+    canvas.parentElement.classList.contains("turning")
+  )
+    return;
   const key = el?.dataset.point,
     neighbors = new Set([key]);
   const edges = [...canvas.querySelectorAll(".wires g")];
@@ -856,7 +868,7 @@ function showCourses(course) {
   const active = tree.open.length > 0;
   if (!road.firstElementChild) {
     road.innerHTML =
-      '<div class="treeView" tabindex="0" role="group" aria-label="Course map. Drag or use the arrows to pan. Use plus and minus to zoom and zero to fit."><div class="garden">' +
+      '<div class="treeView" tabindex="0" role="group" aria-label="Course map. Drag to rotate around the selected node. Shift-drag or use arrows to pan. Shift with the arrows rotates. Plus and minus zoom. Zero fits. Home resets the view."><div class="garden">' +
       wireLayer +
       overview() +
       '<div class="bloom"></div></div></div><div class="reading"></div>';
@@ -871,9 +883,9 @@ function showCourses(course) {
         percent: $("#mapPercent"),
         branch: $("#mapBranch"),
         depth: $("#mapDepth"),
-        angles: $("#angleTools"),
-        yaw: $("#mapYaw"),
-        pitch: $("#mapPitch"),
+        pan: $("#mapPan"),
+        resetView: $("#mapReset"),
+        hint: $("#pathbar .mapHint"),
       },
       reduce,
     );
@@ -929,7 +941,7 @@ function showCourses(course) {
   const info = road.querySelector(".reading");
   info.innerHTML = active
     ? reading(tree)
-    : '<div class="readerLine intro"><span id="treeHint"><b>Start with a course.</b> Open its concepts, projects and skills. Gold diamonds link shared skills.<span class="touchGuide"> Drag to pan. Pinch to zoom.</span></span></div>';
+    : '<div class="readerLine intro"><span id="treeHint"><b>Choose a course</b> to explore its projects and skills.<span class="touchGuide"> Drag to rotate. Pan with two fingers or pinch to zoom.</span></span></div>';
   info.scrollTop = 0;
   const original = $("#treeHint");
   original.dataset.original = original.innerHTML;
@@ -959,8 +971,8 @@ function showCourses(course) {
       tree.projects.length +
       (tree.projects.length === 1 ? " project" : " projects")
     : courses.size + " courses · " + allTopics.length + " concepts";
-  $("#pathbar .mapHint").textContent = "Drag to pan · Scroll or pinch to zoom";
-  $("#pathbar a").textContent = active ? "Collapse all" : "Course paths";
+  $("#pathbar a").textContent = active ? "Collapse all" : "Courses";
+  $("#pathbar a").hidden = !active;
   $("#applet .titlebar h2").textContent = active
     ? "Skill tree  /  " +
       tree.open.map((id) => courses.get(id).code).join(" + ")
@@ -1212,6 +1224,8 @@ function showStorage() {
 }
 function switchTool(index) {
   toolNumber = (index + 4) % 4;
+  for (const block of $$(".demoNotes [data-demo]"))
+    block.hidden = Number(block.dataset.demo) !== toolNumber;
   $(".benchTitle span").textContent = ((toolNumber + 1) % 4) + 1 + " / 4";
   for (const el of $$(".chooser button"))
     el.setAttribute("aria-pressed", Number(el.dataset.tool) === toolNumber);
@@ -1324,7 +1338,8 @@ personal.addEventListener(
 );
 function showWebsite(page) {
   $("#where").textContent =
-    page.dataset.view === "home" ? "Home" : page.dataset.title;
+    page.dataset.view === "home" ? "Portfolio" : page.dataset.title;
+  personal.classList.toggle("cover", page.dataset.view === "home");
   $("#quickSearch").value = "";
   $("#matches").hidden = true;
 
@@ -1334,7 +1349,11 @@ function showWebsite(page) {
       a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title = "Dobromir Iliev · " + page.dataset.title;
+  document.title =
+    "Dobromir Iliev · " +
+    (page.dataset.view === "home"
+      ? "Software and research"
+      : page.dataset.title);
   if (page.dataset.view === "projects") filterProjects();
   if (page.dataset.view.startsWith("project-")) {
     const key = page.dataset.view.slice(8);
@@ -1420,23 +1439,23 @@ function render(searching = false) {
                   ? "skill-index"
                   : current)),
     );
+  if (map) $('a.nav[href="#tree"]').classList.add("sel");
   const path = [
-    "tree",
+    "home",
     ...(item ? [b.id] : []),
     ...(current === "tree" ? [] : [current]),
   ];
   $(".crumbs").innerHTML =
     icon(34, 18) +
     path
-      .map((key, i) => route(key, i ? esc(title(key)) : "Dobromir Iliev"))
+      .map((key, i) => route(key, i ? esc(title(key)) : "Home"))
       .join('<span class="gt">›</span>') +
     (current === "tree" ? '<span class="gt">›</span>Skill tree' : "");
   const swap = $("#switch");
   swap.href = list ? "#tree" : "#work";
   swap.innerHTML =
     icon(list ? 20 : 3, 19) + (list ? "Skill tree" : "Project index");
-  $("#count").textContent =
-    projects.length + " projects and roles · " + skills.size + " skills";
+  $("#address").hidden = !list;
   $("#applet").hidden = list;
   listing.hidden = !list;
   inspector.hidden = !detail;
@@ -1573,10 +1592,6 @@ $("#all").onclick = () => go("#tree");
 $("#menu").onclick = () => drawer(!app.classList.contains("drawer"));
 $("#veil").onclick = () => drawer(false);
 $("#expand").onclick = () => maximize(!app.classList.contains("max"));
-$("#refresh").onclick = () => {
-  if (!$("#plot").hidden) graph.reset();
-  render();
-};
 $("#back").onclick = () => history.back();
 $("#forward").onclick = () => history.forward();
 $("#sources").onclick = () => $("#guide").showModal();
@@ -1672,7 +1687,7 @@ $$("[data-i]").forEach(
   (i) => (i.outerHTML = icon(i.dataset.i, i.dataset.size)),
 );
 app.hidden = false;
-const smallScreen = matchMedia("(max-width:365px)");
+const smallScreen = matchMedia("(max-width:940px)");
 function searchHint() {
   find.placeholder = smallScreen.matches
     ? "Search"

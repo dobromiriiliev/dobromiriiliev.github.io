@@ -357,20 +357,39 @@ def verify_browser(url, preview=False):
             current = positions()
             assert all(current[k] == v for k, v in {**roots, **held}.items())
             assert page.locator("#mapDepth").get_attribute("aria-pressed") == "true"
-            assert page.locator("#angleTools").is_visible()
+            assert page.locator("#mapPan").is_visible()
             assert set(
                 page.locator(".bead").evaluate_all("els=>els.map(el=>el.dataset.level)")
             ) == set("012345")
             click("#mapDepth")
-            assert page.locator("#angleTools").is_hidden()
+            assert page.locator("#mapPan").is_hidden()
             flat = positions()
             assert current != flat
             click("#mapDepth")
             tilted = positions()
             assert current == tilted
-            page.locator("#mapYaw").press("Home")
-            assert positions() != tilted
+
+            # The clicked node is the orbit center, even in Fit mode.
+            def center(selector):
+                r = page.locator(selector).bounding_box()
+                return (r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+
+            pivot = '[data-point="cs2110-3"]'
+            before = center(pivot)
+            where = page.url
+            r = page.locator(".treeView").bounding_box()
+            x, y = r["x"] + r["width"] * 0.35, r["y"] + r["height"] * 0.35
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 70, y + 35, steps=4)
+            frame()
+            assert max(abs(a - b) for a, b in zip(before, center(pivot))) < 1
+            page.mouse.up()
+            frame()
+            assert page.url == where and positions() != tilted
+            assert max(abs(a - b) for a, b in zip(before, center(pivot))) < 1
             verify_tree_clearance(page)
+            click("#mapFit")
             assert page.locator(".bead").evaluate_all("""nodes=>nodes.every(node=>{
               const r=node.getBoundingClientRect()
               return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest(".bead")===node
@@ -378,9 +397,7 @@ def verify_browser(url, preview=False):
             click("#mapDepth")
             assert flat == positions()
             click("#mapDepth")
-            page.locator("#mapYaw").evaluate(
-                "e=>{e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}"
-            )
+            click("#mapReset")
             assert current == positions()
             assert page.locator(".term").count() == sum(
                 len(COURSES[k]["topics"]) for k in ("cs1332", "cs2110")
@@ -417,10 +434,12 @@ def verify_browser(url, preview=False):
         start = matrix()
         box = page.locator('.course[data-point="cs1332"]').bounding_box()
         px, py = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        page.keyboard.down("Shift")
         page.mouse.move(px, py)
         page.mouse.down()
         page.mouse.move(px + 110, py + 112, steps=7)
         page.mouse.up()
+        page.keyboard.up("Shift")
         frame()
         moved = matrix()
         assert abs(moved[1] - start[1] - 110) < 1 and abs(moved[2] - start[2] - 112) < 1

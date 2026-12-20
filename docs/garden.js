@@ -1,4 +1,4 @@
-import { router } from "./routes.js?v=branch7";
+import { router } from "./routes.js?v=orbit8";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
@@ -67,21 +67,26 @@ function sprout(node, parent, placed, siblings, joined = false) {
 // Camera space has positive Z towards the reader. The same lens projects
 // both the medals and the curved paths that grow towards them.
 const stages = ["root", "arm", "course", "term", "example", "tech"];
-const elevations = [-160, -80, 0, 145, 290, 435];
-const lensDistance = 2950;
-const perspective = (z) => 1 / (1 - z / lensDistance);
-function project(world, yaw, pitch) {
-  const matrix = new Matrix4()
-    .makeRotationX(pitch)
-    .multiply(new Matrix4().makeRotationY(yaw));
+const elevations = [-235, -115, 0, 175, 360, 540];
+// Splay the six paths through space. The alternating forks stay distinct
+// when viewed edge-on instead of collapsing into a single sheet.
+const lanes = [-145, 125, -40, 100, -120, 55];
+const perspective = (z) => 1 / (1 - clamp(z, -1700, 1350) / 2280);
+const defaultPose = () =>
+  new Matrix4().makeRotationX(0.21).multiply(new Matrix4().makeRotationY(0.24));
+function project(world, matrix, flying, focus) {
   const placed = new Map(),
     used = [];
   for (const entry of world.values()) {
     const q = new Vector3(entry.x, entry.y, entry.z).applyMatrix4(matrix);
-    const magnification = perspective(q.z);
-    const x = q.x * magnification,
-      y = q.y * magnification;
+    const factor = perspective(q.z);
+    const x = q.x * factor,
+      y = q.y * factor;
     const n = { ...entry, x, y, depth: q.z };
+    if (flying) {
+      placed.set(n.id, n);
+      continue;
+    }
     // Keep the whole caption clear, with room to route a connection
     // between two neighboring labels. Resolve in insertion order so that
     // expanding another course never moves a previously placed node.
@@ -122,6 +127,21 @@ function project(world, yaw, pitch) {
     }
     used.push(n);
     placed.set(n.id, n);
+  }
+  if (flying) {
+    // Keep the actual 3D positions in motion. Give priority to the
+    // selected caption, then the labels nearest the viewer.
+    for (const n of [...placed.values()].sort(
+      (a, b) => (b.id === focus) - (a.id === focus) || b.depth - a.depth,
+    )) {
+      n.occluded = used.some(
+        (p) =>
+          Math.abs(p.x - n.x) < n.half + p.half + 8 &&
+          n.y + n.down > p.y - p.up - 5 &&
+          n.y - n.up < p.y + p.down + 5,
+      );
+      if (!n.occluded) used.push(n);
+    }
   }
   return placed;
 }
@@ -360,6 +380,11 @@ export function grow(canvas, previous) {
     };
     el.dataset.level = n.level;
     n.z = elevations[n.level];
+    if (n.base && n.level > 0) {
+      const lane = lanes[Number(el.closest(".track").dataset.lane)] || 0;
+      const fork = Number(el.dataset.fork || 0);
+      n.z += lane * (n.level === 1 ? 0.55 : 1) + fork;
+    }
     const old = previous.get(id);
     if (n.base) {
       n.x = Number(el.dataset.x);
@@ -405,7 +430,9 @@ export function grow(canvas, previous) {
     Object.assign(n, sprout(n, center, placed, fans.get(parent), joined));
     n.source = n.anchor = parent.id;
     // Siblings fan out on both sides of the generation's depth plane.
-    n.z += 44 * Math.sin(n.angle * 2 + fans.get(parent).length);
+    n.z +=
+      0.7 * (parent.z - elevations[parent.level]) +
+      68 * Math.sin(n.angle * 2 + fans.get(parent).length);
 
     placed.set(n.id, n);
   }
@@ -416,67 +443,185 @@ export function grow(canvas, previous) {
   return placed;
 }
 
+// The depth field shares the camera with the branches. The distant
+// points move behind near ones as the visitor orbits a selection.
+function depthField(view) {
+  const sheet = document.createElement("canvas");
+  sheet.className = "depthField";
+  sheet.setAttribute("aria-hidden", "true");
+  view.prepend(sheet);
+  const ctx = sheet.getContext("2d");
+  if (!ctx) return () => {};
+  const stars = [];
+  for (let k = 0; k < 630; k++) {
+    const angle = k * 2.39996323,
+      t = (k + 0.5) / 315 - 1;
+    const radius = 660 + ((k * 277) % 625),
+      ring = radius * Math.sqrt(1 - t * t);
+    stars.push(
+      new Vector3(ring * Math.cos(angle), ring * Math.sin(angle), radius * t),
+    );
+  }
+  const q = new Vector3();
+  return (pose, w, h, x, y, scale) => {
+    if (!w || !h) return;
+    if (sheet.width !== w || sheet.height !== h) {
+      sheet.width = w;
+      sheet.height = h;
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#93b9ff";
+    for (const star of stars) {
+      q.copy(star).applyMatrix4(pose);
+      const k = perspective(q.z);
+      const sx = Math.round(x + q.x * k * scale),
+        sy = Math.round(y + q.y * k * scale);
+      if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue;
+      const size = k > 1.35 ? 2 : 1;
+      ctx.globalAlpha = clamp(0.34 * k, 0.12, 0.64);
+      ctx.fillRect(sx, sy, size, size);
+    }
+  };
+}
+
 // A hand-adjusted view stays exactly where the visitor left it. Fit is
 // explicit, and follows the growing tree until the next manual movement.
 export function camera(canvas, controls, reduced) {
   const view = canvas.parentElement;
-  const { minus, plus, fit, percent, branch, depth, angles, yaw, pitch } =
+  const drawSpace = depthField(view);
+  const { minus, plus, fit, percent, branch, depth, pan, resetView, hint } =
     controls;
   let world = new Map(),
     spatial = true,
     stopMotion = () => {},
-    edgeKeys = new Set();
+    edgeKeys = new Set(),
+    panning = false,
+    pose = defaultPose(),
+    orbit,
+    repaint;
   const wires = canvas.querySelector(".wires");
-  depth.setAttribute("aria-pressed", "true");
-  angles.hidden = false;
-  function orient(animate = false) {
-    stopMotion();
-    const key = target?.id;
+  function describe() {
+    depth.setAttribute("aria-pressed", spatial);
+    pan.setAttribute("aria-pressed", panning || !spatial);
+    pan.disabled = !spatial;
     view.classList.toggle("spatial", spatial);
-    view.style.setProperty("--pitch", pitch.value + "deg");
-    view.style.setProperty("--yaw", yaw.value + "deg");
-    if (spatial) {
-      points = project(
-        world,
-        (Number(yaw.value) * Math.PI) / 180,
-        (Number(pitch.value) * Math.PI) / 180,
-      );
-    } else points = world;
+    view.classList.toggle("panMode", panning || !spatial);
+    hint.textContent =
+      spatial && !panning
+        ? "Drag to rotate · Shift-drag to pan · Scroll to zoom"
+        : "Drag to pan · Scroll or pinch to zoom";
+  }
+  // A point on the selected node is fixed in camera space. Changes to
+  // its label clearance must not move that point on screen either.
+  function anchor() {
+    const n = target || points.get("root");
+    return { id: n.id, left: x + n.x * scale, top: y + n.y * scale };
+  }
+  function pin(at) {
+    const n = points.get(at.id);
+    x = at.left - n.x * scale;
+    y = at.top - n.y * scale;
+    paint();
+  }
+  function orient(animate = false, flying = false) {
+    stopMotion();
+    stopMotion = () => {};
+    const key = target?.id;
+    points = spatial ? project(world, pose, flying, key) : world;
     for (const n of points.values()) {
       n.el.classList.toggle("above", !!n.above);
+      n.el.classList.toggle("axisNode", spatial && n.id === key);
+      n.el.classList.toggle("occluded", !!n.occluded);
       n.el.style.left = n.x + "px";
       n.el.style.top = n.y + "px";
       n.el.style.setProperty(
         "--proximity",
-        clamp(perspective(n.depth), 0.9, 1.12),
+        clamp(perspective(n.depth), 0.66, 1.24),
       );
+      n.el.style.setProperty("--light", clamp(1 + n.depth / 2200, 0.62, 1.12));
+      n.el.style.zIndex =
+        n.id === key ? 6000 : clamp(2500 + Math.round(n.depth), 1, 5000);
     }
     target = points.get(key);
+    if (flying) {
+      // Update the existing paths once per paint. The full obstacle search
+      // runs only when the camera comes to rest, even on a very large tree.
+      for (const g of wires.children) {
+        const a = points.get(g.dataset.start),
+          b = points.get(g.dataset.end);
+        const d = "M" + a.x + " " + a.y + "L" + b.x + " " + b.y;
+        for (const path of g.children) path.setAttribute("d", d);
+      }
+      return;
+    }
     const links = drawEdges(wires, points, spatial);
-    stopMotion =
-      animate && !reduced.matches
-        ? growBranches(wires, links, edgeKeys, key, spatial)
-        : () => {};
+    if (animate && !reduced.matches)
+      stopMotion = growBranches(wires, links, edgeKeys, key, spatial);
     edgeKeys = new Set(links.map((e) => e.key));
   }
-  function turn() {
-    const prior = target;
+  function startOrbit() {
+    const at = anchor(),
+      p = world.get(at.id);
+    // Rotate the whole model about the chosen 3D position, including
+    // its depth, rather than spinning around the viewport center.
+    const pivot = new Vector3(p.x, p.y, p.z).applyMatrix4(pose);
+    orbit = { at, pivot, initial: pose.clone(), dx: 0, dy: 0 };
+    view.classList.add("turning");
+    canvas.classList.remove("following");
+    for (const el of canvas.querySelectorAll(".glowHover,.adjacent"))
+      el.classList.remove("glowHover", "adjacent");
+  }
+  function rotate(dx, dy) {
+    const { pivot: v, initial } = orbit;
+    orbit.dx += dx;
+    orbit.dy += dy;
+    pose
+      .makeTranslation(v.x, v.y, v.z)
+      .multiply(new Matrix4().makeRotationX(-orbit.dy))
+      .multiply(new Matrix4().makeRotationY(orbit.dx))
+      .multiply(new Matrix4().makeTranslation(-v.x, -v.y, -v.z))
+      .multiply(initial);
+    if (!repaint)
+      repaint = requestAnimationFrame(() => {
+        repaint = 0;
+        orient(false, true);
+        pin(orbit.at);
+      });
+  }
+  function finishOrbit() {
+    if (!orbit) return;
+    cancelAnimationFrame(repaint);
+    repaint = 0;
+    view.classList.remove("turning");
+    orient();
+    pin(orbit.at);
+    orbit = null;
+  }
+  describe();
+  pan.onclick = () => {
+    panning = !panning;
+    describe();
+  };
+  depth.onclick = () => {
+    finishOrbit();
+    const at = anchor();
+    spatial = !spatial;
+    panning = false;
+    describe();
     orient();
     if (mode === "fit") fitAll(false);
     else if (mode === "start") home(false);
-    else if (prior && target) {
-      x += (prior.x - target.x) * scale;
-      y += (prior.y - target.y) * scale;
-      paint();
-    }
-  }
-  depth.onclick = () => {
-    spatial = !spatial;
-    depth.setAttribute("aria-pressed", spatial);
-    angles.hidden = !spatial;
-    turn();
+    else pin(at);
   };
-  yaw.oninput = pitch.oninput = turn;
+  resetView.onclick = () => {
+    finishOrbit();
+    pose = defaultPose();
+    panning = false;
+    describe();
+    orient();
+    if (target) fitAll(true);
+    else home(true);
+  };
   let x = 0,
     y = 0,
     scale = 1,
@@ -489,6 +634,7 @@ export function camera(canvas, controls, reduced) {
   let moved = false,
     origin;
   const paint = (smooth = false) => {
+    if (spatial) drawSpace(pose, width, height, x, y, scale);
     canvas.style.transition =
       smooth && !reduced.matches ? "transform 260ms ease-out" : "none";
     canvas.style.transform =
@@ -570,6 +716,12 @@ export function camera(canvas, controls, reduced) {
     );
   }
   function update(nodes, focus, reset, closingLast) {
+    if (orbit) {
+      cancelAnimationFrame(repaint);
+      repaint = 0;
+      orbit = null;
+      view.classList.remove("turning");
+    }
     const first = !points.size;
     world = nodes;
     target = nodes.get(focus);
@@ -605,6 +757,7 @@ export function camera(canvas, controls, reduced) {
     "wheel",
     (e) => {
       e.preventDefault();
+      if (orbit) return;
       const cursor = local(e);
       const delta =
         e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? height : 1);
@@ -626,15 +779,24 @@ export function camera(canvas, controls, reduced) {
       d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
     };
   }
+  let dragPan, pressed;
+  view.oncontextmenu = (e) => {
+    if (!e.target.closest("a") || moved) e.preventDefault();
+  };
   view.onpointerdown = (e) => {
-    if (e.button !== 0) return;
+    if (e.button < 0 || e.button > 2) return;
+    if (e.button === 1) e.preventDefault();
     if (!fingers.size) {
       moved = false;
       origin = local(e);
+      dragPan = !spatial || panning || e.shiftKey || e.button !== 0;
+      pressed = e.target.closest(".bead")?.dataset.point;
     }
     fingers.set(e.pointerId, local(e));
     e.target.setPointerCapture(e.pointerId);
     if (fingers.size > 1) {
+      finishOrbit();
+      dragPan = true;
       moved = true;
       freeze();
     }
@@ -646,19 +808,32 @@ export function camera(canvas, controls, reduced) {
       if (Math.hypot(pt.x - origin.x, pt.y - origin.y) < 5) return;
       moved = true;
       freeze();
+      if (!dragPan) {
+        if (!target && pressed) {
+          target = points.get(pressed);
+          branch.hidden = false;
+        }
+        startOrbit();
+      }
     }
     view.classList.add("dragging");
     const before = gesture();
     fingers.set(e.pointerId, pt);
     const after = gesture();
-    zoom(after.d / before.d, before.x, before.y, after.x, after.y);
+    if (orbit) {
+      const speed = Math.PI / Math.max(320, Math.min(width, height) * 0.86);
+      rotate((after.x - before.x) * speed, (after.y - before.y) * speed);
+    } else zoom(after.d / before.d, before.x, before.y, after.x, after.y);
   };
   view.onlostpointercapture =
     view.onpointerup =
     view.onpointercancel =
       (e) => {
-        fingers.delete(e.pointerId);
-        if (!fingers.size) view.classList.remove("dragging");
+        if (!fingers.delete(e.pointerId)) return;
+        if (!fingers.size) {
+          view.classList.remove("dragging");
+          finishOrbit();
+        }
       };
   view.addEventListener(
     "click",
@@ -672,11 +847,23 @@ export function camera(canvas, controls, reduced) {
   );
   view.onkeydown = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (spatial && e.shiftKey && e.key.startsWith("Arrow") && !fingers.size) {
+      e.preventDefault();
+      freeze();
+      startOrbit();
+      rotate(
+        { ArrowLeft: -0.18, ArrowRight: 0.18 }[e.key] || 0,
+        { ArrowUp: -0.18, ArrowDown: 0.18 }[e.key] || 0,
+      );
+      finishOrbit();
+      return;
+    }
     const action = {
       "+": () => zoom(1.25),
       "=": () => zoom(1.25),
       "-": () => zoom(0.8),
       0: () => fitAll(true),
+      Home: () => resetView.click(),
       ArrowLeft: () => zoom(1, 0, 0, 72, 0),
       ArrowRight: () => zoom(1, 0, 0, -72, 0),
       ArrowUp: () => zoom(1, 0, 0, 0, 72),

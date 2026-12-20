@@ -49,7 +49,7 @@ def check():
             p.locator('.mast a[href="#tree"]').click()
             p.locator(".course").first.wait_for()
             assert p.locator(".course").count() == len(COURSES)
-            assert p.locator("#angleTools").is_visible()
+            assert p.locator("#mapPan").is_visible()
             assert p.locator("#mapDepth").get_attribute("aria-pressed") == "true"
             p.screenshot(path=docs / "preview.png")
             p.locator('.course[href="#cs1332"]').click()
@@ -65,9 +65,9 @@ def check():
             p.locator('.term[data-point="cs2110-3"]').click()
             assert p.locator('.example.joint[data-project="atlasfs"]').count() == 1
             p.locator("#mapDepth").click()
-            assert p.locator("#angleTools").is_hidden()
+            assert p.locator("#mapPan").is_hidden()
             p.locator("#mapDepth").click()
-            assert p.locator("#angleTools").is_visible()
+            assert p.locator("#mapPan").is_visible()
             assert p.locator(".course").count() == len(COURSES)
             p.locator('a.nav[href="#network"]').click()
             assert p.locator("#orbit").get_attribute("aria-pressed") == "true"

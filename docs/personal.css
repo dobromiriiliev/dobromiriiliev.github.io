@@ -12,12 +12,12 @@ body:has(#personal:not([hidden])) {
   background: #080f20;
 }
 #personal {
-  --ink: #e6ecfa;
-  --muted: #9db7d4;
-  --aqua: #7de9e5;
-  --gold: #ffe08d;
-  --panel: #111f37;
-  --line: #304767;
+  --ink: var(--type);
+  --muted: var(--subtype);
+  --aqua: var(--link);
+  --gold: var(--highlight);
+  --panel: var(--shell);
+  --line: var(--rule);
   height: 100%;
   overflow: auto;
   color: var(--ink);
@@ -355,39 +355,16 @@ body:has(#personal:not([hidden])) {
   margin-left: auto;
   font-size: 0.84em;
 }
-#personal .booklist,
-#personal .essayLinks {
+#personal .booklist {
   list-style: none;
   padding: 0;
 }
-#personal .booklist > li,
-#personal .essayLinks > li {
+#personal .booklist > li {
   border-bottom: 1px solid #283b57;
   padding: 15px 0;
 }
-#personal .booklist h3 {
-  margin: 0 0 5px;
-}
 #personal .booklist p {
   margin-top: 0.32em;
-}
-#personal .essayLinks li {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 3px;
-}
-#personal .essayLinks small {
-  margin-left: auto;
-}
-#personal .essayLinks a {
-  color: #cfe1fc;
-}
-#personal .readingList {
-  display: flex;
-  gap: 7px 19px;
-  flex-wrap: wrap;
-  font-size: 0.92em;
 }
 #personal .collection > h3 {
   color: var(--gold);
@@ -777,9 +754,6 @@ body:has(#personal:not([hidden])) {
   #personal .deskTitle a {
     font-size: 13px;
   }
-  #personal .essayLinks small {
-    display: none;
-  }
   #personal .signoff span + span {
     display: none;
   }
@@ -1131,12 +1105,6 @@ body:has(#personal:not([hidden])) {
 #personal .worked {
   line-height: 1.68;
 }
-#personal .folioPage:not([data-view="home"]) h2 {
-  font-family: Tahoma, Arial, sans-serif;
-  font-size: clamp(26px, 2.3vw, 33px);
-  letter-spacing: -0.018em;
-  line-height: 1.22;
-}
 #personal .folioPage:not([data-view="home"]) h2 .i {
   flex-shrink: 0;
 }
@@ -1254,5 +1222,1014 @@ body:has(#personal:not([hidden])) {
   }
   #personal .chooser .i {
     --s: 15px;
+  }
+}
+
+/* The same desktop frame, title hierarchy and navigation for the portfolio
+   and its interactive maps. The large skyline is reserved for the home page. */
+:root {
+  --shell: #111f37;
+  --bar-blue: #142744;
+  --rail: #0d1a30;
+  --rule: #304767;
+  --link: #7de9e5;
+  --type: #e6ecfa;
+  --subtype: #abc2dc;
+  --highlight: #ffe08d;
+}
+#personal:not(.cover) .skyline {
+  display: none;
+}
+#personal .skyline {
+  height: clamp(122px, 11vw, 152px);
+}
+#personal .skyline h1 {
+  font-size: clamp(48px, 5.45vw, 77px);
+}
+#personal .skyline p {
+  font:
+    600 clamp(14px, 1.14vw, 17px) / 1.3 DM,
+    Arial,
+    sans-serif;
+}
+#personal .portrait {
+  transform: none;
+  border-width: 3px;
+  box-shadow:
+    0 0 0 2px #1d447c,
+    4px 4px 0 #2148729e;
+}
+#personal .systemBar,
+#bar {
+  font:
+    500 14px/1.25 DM,
+    Arial,
+    sans-serif;
+  background: var(--bar-blue);
+  color: var(--type);
+  border: 0;
+  box-shadow: inset 0 -1px var(--rule);
+  gap: 12px;
+  padding: 8px 16px;
+  min-height: 50px;
+}
+#personal .brand,
+#bar .brand {
+  font:
+    700 16px/1.2 DM,
+    Arial,
+    sans-serif;
+  color: white;
+}
+#personal .mobileCV,
+#bar .resume {
+  color: var(--highlight);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 700;
+  margin-left: auto;
+  min-height: 30px;
+}
+#personal .mobileCV .i {
+  --s: 17px;
+}
+#personal .quick {
+  margin: 0;
+}
+#personal .mast,
+#nav {
+  font:
+    500 15px/1.3 DM,
+    Arial,
+    sans-serif;
+}
+#personal .folioPage .folioBox h2 {
+  font:
+    750 clamp(25px, 2.2vw, 32px) / 1.18 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+#personal .folioPage h2 .i {
+  --s: 26px;
+}
+#personal .folioPage h4 {
+  margin: 0;
+  color: var(--type);
+  font-size: 1.05em;
+  line-height: 1.36;
+}
+#personal .folioPage h4 a {
+  font-weight: 700;
+}
+#personal .folioPage p {
+  line-height: 1.56;
+}
+#personal .folioBox {
+  max-width: none;
+}
+#personal .folioBox > p,
+#personal .essay,
+#personal .worked {
+  max-width: 68ch;
+}
+#personal #chapters {
+  padding: clamp(24px, 2.5vw, 37px);
+}
+#personal .welcome {
+  display: block;
+}
+#personal .hello {
+  font-size: clamp(16px, 1.3vw, 18px);
+  max-width: 74ch;
+}
+#personal .hello p {
+  margin-bottom: 16px;
+}
+#personal .introLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.75vw, 24px);
+  flex-wrap: wrap;
+}
+#personal .introLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 1.25;
+  border: 0;
+  min-height: 38px;
+  color: var(--type);
+  font-weight: 650;
+}
+#personal .introLinks a:hover {
+  color: var(--highlight);
+}
+#personal .introLinks .openCV {
+  border: 1px solid #68a7ea;
+  background: linear-gradient(#2c66ac, #204d88);
+  color: white;
+  box-shadow:
+    inset 0 1px #87b6ff55,
+    2px 2px #091932;
+  padding: 9px 14px;
+  border-radius: 2px;
+}
+#personal .openCV small {
+  color: #dfedff;
+  font: 12px monospace;
+}
+#personal .deskTitle {
+  border-top: 1px solid #395372;
+  margin: 24px 0 4px;
+  padding: 20px 0 0;
+}
+#personal .deskTitle h3 {
+  font-size: 1.24em;
+  letter-spacing: -0.02em;
+}
+#personal .selectedWork {
+  padding: 0;
+  list-style: none;
+}
+#personal .selectedWork li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 144px;
+  gap: 14px;
+  align-items: start;
+  padding: 18px 0;
+}
+#personal .selectedWork li + li {
+  border-top: 1px solid #283e5a;
+}
+#personal .selectedWork .i {
+  --s: 28px;
+  margin-top: 2px;
+}
+#personal .selectedWork p,
+#personal .booklist p {
+  margin: 5px 0 0;
+  color: #d7e4f6;
+  font-size: clamp(15px, 1.13vw, 17px);
+  line-height: 1.52;
+}
+#personal .selectedWork h4 a {
+  color: #fff;
+}
+#personal .evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: end;
+  font-size: 15px;
+}
+#personal .evidence a::after {
+  content: " ↗";
+  font-size: 0.82em;
+}
+#personal .lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 39%);
+  gap: 28px;
+  margin-top: 22px;
+}
+#personal .lab p {
+  margin: 0.7em 0;
+}
+#personal .lab .workbench {
+  margin: 0;
+}
+#personal .lab .trailLink {
+  font-size: 16px;
+}
+#personal .sourceLinks {
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.9;
+}
+#personal .booklist h4 {
+  display: inline;
+  margin-right: 10px;
+}
+#personal .booklist small {
+  display: inline-block;
+  font-size: 14px;
+}
+#personal .degree {
+  color: var(--subtype);
+}
+#personal .essay h3,
+#personal .chapter h3,
+#personal .worked h3 {
+  font-size: 1.12em;
+}
+#personal .signoff {
+  font:
+    14px DM,
+    sans-serif;
+}
+@media (max-width: 900px) {
+  #personal .mast {
+    font-size: 14px;
+  }
+  #personal .mast a[href^="https:"] {
+    display: none;
+  }
+  #personal .mobileLinks {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    padding: 12px;
+  }
+  #personal .selectedWork li {
+    grid-template-columns: 28px minmax(0, 1fr) 130px;
+  }
+  #personal .skyline {
+    height: 120px;
+  }
+}
+@media (max-width: 720px) {
+  #personal #chapters {
+    padding: 21px 17px;
+  }
+  #personal .skyline {
+    height: clamp(100px, 20vw, 124px);
+  }
+  #personal .skyline h1 {
+    font-size: 8.3vw;
+  }
+  #personal .skyline p {
+    font-size: clamp(10px, 2.3vw, 14px);
+    max-width: 46vw;
+  }
+  #personal .skyline > div {
+    transform: none;
+  }
+  #personal .brand {
+    font-size: 14px;
+  }
+  #personal .systemBar {
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  #personal .mobileCV {
+    font-size: 13px;
+  }
+  #personal .introLinks {
+    gap: 5px 15px;
+  }
+  #personal .introLinks a {
+    font-size: 14px;
+    min-height: 34px;
+    gap: 5px;
+  }
+  #personal .introLinks .i {
+    --s: 17px;
+  }
+  #personal .introLinks .openCV {
+    padding: 8px 10px;
+  }
+  #personal .openCV small {
+    display: none;
+  }
+  #personal .selectedWork li {
+    grid-template-columns: 22px 1fr;
+    gap: 9px 11px;
+    padding: 16px 0;
+  }
+  #personal .selectedWork .i {
+    --s: 22px;
+  }
+  #personal .evidence {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 14px;
+  }
+  #personal .deskTitle {
+    padding-top: 17px;
+    margin-top: 18px;
+  }
+  #personal .deskTitle h3 {
+    font-size: 19px;
+  }
+  #personal .lab {
+    grid-template-columns: 1fr;
+  }
+  #personal .lab .workbench {
+    justify-self: center;
+  }
+  #personal .booklist h4 {
+    display: block;
+  }
+}
+@media (max-width: 500px) {
+  #personal .introLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 14px;
+  }
+  #personal .introLinks a {
+    justify-content: center;
+    min-height: 38px;
+    border: 1px solid #37547c;
+  }
+  #personal .introLinks .openCV {
+    border-color: #68a7ea;
+  }
+  #personal .mobileCV .i {
+    display: none;
+  }
+  #personal .brand .i {
+    --s: 20px;
+  }
+  #personal .brand {
+    gap: 5px;
+  }
+  #personal .quick {
+    width: 26%;
+  }
+  #personal .quick label {
+    gap: 2px;
+    padding: 6px 3px;
+  }
+}
+
+/* Keep the map in the same portfolio. Give the canvas the extra height
+   used by the skyline on the home page. */
+#app {
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--type);
+  background: var(--shell);
+  font:
+    14px/1.4 DM,
+    Arial,
+    sans-serif;
+}
+#app:has(#address:not([hidden])) {
+  grid-template-rows: auto 38px minmax(0, 1fr);
+}
+.assist {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+#app main {
+  min-width: 0;
+  background: linear-gradient(145deg, #152943, #0e1a30 72%);
+}
+#bar .brand {
+  gap: 8px;
+  white-space: nowrap;
+}
+#bar .brand span,
+#bar .resume span {
+  display: inline;
+}
+#bar > button,
+#bar .toolbar {
+  height: 32px;
+  border: 0;
+  padding: 3px;
+  border-radius: 0;
+}
+#bar > button:not(:disabled):hover,
+#bar .toolbar:hover {
+  background: #234777;
+  color: white;
+  box-shadow: none;
+}
+#bar .find {
+  width: min(26%, 280px);
+  min-width: 80px;
+  background: #091831;
+  border: 1px solid #45648d;
+  box-shadow: none;
+  color: var(--type);
+  border-radius: 0;
+}
+#bar .find input {
+  background: none;
+  color: white;
+  min-width: 0;
+}
+#bar .find input::placeholder,
+#bar .find kbd {
+  color: var(--subtype);
+}
+#address {
+  background: var(--rail);
+  border: 0;
+  color: var(--subtype);
+  padding-inline: 16px;
+}
+#address a,
+#address .crumbs {
+  background: none;
+  color: var(--link);
+  border: 0;
+  box-shadow: none;
+}
+#nav {
+  width: 190px;
+  background: var(--rail);
+  border-right: 1px solid var(--rule);
+  padding: 15px 11px;
+  gap: 14px;
+  scrollbar-width: thin;
+}
+#nav .group {
+  color: var(--type);
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+#nav .groupTitle {
+  background: none;
+  color: var(--subtype);
+  font:
+    bold 12px/1.2 "Courier New",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+#nav .groupTitle b {
+  background: none;
+  box-shadow: none;
+  color: var(--subtype);
+}
+#nav .groupBody {
+  padding: 3px 0;
+}
+#nav .nav {
+  border-radius: 0;
+  font-size: 15px;
+  min-height: 39px;
+  gap: 11px;
+  color: #cfdef4;
+  padding-inline: 10px;
+}
+#nav .nav:hover {
+  background: #193357;
+  text-decoration: none;
+  color: white;
+}
+#nav .nav.sel {
+  background: linear-gradient(#275a97, #204782);
+  color: white;
+  box-shadow: inset 3px 0 #69e3f8;
+}
+#nav .nav small {
+  color: var(--subtype);
+}
+#nav .nav[href="#tree"] {
+  color: var(--highlight);
+}
+#desk {
+  padding: 14px;
+  min-height: 440px;
+}
+#app .classic {
+  font-family: DM, Arial, sans-serif;
+}
+#applet {
+  background: #102341;
+  padding: 0;
+  border: 1px solid #48648c;
+  color: var(--type);
+  box-shadow: 0 3px 7px #0003;
+}
+#applet > .titlebar {
+  background: linear-gradient(#23518a, #193c70);
+  padding: 7px 11px;
+  min-height: 37px;
+  gap: 9px;
+}
+#applet > .titlebar h2 {
+  font:
+    700 15px/1.2 DM,
+    Arial,
+    sans-serif;
+}
+#stage {
+  margin: 0;
+  border: 0;
+}
+#app .readerLine {
+  font:
+    500 clamp(13px, 1.15cqw, 15px) / 1.4 DM,
+    Arial,
+    sans-serif;
+}
+#app .reading {
+  background: #122340;
+  border-color: #314b71;
+}
+#app .reading a,
+#app .openNotes,
+#app #sources {
+  color: var(--link);
+}
+#pathbar,
+#controls {
+  gap: 6px;
+  padding: 7px 10px;
+  border-top: 1px solid #314b71;
+  background: #0d1a30;
+  font:
+    500 13px/1.2 DM,
+    sans-serif;
+}
+#pathbar .command,
+#controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  color: var(--type);
+  background: linear-gradient(#243e60, #18304f);
+  border: 1px solid #42618b;
+  box-shadow: inset 0 1px #5673994a;
+  min-width: 30px;
+}
+#pathbar .command:hover,
+#controls button:hover {
+  background: #275387;
+}
+#pathbar .command[aria-pressed="true"],
+#controls button[aria-pressed="true"] {
+  color: #fff;
+  border-color: #73b7df;
+  background: #23558c;
+  box-shadow: inset 0 -2px #80e8f5;
+}
+#pathbar #mapPan:disabled {
+  display: none;
+}
+#pathbar .cameraTools {
+  border-color: #42618b;
+  gap: 4px;
+}
+#pathbar .mapHint,
+#hint {
+  color: var(--subtype);
+}
+#pathbar .mapHint {
+  font-size: 12px;
+}
+#pathbar #sources {
+  white-space: nowrap;
+  margin-left: 6px;
+}
+#app #mapReset {
+  font:
+    20px/1 Arial,
+    sans-serif;
+}
+#app .classic .paper {
+  font-family: DM, Arial, sans-serif;
+}
+#app .reading .favorite {
+  flex: none;
+}
+#app .treeView {
+  font-family: DM, Tahoma, sans-serif;
+}
+#app .bead {
+  font-family: DM, Tahoma, sans-serif;
+}
+#app .beadName {
+  font-weight: 700;
+}
+#app .beadName small {
+  font-size: 14px;
+}
+
+@media (max-width: 940px) {
+  #nav {
+    width: 215px;
+  }
+  #desk {
+    padding: 7px;
+    min-height: 410px;
+  }
+  #bar {
+    gap: 6px;
+    padding: 6px 9px;
+  }
+  #bar .brand {
+    font-size: 14px;
+  }
+  #bar .find {
+    flex: 0 1 220px;
+  }
+}
+@media (max-width: 680px) {
+  #app #desk {
+    padding: 0;
+  }
+  #app #applet {
+    border: 0;
+  }
+  #bar {
+    padding: 5px;
+    gap: 4px;
+    min-height: 44px;
+  }
+  #bar .brand span {
+    display: none;
+  }
+  #bar .find {
+    padding: 3px;
+    flex-basis: 26%;
+    gap: 2px;
+  }
+  #bar .find kbd,
+  #bar .resume .i {
+    display: none;
+  }
+  #bar .resume {
+    font-size: 12px;
+  }
+  #pathbar,
+  #controls {
+    gap: 4px;
+    padding: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #pathbar .command,
+  #controls button {
+    padding-inline: 6px;
+    font-size: 12px;
+    min-width: 27px;
+  }
+  #pathbar #sources {
+    margin: 0;
+  }
+  #pathbar a[href="#network"] {
+    display: none;
+  }
+  #pathbar .cameraTools {
+    gap: 3px;
+  }
+  #pathbar .mapHint {
+    display: none;
+  }
+}
+@media (max-width: 465px) {
+  #pathbar .spacer,
+  #mapPercent {
+    display: none;
+  }
+  #pathbar .command {
+    padding-inline: 5px;
+  }
+  #app #mapReset {
+    font-size: 18px;
+  }
+  #bar .find .i {
+    display: none;
+  }
+  #bar .find {
+    padding-inline: 6px;
+  }
+  #bar .brand {
+    padding: 0;
+  }
+  #pathbar #sources {
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  #pathbar {
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  #pathbar .command {
+    font-size: 11px;
+    min-width: 24px;
+    padding-inline: 3px;
+  }
+  #pathbar #mapPlus,
+  #pathbar #mapMinus {
+    min-width: 23px;
+  }
+  #pathbar .cameraTools {
+    gap: 2px;
+  }
+}
+
+#app .nav small:empty {
+  display: none;
+}
+#app #nav .nav {
+  padding-inline: 7px;
+  gap: 9px;
+}
+#app #nav .navtext {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app #listing {
+  color: var(--type);
+  padding: 12px 14px 30px;
+  font-size: 15px;
+}
+#app #listing .heading h2 {
+  font:
+    700 25px DM,
+    Arial,
+    sans-serif;
+  color: var(--type);
+}
+#app #listing .heading::after {
+  background: var(--rule);
+  height: 1px;
+}
+#address > .anchor,
+#app #listing a,
+#app #listing .textlink {
+  color: var(--link);
+}
+#app #listing .fielditem {
+  color: var(--type);
+}
+#app #listing table {
+  font:
+    14px/1.4 DM,
+    Arial,
+    sans-serif;
+}
+#app #listing th {
+  background: #1e385a;
+  border: 1px solid #365276;
+  color: var(--type);
+  font-weight: 600;
+}
+#app #listing td {
+  border-color: var(--rule);
+}
+#app #listing tbody tr:hover {
+  background: #1a304d;
+}
+#app #filters select {
+  color: var(--type);
+  background: var(--rail);
+  border-color: #506d91;
+}
+#controls #all {
+  color: var(--type);
+}
+#inspector.classic,
+dialog.classic {
+  padding: 0;
+  color: var(--type);
+  background: var(--shell);
+  border: 1px solid #4a6b92;
+  box-shadow: 4px 5px #03102c99;
+}
+#inspector .titlebar,
+dialog .titlebar {
+  background: #214875;
+  font-family: DM, sans-serif;
+  padding: 7px 10px;
+}
+#inspector .paper,
+.helpbody {
+  font:
+    15px/1.5 DM,
+    sans-serif;
+  padding: 18px;
+  color: var(--type);
+}
+#inspector .paper h3,
+.helpbody h3 {
+  color: var(--type);
+  font:
+    700 23px/1.2 DM,
+    sans-serif;
+}
+#inspector .paper .inset {
+  color: var(--highlight);
+  background: none;
+  border: 0;
+  font:
+    600 15px/1.35 DM,
+    sans-serif;
+  padding: 0;
+}
+#inspector .paper :is(time, small) {
+  font:
+    13px/1.35 DM,
+    sans-serif;
+  color: var(--subtype);
+}
+#inspector .paper hr,
+.helpbody hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+#inspector .paper a,
+.helpbody a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+#inspector .paper .file {
+  font:
+    600 15px/1.35 DM,
+    sans-serif;
+  color: var(--type);
+}
+#inspector .paper .file:hover {
+  background: #1e3a5b;
+}
+#inspector .paper .related {
+  font:
+    14px/1.4 DM,
+    sans-serif;
+}
+#inspector .actions .command,
+.helpbody .command {
+  background: #203e65;
+  border: 1px solid #476896;
+  color: var(--type);
+  box-shadow: none;
+  font:
+    600 14px/1.3 DM,
+    sans-serif;
+  padding: 6px 9px;
+}
+#inspector .actions .primary {
+  background: #255991;
+  border-color: #679ad4;
+}
+#inspector .paper a:hover,
+.helpbody a:hover {
+  color: var(--highlight);
+}
+#personal .evidence a[href^="#"]::after {
+  content: " →";
+}
+#personal .location {
+  color: var(--subtype);
+}
+#personal .skyline p {
+  text-shadow:
+    0 1px 0 white,
+    0 0 6px #fff,
+    0 0 6px #fff;
+}
+#personal .mast a .i {
+  flex-shrink: 0;
+}
+@media (max-width: 680px) {
+  #app #listing {
+    padding: 16px 10px;
+  }
+  #app #listing .heading h2 {
+    font-size: 20px;
+  }
+  #app #listing table {
+    font-size: 13px;
+  }
+  #inspector .paper {
+    padding: 12px;
+    font-size: 14px;
+  }
+  #inspector .paper h3 {
+    font-size: 21px;
+  }
+  #app #mapBranch {
+    min-width: 38px;
+  }
+  #app .mapHint {
+    display: none;
+  }
+  #app .treeView + .reading .readerLine.intro {
+    font-size: 13px;
+  }
+  #app #pathbar .command {
+    min-height: 33px;
+  }
+}
+@media (max-width: 365px) {
+  #personal .brand .i {
+    display: none;
+  }
+  #personal .quick {
+    width: 30%;
+  }
+  #personal .skyline p {
+    max-width: 45vw;
+  }
+  #personal .mast a {
+    font-size: 11px;
+  }
+  #personal .mast .i {
+    display: none;
+  }
+}
+
+#app #road:has(.spatial) {
+  background: radial-gradient(
+    ellipse at 48% 46%,
+    #192e60 0%,
+    #0d193e 55%,
+    #050b22 100%
+  );
+}
+#app .treeView.turning .beadName {
+  pointer-events: none;
+}
+#app #pathbar .command:focus-visible,
+#app a:focus-visible,
+#app button:focus-visible {
+  outline: 2px solid #ffe08d;
+  outline-offset: -2px;
+}
+#app #mapMinus,
+#app #mapPlus {
+  font-size: 18px;
+}
+#app #nav .nav small {
+  flex: none;
+}
+#app .mapHint {
+  max-width: 100%;
+}
+#app .readerLine a {
+  white-space: nowrap;
+}
+#app #pathbar #mapReset {
+  font-family: Arial, sans-serif;
+}
+@media (max-width: 680px) {
+  #app .reading .readerLine.intro {
+    height: auto;
+    min-height: var(--bar);
+  }
+  #bar .find input {
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  #bar .find {
+    min-width: 65px;
+  }
+  #app #pathbar {
+    column-gap: 2px;
+  }
+  #pathbar .cameraTools {
+    gap: 2px;
   }
 }

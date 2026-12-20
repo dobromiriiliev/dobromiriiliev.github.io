@@ -3,49 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dobromir Iliev · Home</title>
-<meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
-<meta property="og:title" content="Dobromir Iliev · Projects, notes and skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=branch7">
+<title>Dobromir Iliev · Software and research</title>
+<meta name="description" content="Dobromir Iliev studies computer science at Georgia Tech. Explore his work at GTRI, IBM and Sandia, selected projects, IEEE publication and résumé.">
+<meta property="og:title" content="Dobromir Iliev · Software and research">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=orbit8">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://dobromiriiliev.github.io/">
+<meta property="og:description" content="Georgia Tech computer science student with experience at GTRI, IBM and Sandia. Selected projects, research and résumé.">
+<meta property="og:image:alt" content="Dobromir Iliev’s interactive map of courses, projects and skills">
+<link rel="canonical" href="https://dobromiriiliev.github.io/">
 <meta name="theme-color" content="#101b31">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=branch7">
-<link rel="stylesheet" href="personal.css?v=branch7">
+<link rel="stylesheet" href="design.css?v=orbit8">
+<link rel="stylesheet" href="personal.css?v=orbit8">
 </head>
 <body>
 <div id="app" hidden>
 <header id="bar" aria-label="Navigation">
 <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><i data-i="3"></i></button>
-<button id="back" disabled title="Back"><i data-i="0"></i><span>Back</span></button>
-<button id="forward" disabled aria-label="Forward" title="Forward"><i data-i="1"></i></button>
-<span class="divider"></span>
-<a class="toolbar" href="#home" title="Personal website"><i data-i="5"></i><span>Home</span></a>
-<a class="toolbar favorites" href="#favorites"><i data-i="6"></i><span>Favorites</span></a>
-<button id="refresh" title="Refresh the current view"><i data-i="23"></i><span>Refresh</span></button>
-<span class="divider"></span>
-<a class="toolbar resume" href="@@PDF@@" target="_blank" rel="noopener"><i data-i="4"></i><span>Résumé</span></a>
+<a class="toolbar brand" href="#home" aria-label="Dobromir Iliev, home"><i data-i="34"></i><span>Dobromir Iliev</span></a>
+<button id="back" disabled aria-label="Back" title="Back"><i data-i="0" data-size="18"></i></button>
+<button id="forward" disabled aria-label="Forward" title="Forward"><i data-i="1" data-size="18"></i></button>
 <div class="spacer"></div>
-<label class="find"><i data-i="7" data-size="20"></i><input id="find" type="search" aria-label="Search projects and skills" placeholder="Search projects &amp; skills" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<a class="toolbar resume" href="@@PDF@@" target="_blank" rel="noopener"><i data-i="4" data-size="16"></i><span>Résumé</span></a>
+<label class="find"><i data-i="7" data-size="20"></i><input id="find" type="search" aria-label="Search projects and skills" placeholder="Search" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <button id="help" title="Help" aria-label="Help"><i data-i="25"></i></button>
 </header>
-<div id="address"><span>Address</span><nav class="crumbs" aria-label="Current location"></nav><a class="anchor" href="#work" id="switch"></a></div>
+<div id="address"><nav class="crumbs" aria-label="Current location"></nav><a class="anchor" href="#work" id="switch"></a></div>
 <div id="window">
 <button id="veil" aria-label="Close navigation" hidden></button>
 <aside id="nav" aria-label="Portfolio folders"></aside>
 <main>
-<div class="hero">
-<img src="assets/hero.png" alt="">
-<section><h1>Dobromir Iliev<span>.</span></h1><div>Computer Science at Georgia Tech</div></section>
-</div>
 <div id="desk">
 <section id="applet" class="classic" aria-label="Interactive skill tree">
-<div class="titlebar"><span class="mark">JS</span><h2>Skill tree</h2>
+<div class="titlebar"><i data-i="20" data-size="18"></i><h2>Skill tree</h2>
 <button id="expand" aria-label="Maximize skill tree" title="Maximize skill tree"><span class="box"></span></button>
 </div>
 <div id="stage">
 <div id="road"></div>
-<div id="angleTools"><span class="depthKey">Center · Path · Course · Concept · Project · Skill</span><label>Turn <input id="mapYaw" type="range" min="-44" max="44" value="15"></label><label>Tilt <input id="mapPitch" type="range" min="-42" max="42" value="16"></label></div>
 <div id="plot" tabindex="0" role="group" aria-label="Skill tree. Arrow keys pan, plus and minus zoom, and zero fits the network.">
 <svg id="connections" aria-hidden="true"></svg>
 <div id="nodes"></div>
@@ -53,7 +48,7 @@
 <section id="inspector" class="classic" aria-labelledby="detailTitle" hidden></section>
 </div>
 <div id="pathbar">
-<a href="#tree" class="command">Course paths</a>
+<a href="#tree" class="command">Courses</a>
 <a href="#network" class="command">All connections</a>
 <div class="cameraTools" role="group" aria-label="Tree view">
 <button id="mapMinus" class="command" aria-label="Zoom out" title="Zoom out (−)">−</button>
@@ -62,10 +57,12 @@
 <button id="mapFit" class="command" title="Fit the entire tree (0)">Fit</button>
 <button id="mapBranch" class="command" title="Center on the selected branch" hidden>Focus</button>
 </div>
-<button id="mapDepth" class="command" aria-controls="angleTools" aria-pressed="true" title="Toggle between spatial and flat views">3D</button>
+<button id="mapPan" class="command" aria-pressed="false" title="Pan instead of rotating (Shift + drag)">Pan</button>
+<button id="mapReset" class="command" title="Restore original angle and framing (Home)" aria-label="Reset camera">↺</button>
+<button id="mapDepth" class="command" aria-controls="road" aria-pressed="true" title="Toggle between spatial and flat views">3D</button>
 <span class="spacer"></span>
 <span class="mapHint">Choose a course</span>
-<button id="sources" class="textlink">Course guide</button>
+<button id="sources" class="textlink">Guide</button>
 </div>
 <div id="controls">
 <button id="all" hidden>Paths</button>
@@ -81,21 +78,22 @@
 </div>
 </main>
 </div>
-<footer><span id="status" role="status"></span><span id="count"></span><span id="who"><i data-i="14" data-size="16"></i>Dobromir Iliev</span></footer>
+<span id="status" role="status" class="assist"></span>
 <dialog id="guide" class="classic">
-<div class="titlebar"><span class="mark">JS</span><h2>Georgia Tech course guide</h2><button aria-label="Close course guide">×</button></div>
+<div class="titlebar"><h2>Georgia Tech course guide</h2><button aria-label="Close course guide">×</button></div>
 <div class="helpbody"><h3>How to read the paths</h3>
 <p>These are concepts from courses I’ve taken at Georgia Tech. Each line connects ideas I’ve used across research, personal projects, teaching and team work.</p>
 <p>The six paths are reading orders I chose. The links between courses show connections I find useful and do not specify official prerequisites. A project can draw on several classes, and examples include work I did outside class. Select a highlighted course again to collapse its branch. Browse <a href="#notes">all course notes</a> for explanations and examples.</p>
 <p>Georgia Tech course catalog</p><div id="references"></div>
 </div></dialog>
 <dialog id="tips" class="classic">
-<div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
+<div class="titlebar"><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Drag the map or use the arrow keys to pan. Scroll, pinch or use + and − to zoom. Fit (0) shows every open branch. Focus moves in on your selection. The tree opens in 3D. Each new branch grows from the node you select. Use Turn and Tilt to look around it. At a crossing, the line with a gap passes behind the other branch. Hover over a node or focus it with Tab to trace the path. Switch 3D off to flatten the tree.</p><p>Select a course to show its concepts. Select a concept to grow its projects. Add another branch to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
-<p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use Paths to return.</p>
-<p>Drag to rotate the network. Pinch or scroll to zoom. Switch 3D off to move a node or pan the background. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
+<p>Choose a course, then a concept. Open a project to see its skills. A shared project or skill appears once. Select a branch again to collapse it.</p>
+<p>Drag to rotate around your selection. To pan, use Shift and drag, choose Pan or move two fingers together. Scroll or pinch to zoom. Fit shows all open branches. Focus frames your selection. The reset arrow restores the opening angle.</p>
+<p>Use Tab to trace a connection. Arrow keys pan and Shift with the arrows rotates. Use + and − to zoom, 0 to fit and Home to reset. Switch off 3D for a flat view.</p>
+<h3>All connections</h3><p>Solid lines link fields, projects and skills. Dashed lines connect related work. Gold diamonds mark shared skills. Drag to rotate, or turn off 3D to move individual nodes.</p>
 <p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
 <button id="ok">OK</button>
 </div></dialog>
@@ -103,6 +101,6 @@
 @@PERSONAL@@
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=branch7"></script>
+<script type="module" src="ui.js?v=orbit8"></script>
 </body>
 </html>
