@@ -1,4 +1,4 @@
-import { makePlot } from "./graph.js?v=2003";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=network1";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -23,6 +23,8 @@ const projects = branches.flatMap((b) => b.items);
 const fields = new Map(branches.map((b) => [b.id, b]));
 const items = new Map(projects.map((i) => [i.id, i]));
 const parent = new Map(branches.flatMap((b) => b.items.map((i) => [i.id, b])));
+const network = buildNetwork(branches);
+const skills = network.skills;
 const folder = {
   physics: 44,
   systems: 39,
@@ -105,17 +107,18 @@ let current = "",
   fieldFilter = "",
   ordering = "field",
   maxPos = 0,
-  plot;
+  graph;
 const labels = {
   tree: "Skill tree",
   work: "Project index",
+  "skill-index": "Skill index",
   about: "About me",
   favorites: "Favorites",
 };
 const title = (id) =>
   Object.hasOwn(labels, id)
     ? labels[id]
-    : fields.get(id)?.title || items.get(id)?.title;
+    : fields.get(id)?.title || items.get(id)?.title || skills.get(id)?.name;
 const navrow = (url, name, n, count = "") =>
   link(
     url,
@@ -139,6 +142,7 @@ function menu() {
       "My portfolio",
       navrow("#tree", "Skill tree", 20) +
         navrow("#work", "Project index", 3, projects.length) +
+        navrow("#skill-index", "Skill index", 10, skills.size) +
         navrow("#favorites", "Favorites", 6, stars.size) +
         navrow("#about", "About me", 13),
     ) +
@@ -176,7 +180,7 @@ function maximize(on) {
   const b = $("#expand");
   b.title = (on ? "Restore" : "Maximize") + " skill tree";
   b.setAttribute("aria-label", b.title);
-  plot?.resize();
+  graph?.resize();
 }
 function updateStatus(text, n = 34) {
   $("#status").innerHTML = icon(n, 16) + "<b>" + esc(text) + "</b>";
@@ -198,55 +202,6 @@ function favorite(i, compact = false) {
     (compact ? "" : stars.has(i.id) ? "Saved" : "Favorite") +
     "</button>"
   );
-}
-function buildTree() {
-  $("#branches").innerHTML = branches
-    .map(
-      (b) =>
-        '<div class="branch" style="--color:' +
-        b.color +
-        '">' +
-        route(b.id, icon(folder[b.id]) + esc(b.title), "category") +
-        '<div class="leaves">' +
-        b.items
-          .map((i) => route(i.id, icon(pictures[i.id]) + esc(i.short), "leaf"))
-          .join("") +
-        "</div></div>",
-    )
-    .join("");
-  const lines = () => $$("#wires g");
-  $$(".branch").forEach((group, index) => {
-    function highlight(active) {
-      stage.toggleAttribute("data-over", active);
-      group.classList.toggle("over", active);
-      lines()[index]?.classList.toggle("over", active);
-      if (!active) {
-        $$(".relatedNode").forEach((a) => a.classList.remove("relatedNode"));
-        if (current === "tree") updateStatus("Skill tree", 20);
-      }
-    }
-    const lead = lines()[index];
-    lead.onpointerenter = () => {
-      highlight(true);
-      updateStatus(branches[index].intro, folder[branches[index].id]);
-    };
-    lead.onpointerleave = () => highlight(false);
-    lead.onclick = () => go("#" + branches[index].id);
-    for (const a of group.querySelectorAll("a")) {
-      const enter = () => {
-        highlight(true);
-        const key = a.hash.slice(1);
-        for (const id of items.get(key)?.related || [])
-          $('.leaf[href="#' + id + '"]')?.classList.add("relatedNode");
-        updateStatus(
-          items.get(key)?.summary || fields.get(key)?.intro,
-          pictures[key] ?? folder[key],
-        );
-      };
-      a.onpointerenter = a.onfocus = enter;
-      a.onpointerleave = a.onblur = () => highlight(false);
-    }
-  });
 }
 function panel(name, content) {
   inspector.innerHTML =
@@ -285,9 +240,7 @@ function showField(b) {
   );
 }
 function showItem(i, b) {
-  const tags = i.skills
-    .map((s) => route("work?q=" + encodeURIComponent(s), esc(s)))
-    .join(" · ");
+  const tags = i.skills.map((s) => route(skillID(s), esc(s))).join(" · ");
   const sources = i.links
     .map(([name, url], n) =>
       link(url, esc(name), "command" + (!n ? " primary" : "")),
@@ -310,11 +263,42 @@ function showItem(i, b) {
       sources +
       favorite(i) +
       '</div><hr><div class="related"><b>Related work</b>' +
-      i.related.map((id) => route(id, esc(items.get(id).short))).join("") +
+      network.related
+        .get(i.id)
+        .map((id) => route(id, esc(items.get(id).short)))
+        .join("") +
       "</div><hr>" +
       route(b.id, "Open " + esc(b.title)) +
       " &nbsp; · &nbsp; " +
       route("tree", "Skill tree"),
+  );
+}
+function showSkill(skill) {
+  const projects = skill.projects.map((id) => items.get(id));
+  const n = projects.length;
+  panel(
+    "Skill",
+    heading(skill.name) +
+      '<div class="inset">' +
+      n +
+      (n === 1 ? " project or role" : " projects and roles") +
+      "</div>" +
+      projects
+        .map((i) =>
+          route(
+            i.id,
+            icon(pictures[i.id], 24) +
+              "<span>" +
+              esc(i.title) +
+              "<small>" +
+              esc(parent.get(i.id).title) +
+              "</small></span>",
+            "file",
+          ),
+        )
+        .join("") +
+      "<hr>" +
+      route("tree", "Back to skill tree"),
   );
 }
 function showAbout() {
@@ -342,6 +326,35 @@ function showAbout() {
       '. IEEE Underwater Technology, 2025.</p><hr><button id="clear" class="textlink">Clear recently viewed</button>',
   );
 }
+function skillIndex() {
+  const rows = [...skills.values()].sort(
+    (a, b) =>
+      b.projects.length - a.projects.length || a.name.localeCompare(b.name),
+  );
+  listing.innerHTML =
+    '<div class="heading"><h2>Skill index</h2>' +
+    route("tree", "Skill tree ›") +
+    "</div>" +
+    '<table class="allSkills"><thead><tr><th>Skill</th><th>Projects and roles</th></tr></thead><tbody>' +
+    rows
+      .map(
+        (s) =>
+          "<tr><td>" +
+          route(
+            s.id,
+            icon(s.projects.length > 1 ? 6 : 4, 18) + esc(s.name),
+            "fielditem",
+          ) +
+          "</td><td>" +
+          s.projects
+            .map((id) => route(id, esc(items.get(id).short)))
+            .join(" · ") +
+          "</td></tr>",
+      )
+      .join("") +
+    "</tbody></table>";
+  updateStatus(rows.length + " skills", 10);
+}
 function indexView() {
   const fav = current === "favorites";
   const q = find.value.trim().toLowerCase();
@@ -364,6 +377,18 @@ function indexView() {
         .includes(q),
   );
   if (ordering === "title") rows.sort((a, b) => a.title.localeCompare(b.title));
+  const matches =
+    q && !fav
+      ? [...skills.values()]
+          .filter(
+            (s) =>
+              s.name.toLowerCase().includes(q) &&
+              s.projects.some(
+                (id) => !fieldFilter || parent.get(id).id === fieldFilter,
+              ),
+          )
+          .sort((a, b) => a.name.length - b.name.length)
+      : [];
   const options = branches
     .map((b) => '<option value="' + b.id + '">' + esc(b.title) + "</option>")
     .join("");
@@ -380,6 +405,19 @@ function indexView() {
     " of " +
     projects.length +
     "</span></div>" +
+    (matches.length
+      ? '<div class="matches"><b>Skills</b> &nbsp;' +
+        matches
+          .map((s) =>
+            route(
+              s.id,
+              esc(s.name) + " (" + s.projects.length + ")",
+              "textlink",
+            ),
+          )
+          .join(" · ") +
+        "</div>"
+      : "") +
     (rows.length
       ? "<table><thead><tr><th>Name</th><th>Field</th><th>Skills</th><th>Favorite</th></tr></thead><tbody>" +
         rows
@@ -394,7 +432,7 @@ function indexView() {
               "</td><td>" +
               route(parent.get(i.id).id, esc(parent.get(i.id).title)) +
               "</td><td>" +
-              esc(i.skills.join(", ")) +
+              i.skills.map((s) => route(skillID(s), esc(s))).join(", ") +
               "</td><td>" +
               favorite(i, true) +
               "</td></tr>",
@@ -426,7 +464,8 @@ function render(searching = false) {
   current = title(slug) ? slug : "tree";
   const item = items.get(current),
     b = fields.get(current) || parent.get(current);
-  const list = current === "work" || current === "favorites";
+  const list =
+    current === "work" || current === "favorites" || current === "skill-index";
   const detail = !list && current !== "tree";
   if (!searching) {
     find.value = new URLSearchParams(params).get("q") || "";
@@ -444,7 +483,10 @@ function render(searching = false) {
   }
   recent();
   for (const a of $$(".nav"))
-    a.classList.toggle("sel", a.hash === "#" + (b?.id || current));
+    a.classList.toggle(
+      "sel",
+      a.hash === "#" + (b?.id || (skills.has(current) ? "tree" : current)),
+    );
   const path = [
     "tree",
     ...(item ? [b.id] : []),
@@ -460,30 +502,31 @@ function render(searching = false) {
   swap.href = list ? "#tree" : "#work";
   swap.innerHTML =
     icon(list ? 20 : 3, 19) + (list ? "Skill tree" : "Project index");
-  $("#count").textContent = projects.length + " projects and roles";
+  $("#count").textContent =
+    projects.length + " projects and roles · " + skills.size + " skills";
   $("#applet").hidden = list;
   listing.hidden = !list;
   inspector.hidden = !detail;
   stage.classList.toggle("detail", detail);
-  $("#hint").textContent = detail
-    ? "Drag to rotate the surface"
-    : "Drag to rotate  ·  Select a project to open it";
-  stage.removeAttribute("data-over");
-  $$(".relatedNode").forEach((a) => a.classList.remove("relatedNode"));
-  $$(".over").forEach((a) => a.classList.remove("over"));
+  $("#all").hidden = !detail;
+  $("#applet .titlebar h2").textContent = detail
+    ? "Skill tree  /  " + title(current)
+    : "Skill tree";
   $("main").scrollTop = 0;
   if (list) {
     inspector.replaceChildren();
-    indexView();
+    if (current === "skill-index") skillIndex();
+    else indexView();
     return;
   }
   listing.replaceChildren();
   if (item) showItem(item, b);
   else if (b) showField(b);
+  else if (skills.has(current)) showSkill(skills.get(current));
   else if (current === "about") showAbout();
   else inspector.replaceChildren();
   updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
-  plot.show(b ? branches.indexOf(b) : 0);
+  graph.show(current);
 }
 function go(hash, replace = false, searching = false) {
   if (location.hash !== hash) {
@@ -518,7 +561,7 @@ app.addEventListener("click", (e) => {
       const target = inspector.hidden
         ? listing.hidden
           ? $("#plot")
-          : $("#field")
+          : ($("#field") ?? $("#listing .fielditem"))
         : $(".paper");
       target.focus({ preventScroll: true });
     }
@@ -556,11 +599,12 @@ app.addEventListener("click", (e) => {
     onSearch();
   }
 });
+$("#all").onclick = () => go("#tree");
 $("#menu").onclick = () => drawer(!app.classList.contains("drawer"));
 $("#veil").onclick = () => drawer(false);
 $("#expand").onclick = () => maximize(!app.classList.contains("max"));
 $("#refresh").onclick = () => {
-  plot.reset();
+  graph.reset();
   render();
 };
 $("#back").onclick = () => history.back();
@@ -569,7 +613,15 @@ $("#help").onclick = () => $("#tips").showModal();
 $("#ok").onclick = $("#dismiss").onclick = () => $("#tips").close();
 find.oninput = onSearch;
 find.onkeydown = (e) => {
-  if (e.key === "Enter") $("#listing .fielditem")?.click();
+  if (e.key === "Enter") {
+    const match = [...skills.values()].find(
+      (s) => s.name.toLowerCase() === find.value.trim().toLowerCase(),
+    );
+    if (match && current === "work") {
+      go("#" + match.id);
+      $(".paper").focus({ preventScroll: true });
+    } else $("#listing .fielditem")?.click();
+  }
 };
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || $("#tips").open) return;
@@ -604,6 +656,26 @@ function searchHint() {
 searchHint();
 smallScreen.addEventListener("change", searchHint);
 menu();
-plot = makePlot(branches.map((b) => b.color));
-buildTree();
+graph = makeGraph(network, {
+  icon,
+  folder,
+  pictures,
+  status(node) {
+    if (node)
+      updateStatus(
+        node.name +
+          " · " +
+          (node.kind === "skill"
+            ? node.projects.length +
+              " " +
+              (node.projects.length === 1 ? "project" : "projects")
+            : node.kind === "project"
+              ? items.get(node.id).skills.join(", ")
+              : fields.get(node.id).items.length + " projects and roles"),
+        pictures[node.id] ?? folder[node.id] ?? 20,
+      );
+    else
+      updateStatus(title(current), pictures[current] ?? folder[current] ?? 20);
+  },
+});
 render();

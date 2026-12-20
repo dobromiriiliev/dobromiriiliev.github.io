@@ -6,11 +6,11 @@
 <title>Dobromir Iliev · Skill tree</title>
 <meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
 <meta property="og:title" content="Dobromir Iliev · Interactive skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=2003">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=network1">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#194f9e">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=2003">
+<link rel="stylesheet" href="design.css?v=network1">
 </head>
 <body>
 <div id="app" hidden>
@@ -43,20 +43,20 @@
 <button id="expand" aria-label="Maximize skill tree" title="Maximize skill tree"><span class="box"></span></button>
 </div>
 <div id="stage">
-<div id="plot" tabindex="0" role="group" aria-label="3D surface. Drag or use arrow keys to rotate, plus and minus to zoom, and zero to reset.">
-<canvas aria-hidden="true"></canvas>
+<div id="plot" tabindex="0" role="group" aria-label="Skill tree. Arrow keys pan, plus and minus zoom, and zero fits the network.">
+<svg id="connections" aria-hidden="true"></svg>
+<div id="nodes"></div>
 </div>
-<svg id="wires" aria-hidden="true"></svg>
-<div id="branches"></div>
 <section id="inspector" class="classic" aria-labelledby="detailTitle" hidden></section>
 </div>
 <div id="controls">
-<label>Surface <select id="shape" aria-label="Plot surface"></select></label>
+<button id="all" hidden>All nodes</button>
 <button id="shrink" title="Zoom out" aria-label="Zoom out">−</button><button id="grow" title="Zoom in" aria-label="Zoom in">+</button>
-<button id="reset" title="Reset view (0)">Reset</button>
-<label class="spin"><input id="spin" type="checkbox"> Auto rotate</label>
-<span class="spacer"></span>
-<span id="hint">Drag to rotate &nbsp; · &nbsp; Select a project to open it</span>
+<button id="reset" title="Fit the network and reset positions (0)">Fit</button>
+<button id="orbit" title="Drag to rotate the network in three dimensions" aria-pressed="false">3D</button>
+<label title="Show skills and the projects that use them"><input id="skills" type="checkbox" checked><b class="keySkill" aria-hidden="true"></b>Skills</label>
+<label title="Show the related work listed for each project"><input id="related" type="checkbox" checked><b class="keyLink" aria-hidden="true"></b>Related</label>
+<span class="spacer"></span><span id="hint"></span>
 </div>
 </section>
 <section id="listing" hidden aria-label="Project index"></section>
@@ -68,14 +68,15 @@
 <div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Open a folder to see its projects and roles. Select a name to read what I built and follow links to related work. The star saves an entry to Favorites in this browser.</p>
-<p>Drag the surface or focus it and use the arrow keys to rotate. Use + and − to zoom, and 0 to reset. The six plots are interactive math illustrations. Their heights and colors don't indicate skill levels.</p>
-<p>Press / to search by title or skill. Escape returns to the tree. The project index lists every entry in one place.</p>
+<p>Folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
+<p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use All nodes to return.</p>
+<p>Drag a node to move it or drag the background to pan. Pinch or scroll to zoom. Select 3D to rotate the network. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
+<p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
 <button id="ok">OK</button>
 </div></dialog>
 </div>
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=2003"></script>
+<script type="module" src="ui.js?v=network1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 """Build the public pages, résumé and GitHub profile together."""
 
-import argparse, json, html
+import argparse, json, html, re
 from pathlib import Path
 from catalog import (
     BRANCHES,
@@ -30,12 +30,13 @@ def verify():
     ids = (
         list(ITEMS)
         + [b["id"] for b in BRANCHES]
-        + ["work", "tree", "about", "favorites"]
+        + ["work", "tree", "about", "favorites", "skill-index"]
     )
     assert len(ids) == len(set(ids))
     for b in BRANCHES:
         assert b["items"]
         for i in b["items"]:
+            assert i["skills"] and len(set(i["skills"])) == len(i["skills"])
             assert set(i["related"]) <= ITEMS.keys()
             assert i["id"] not in i["related"]
             for _, link in i["links"]:
@@ -56,13 +57,33 @@ def page():
         paperTitle=PAPER_TITLE,
     )
     intro = f'<main class="wrap"><h1>{NAME}</h1><p>{BIO}</p><p><a href="{PDF}">Résumé</a> · <a href="{GH}">GitHub</a> · <a href="{LINKEDIN}">LinkedIn</a></p>'
+    skills = {}
+
+    def project_link(key):
+        return f'<a href="#{key}">{html.escape(ITEMS[key]["short"])}</a>'
+
+    intro += '<p><a href="#work">Project index</a> · <a href="#skill-index">Skill index</a></p><section id="work">'
     for b in BRANCHES:
-        intro += f'<h2>{html.escape(b["title"])}</h2>'
+        intro += f'<h2 id="{b["id"]}">{html.escape(b["title"])}</h2>'
         for i in b["items"]:
             links = " · ".join(
-                f'<a href="{link}">{label}</a>' for label, link in i["links"]
+                f'<a href="{html.escape(link)}">{html.escape(label)}</a>'
+                for label, link in i["links"]
             )
-            intro += f'<article id="{i["id"]}"><h3>{i["title"]}</h3><p>{i["role"]}</p><p>{i["summary"]} {i["body"]}</p>{links}</article>'
+            tags = []
+            for skill in i["skills"]:
+                key = "skill-" + re.sub(
+                    "[^a-z0-9]+", "-", skill.lower().replace("+", "-plus")
+                ).rstrip("-")
+                entry = skills.setdefault(key, (skill, []))
+                assert entry[0] == skill
+                entry[1].append(project_link(i["id"]))
+                tags.append(f'<a href="#{key}">{html.escape(skill)}</a>')
+            related = " · ".join(project_link(key) for key in i["related"])
+            intro += f'<article id="{i["id"]}"><h3>{html.escape(i["title"])}</h3><p>{html.escape(i["role"])}</p><p>{html.escape(i["summary"])} {html.escape(i["body"])}</p>{links}<p><b>Skills</b> {" · ".join(tags)}</p><p><b>Related work</b> {related}</p></article>'
+    intro += '</section><h2 id="skill-index">Skill index</h2>'
+    for key, (name, projects) in sorted(skills.items()):
+        intro += f'<p id="{key}"><b>{html.escape(name)}</b> {" · ".join(projects)}</p>'
     markup = (
         (TOOL / "page.html").read_text().replace("@@GH@@", GH).replace("@@PDF@@", PDF)
     )
@@ -81,11 +102,11 @@ def profile(path):
 
 {BIO}
 
-[**Open the interactive skill tree**]({WEB}) · [Project index]({WEB}#work) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
+[**Open the interactive skill tree**]({WEB}) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
 
-[![Explore my work in a classic desktop window with a rotatable 3D plot and six project folders]({WEB}preview.png?v=2003)]({WEB})
+[![Explore the links between my projects, research, teaching and skills]({WEB}preview.png?v=network1)]({WEB})
 
-I built this portfolio around two of my Mac apps. {li("central")} supplied the desktop, landscape and pixel icons. {li("soundings-math")} supplied the idea for the 3D plots. Open a folder to see the projects behind it, or select a skill to find where else I used it.
+Follow a skill across projects. [Simulation]({WEB}#skill-simulation) connects my work on quantum diagnostics, radar and zebrafish propulsion. [C++]({WEB}#skill-c-plus-plus) connects my compiler, distributed file system and math animation editor.
 
 ## Selected work
 

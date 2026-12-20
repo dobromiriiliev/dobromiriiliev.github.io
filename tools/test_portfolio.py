@@ -1,6 +1,6 @@
 """Run with a Python environment containing requirements-test.txt and a Chrome install."""
 
-import sys, threading
+import sys, threading, re
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from pathlib import Path
@@ -50,7 +50,7 @@ def verify_browser(url, preview=False):
         )
         page.goto(url, wait_until="load", timeout=60000)
         page.evaluate("document.fonts.ready")
-        page.locator(".branch").first.wait_for()
+        page.locator(".node").first.wait_for()
 
         def frame():
             page.evaluate(
@@ -68,9 +68,10 @@ def verify_browser(url, preview=False):
 
         def verify_geometry():
             bad = page.evaluate(
-                """()=>[...document.querySelectorAll('a.category,a.leaf')].filter(a=>a.offsetWidth).filter(a=>{
+                """()=>[...document.querySelectorAll('.node:not([hidden])')].filter(a=>{
                  const r=a.getBoundingClientRect(), s=document.querySelector('#stage').getBoundingClientRect()
-                 return r.top<s.top||r.bottom>s.bottom||r.left<s.left||r.right>s.right||document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)?.closest('a')!==a
+                 const x=r.x+r.width*.5,y=r.y+r.height*.5
+                 return x<s.left||x>s.right||y<s.top||y>s.bottom||document.elementFromPoint(x,y)?.closest('.node')!==a
             }).map(a=>a.hash)"""
             )
             assert not bad, (page.viewport_size, bad)
@@ -79,9 +80,73 @@ def verify_browser(url, preview=False):
             ), page.viewport_size
 
         def signature():
-            return page.evaluate(
-                """()=>{const c=document.querySelector('canvas'),ctx=c.getContext('2d'),pixels=ctx.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<pixels.length;i+=68)n=(n*31+pixels[i+2])>>>0;return n}"""
+            return page.locator(".node.project").evaluate_all(
+                "nodes=>nodes.map(n=>n.style.transform)"
             )
+
+        def skill_id(name):
+            return "skill-" + re.sub(
+                r"[^a-z0-9]+", "-", name.lower().replace("+", "-plus")
+            ).rstrip("-")
+
+        owners = {}
+        expected = set()
+
+        def pair(a, b):
+            return tuple(sorted([a, b]))
+
+        for field in BRANCHES:
+            for item in field["items"]:
+                id = item["id"]
+                expected.add(pair(field["id"], id))
+                for s in item["skills"]:
+                    owners.setdefault(skill_id(s), set()).add(id)
+                    expected.add(pair(id, skill_id(s)))
+                expected.update(pair(id, k) for k in item["related"])
+        nodes = set(owners) | ITEMS.keys() | {b["id"] for b in BRANCHES}
+
+        def graph_edges():
+            pairs = page.locator("#connections line").evaluate_all(
+                "lines=>lines.filter(e=>e.style.display!=='none').map(e=>[e.dataset.from,e.dataset.to])"
+            )
+            return {pair(a, b) for a, b in pairs}
+
+        def graph_keys():
+            return set(
+                page.locator(".node:not([hidden])").evaluate_all(
+                    "links=>links.map(a=>a.dataset.key)"
+                )
+            )
+
+        def verify_graph():
+            assert graph_keys() == nodes
+            assert graph_edges() == expected
+            assert page.locator("#connections line").count() == len(expected)
+            reached = {"qscope"}
+            while True:
+                more = {k for e in expected if set(e) & reached for k in e}
+                if not more - reached:
+                    break
+                reached |= more
+            assert reached == nodes
+            print(
+                len(nodes),
+                "nodes and",
+                len(expected),
+                "verified links in one connected network",
+            )
+
+        def related(slug):
+            return {
+                k
+                for a, b in expected
+                if slug in {a, b}
+                for k in (a, b)
+                if k in ITEMS and k != slug
+            }
+
+        def node(slug):
+            return '.node[data-key="' + slug + '"]'
 
         def detail(slug):
             assert page.locator("#detailTitle").inner_text() == ITEMS[slug]["title"]
@@ -90,9 +155,9 @@ def verify_browser(url, preview=False):
             ), slug
 
         frame()
-        assert signature()
-        assert page.locator(".leaf").count() == len(ITEMS)
-        assert page.locator(".category").count() == len(BRANCHES)
+        verify_graph()
+        assert page.locator(".node.project").count() == len(ITEMS)
+        assert page.locator(".node.field").count() == len(BRANCHES)
         assert page.locator("a.resume").get_attribute("href") == PDF or url.startswith(
             "file:"
         )
@@ -118,7 +183,7 @@ def verify_browser(url, preview=False):
             verify_geometry()
         print("Desktop, tablet and phone hit targets passed")
         page.set_viewport_size(dict(width=390, height=844))
-        click('.category[href="#physics"]')
+        click('.node.field[href="#physics"]')
         click('.file[href="#qscope"]')
         detail("qscope")
         click(".favorite")
@@ -153,7 +218,7 @@ def verify_browser(url, preview=False):
                     item["skills"]
                 )
                 assert page.locator("#inspector .related a").count() == len(
-                    item["related"]
+                    related(slug)
                 )
             print(
                 len(ITEMS),
@@ -164,13 +229,21 @@ def verify_browser(url, preview=False):
         click("#clear")
         assert page.locator("#recent a").count() == 0
         click(".close")
-        click('.leaf[href="#qscope"]')
+        click(node("qscope"))
         click(".skills a")
-        assert page.locator("#find").input_value() == "Qiskit"
-        assert page.locator("tbody tr").count() >= 1
+        assert page.locator("#detailTitle").inner_text() == "Qiskit"
+        assert graph_keys() >= set(["qscope", "skill-qiskit"])
+        click("#all")
         page.keyboard.press("/")
         page.keyboard.type("linux")
         assert page.locator("tbody tr").count() >= 3
+        page.keyboard.press("Enter")
+        frame()
+        assert graph_keys() == owners["skill-linux"] | {"skill-linux"}
+        page.keyboard.press("/")
+        page.keyboard.type("Qiskit")
+        click(".matches a")
+        assert page.locator("#detailTitle").inner_text() == "Qiskit"
         page.locator("#find").fill("nonsense query")
         click("#clearSearch")
         assert page.locator("tbody tr").count() == len(ITEMS)
@@ -178,26 +251,70 @@ def verify_browser(url, preview=False):
         assert page.locator("tbody tr").count() == len(BRANCHES[3]["items"])
         page.select_option("#order", "title")
         assert page.locator("tbody tr a").first.inner_text() == "Dobi Central"
-        click("#switch")
-        print("Index, skill links, live search, filters and sorting passed")
-        page.locator('a.leaf[href="#qscope"]').hover()
-        assert page.locator(".relatedNode").count() == len(ITEMS["qscope"]["related"])
-        page.mouse.move(1, 1)
-        click("#wires g rect")
-        assert page.locator("#detailTitle").inner_text() == BRANCHES[0]["title"]
-        click(".close")
-        shots = set()
-        for i, bn in enumerate(BRANCHES):
-            click('.category[href="#' + bn["id"] + '"]')
-            assert page.locator("#shape").input_value() == str(i)
-            assert page.locator(".file").count() == len(bn["items"])
-            click(".close")
-            page.select_option("#shape", str(i))
-            frame()
-            shots.add(signature())
-        assert len(shots) == 6 and 0 not in shots
-        page.select_option("#shape", "0")
+        click('a.nav[href="#skill-index"]')
+        assert page.locator(".allSkills tbody tr").count() == len(owners)
+        click(".allSkills .fielditem")
+        assert page.locator("#detailTitle").inner_text() == "Python"
+        for slug, projects in owners.items():
+            go(slug)
+            assert (
+                set(
+                    page.locator("#inspector .file").evaluate_all(
+                        "ns=>ns.map(n=>n.hash.slice(1))"
+                    )
+                )
+                == projects
+            )
+            keys = graph_keys()
+            assert projects | {slug} <= keys, slug
+            assert all(pair(slug, i) in graph_edges() for i in projects), slug
+            if len(projects) > 1:
+                assert keys == projects | {slug}
+        print("All", len(owners), "skills and their project lists match the catalog")
+        go("tree")
+        page.mouse.move(2, 2)
         frame()
+        for key in [
+            "qscope",
+            "skill-python",
+            "skill-simulation",
+            "systems",
+            "skill-qiskit",
+        ]:
+            page.locator(node(key)).hover()
+            frame()
+            lit = set(
+                page.locator("a.lit").evaluate_all("as=>as.map(a=>a.dataset.key)")
+            )
+            assert lit == {v for e in expected if key in e for v in e}, key
+            assert page.locator("line.lit").count() == len(lit) - 1
+            page.mouse.move(2, 2)
+            frame()
+        click(node("qscope"))
+        click(node("skill-python"))
+        click(node("ibm"))
+        detail("ibm")
+        click(node("skill-retrieval"))
+        click(node("lens"))
+        detail("lens")
+        click("#back")
+        assert page.locator("#detailTitle").inner_text() == "Retrieval"
+        click("#all")
+        for field in BRANCHES:
+            click(node(field["id"]))
+            assert page.locator(".file").count() == len(field["items"])
+            assert {p["id"] for p in field["items"]} < graph_keys()
+            click(".close")
+        click("#skills")
+        assert not graph_keys() & set(owners)
+        click("#related")
+        assert len(graph_edges()) == len(ITEMS)
+        click("#skills")
+        click("#related")
+        verify_graph()
+        print(
+            "Hover, cross-field paths, search, visibility controls and navigation passed"
+        )
         initial = signature()
         page.locator("#plot").focus()
         page.keyboard.press("ArrowLeft")
@@ -209,32 +326,52 @@ def verify_browser(url, preview=False):
         assert signature() != initial
         click("#shrink")
         click("#reset")
+
+        def drag(x, y):
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 49, y + 33, steps=5)
+            page.mouse.up()
+            frame()
+
+        box = page.locator(node("qscope")).bounding_box()
+        drag(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        assert sum(a != b for a, b in zip(initial, signature())) == 1
+        assert graph_keys() == nodes
+        click("#reset")
         box = page.locator("#plot").bounding_box()
-        x = box["x"] + box["width"] / 2
-        y = box["y"] + box["height"] / 2
-        page.mouse.move(x, y)
-        page.mouse.down()
-        page.mouse.move(x + 50, y + 30, steps=4)
-        page.mouse.up()
-        frame()
+        drag(box["x"] + 7, box["y"] + 7)
         assert signature() != initial
         click("#reset")
-        click("#spin")
-        frame()
+        page.mouse.move(box["x"] + 8, box["y"] + 8)
+        page.mouse.wheel(0, -200)
+        page.wait_for_timeout(100)
         assert signature() != initial
-        click("#spin")
+        click("#reset")
+        click("#orbit")
+        rotated = signature()
+        assert rotated != initial
+        drag(box["x"] + 8, box["y"] + 8)
+        assert signature() != rotated
+        click("#orbit")
+        assert signature() == initial
         click("#expand")
         assert page.locator(".max").count() == 1
         page.keyboard.press("Escape")
         assert page.locator(".max").count() == 0
         assert not errors, errors
-        print("All 3D surfaces, pointer, keyboard and display controls passed")
+        print("Node drag, pan, wheel, fit, 3D rotation and keyboard passed")
+
         if not url.startswith("file:"):
             text = b.new_page(java_script_enabled=False)
             text.goto(url, wait_until="load", timeout=40000)
             assert text.locator("main article").count() == len(ITEMS)
             assert text.locator("main article").first.is_visible()
-            print("No-script portfolio passed")
+            assert text.locator("main p[id^='skill-']").count() == len(owners)
+            assert text.locator("#skill-python a").count() == len(
+                owners["skill-python"]
+            )
+            print("No-script portfolio and skill links passed")
         b.close()
 
 
