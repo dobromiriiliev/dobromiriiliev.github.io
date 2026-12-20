@@ -549,6 +549,10 @@ def flow_text(record, sources):
             ),
             "Use short complete names only, without argument lists or partial code",
         )
+        if label.replace("_", " ").casefold() == value.replace("_", " ").casefold():
+            label = {"input": "Input", "action": "Operation", "output": "Output"}[stage]
+        elif label and label[0].islower():
+            label = label[0].upper() + label[1:]
         steps.append([label, [value]])
     return steps, ". ".join(f"{name} is {lines[0]}" for name, lines in steps) + "."
 

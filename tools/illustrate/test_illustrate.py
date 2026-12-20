@@ -154,9 +154,10 @@ class Safety(unittest.TestCase):
             **RECORD,
             "evidence": "run_benchmark",
             "input_value": "config",
-            "action_label": "Operation",
+            "action_label": "run_benchmark",
             "action_value": "run_benchmark(cfg,",
             "output_value": "rows",
+            "output_label": "rows",
             "alt": "Unrelated caption.",
         }
         spec = generate.assemble(PROJ, record, src, [])
