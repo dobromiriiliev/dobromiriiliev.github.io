@@ -2,11 +2,11 @@
 
 I study computer science at Georgia Tech. I build tools for scientific computing, machine learning and distributed systems.
 
-[**Open the interactive skill tree**](https://dobromiriiliev.github.io/) · [Projects](https://dobromiriiliev.github.io/#work) · [Skills](https://dobromiriiliev.github.io/#skill-index) · [Résumé (PDF)](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+[**Personal website**](https://dobromiriiliev.github.io/) · [**Skill tree**](https://dobromiriiliev.github.io/#tree) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Projects](https://dobromiriiliev.github.io/#work) · [Skills](https://dobromiriiliev.github.io/#skill-index) · [Résumé (PDF)](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
 
-[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=e35474ffe868)](https://dobromiriiliev.github.io/)
+[![Explore the links between my courses, projects and skills](https://dobromiriiliev.github.io/preview.png?v=645630564ee3)](https://dobromiriiliev.github.io/#tree)
 
-Select a concept from my Georgia Tech coursework to explore where I’ve used it. Follow a shared skill to see how it connects projects across fields.
+Expand several courses together to see how their concepts connect through my work. Follow the [Data structures and Architecture branches](https://dobromiriiliev.github.io/#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups](https://dobromiriiliev.github.io/#writeups).
 
 | Path | Concepts |
 | --- | --- |

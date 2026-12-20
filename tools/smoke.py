@@ -25,6 +25,12 @@ def check():
             p.set_default_timeout(8000)
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.goto(f"http://127.0.0.1:{server.server_port}/")
+            p.locator(".welcome").wait_for()
+            assert (
+                p.locator('.folioPage[data-section="projects"]').count()
+                == len(ITEMS) + 1
+            )
+            p.locator('.mast a[href="#tree"]').click()
             p.locator(".course").first.wait_for()
             assert p.locator(".course").count() == len(COURSES)
             p.screenshot(path=docs / "preview.png")
@@ -33,10 +39,11 @@ def check():
             assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
             assert p.locator("#inspector").is_hidden()
             p.locator('.tech[data-point="skill-linux"]').click()
-            p.locator('.peer[data-point="other-relayipc"]').click()
-            assert (
-                p.locator(".example.chosen").get_attribute("data-project") == "relayipc"
-            )
+            p.locator('.example[data-project="relayipc"]').click()
+            assert p.locator('.example.chosen[data-project="relayipc"]').count() == 1
+            assert p.locator(".course.chosen").count() == 2
+            assert p.locator('.example.joint[data-project="atlasfs"]').count() == 1
+            assert p.locator(".course").count() == len(COURSES)
             p.locator('a.nav[href="#network"]').click()
             assert p.locator(".node.project").count() == len(ITEMS)
             if NEW:

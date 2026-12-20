@@ -1,14 +1,14 @@
 # Dobromir Iliev
 
-[Explore the skill tree](https://dobromiriiliev.github.io/) · [Browse the index](https://dobromiriiliev.github.io/#work) · [Read the résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf)
+[Personal website](https://dobromiriiliev.github.io/) · [Explore the skill tree](https://dobromiriiliev.github.io/#tree) · [Browse the index](https://dobromiriiliev.github.io/#work) · [Read the résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf)
 
-[![Interactive Web 2003 skill tree in the Dobi Central window](docs/preview.png)](https://dobromiriiliev.github.io/)
+[![Interactive Web 2003 skill tree in the Dobi Central window](docs/preview.png)](https://dobromiriiliev.github.io/#tree)
 
-The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. The idea of exploring related projects through a graph came from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
+The [personal site](https://dobromiriiliev.github.io/) brings my research, experience, writeups, study notes and projects together. Its terminal header and navigation take inspiration from [Anish Goyal’s website](https://anishgoyal.com/). The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. The idea of exploring related projects through a graph came from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
 
 ## Course paths
 
-Each branch connects ideas from courses I’ve taken at Georgia Tech. The lines group related ideas and the examples include independent work. Select a concept to expand the tree, follow a project to its skills, then choose a shared skill to find another project. Select the expanded concept again to collapse it.
+Each branch connects ideas from courses I’ve taken at Georgia Tech. The lines group related ideas and the examples include independent work. Open several courses at once and follow a concept to the project where I use it. A project or skill shared by multiple branches appears once. Hover over a node to trace its links. Select a project to toggle its skills, or select a skill to reveal related projects. Select a course again to close just that branch. The URL preserves the comparison.
 
 The branching layout takes inspiration from [Cookie Clicker’s Ascension tree](https://cookieclicker.wiki.gg/wiki/Ascension). The [full network](https://dobromiriiliev.github.io/#network) also supports 3D rotation.
 
@@ -16,7 +16,7 @@ The branching layout takes inspiration from [Cookie Clicker’s Ascension tree](
 
 The [catalog workflow](.github/workflows/portfolio.yml) checks public repositories hourly at minute 13. It includes original, nonempty, active public projects owned by this account. It skips forks, the portfolio infrastructure and repositories with the `portfolio-hide` topic. Add that topic before making a repository public to exclude it from the first scan. Public names and links can persist in Git history even after removal from the current pages.
 
-The importer uses the repository number, public name, creation date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to MATH 3740 and `simulation` to CS 2740. Without a recognized topic a project goes into Software design. New discoveries update the course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
+The importer uses the repository number, public name, creation date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to MATH 3740 and `simulation` to CS 2740. Without a recognized topic a project goes into Software design. New discoveries update the homepage, course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
 
 The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/main/.github/workflows/profile.yml) checks the deployed profile against the site repository hourly at minute 38. Each workflow writes only to its own repository. The site explicitly requests a [Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build) after a generated commit. Both workflows support manual runs. GitHub may delay schedules and [disable them after 60 days without repository activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
 
@@ -45,6 +45,7 @@ python3 -m venv .venv
 
 Open [the local site](http://127.0.0.1:8000/). The static HTML includes a text index for readers with scripting disabled.
 
+* The personal pages and writeups live in `tools/home.py`. Edit notes and their example mappings in `tools/topics.py`. The branch state and shared nodes are computed by `docs/tree.js`.
 * Edit public facts, dates, source links and relationships in `tools/catalog.py`. Both the site and the profile README use these entries. The one-page résumé in `tools/resume.py` uses the same dates and project keys with shorter descriptions.
 * `docs/graph.js` creates one node per field, project and distinct skill. It merges reciprocal related-work links. Starting positions for fields and projects live in `anchors`. Skill positions depend on the projects that use them. Three.js handles 3D transforms, SVG draws edges and HTML links provide keyboard navigation. The pixel icons in `docs/ui.js` refer to 32-pixel columns in `docs/assets/icons.png`.
 * To update the GitHub profile too, check out the profile repository in the adjacent folder `../dobromiriiliev`, then run `.venv/bin/python tools/build.py --profile ../dobromiriiliev`. This updates that checkout's README and the forwarding page for the previous portfolio URL. Run the tests again and review both diffs before pushing.

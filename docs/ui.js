@@ -1,4 +1,5 @@
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=bough2";
+import { treeModel } from "./tree.js?v=atlas3";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=atlas3";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -158,7 +159,9 @@ function menu() {
         navrow("#work", "Project index", 3, projects.length) +
         navrow("#skill-index", "Skill index", 10, skills.size) +
         navrow("#favorites", "Favorites", 6, stars.size) +
-        navrow("#about", "About me", 13),
+        navrow("#about", "About me", 13) +
+        navrow("#notes", "Course notes", 10) +
+        navrow("#home", "Personal website", 14),
     ) +
     group(
       "Course paths",
@@ -386,11 +389,14 @@ function indexView() {
             .includes(q),
         )
       : [];
+  const foundTopics =
+    q && !fav ? allTopics.filter((t) => t.title.toLowerCase().includes(q)) : [];
   let rows = projects.filter(
     (i) =>
       (!fav || stars.has(i.id)) &&
       (!fieldFilter || parent.get(i.id).id === fieldFilter) &&
-      (foundCourses.some((c) => Object.hasOwn(c.examples, i.id)) ||
+      (foundTopics.some((t) => t.examples.includes(i.id)) ||
+        foundCourses.some((c) => Object.hasOwn(c.examples, i.id)) ||
         [
           i.title,
           i.short,
@@ -434,6 +440,19 @@ function indexView() {
     " of " +
     projects.length +
     "</span></div>" +
+    (foundTopics.length
+      ? '<div class="matches"><b>Topics</b> ' +
+        foundTopics
+          .map((t) =>
+            route(
+              t.course.id + "?topic=" + t.id + "&project=" + t.examples[0],
+              esc(t.title) + " (" + t.course.code + ")",
+              "textlink",
+            ),
+          )
+          .join(" · ") +
+        "</div>"
+      : "") +
     (foundCourses.length
       ? '<div class="matches"><b>Concepts</b> &nbsp;' +
         foundCourses
@@ -501,7 +520,6 @@ const road = $("#road");
 const wireLayer = '<svg class="wires" aria-hidden="true"></svg>';
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-const projectRoute = (id, c = conceptsFor(id)[0]) => c.id + "?project=" + id;
 function bead(
   key,
   parentKey,
@@ -609,296 +627,270 @@ function overview() {
       );
     })
     .join("");
-  return '<div class="constellation">' + wireLayer + root + tracks + "</div>";
+  return '<div class="constellation">' + root + tracks + "</div>";
 }
 
-function expansion(c, params) {
-  const path = c.path;
-  const entries = Object.keys(c.examples).sort(
-    (a, b) => Number(!!items.get(b).auto) - Number(!!items.get(a).auto),
-  );
-  const requested = params.get("project");
-  const item = items.get(entries.includes(requested) ? requested : entries[0]);
-  const selected = item.skills
-    .map((name) => skills.get(skillID(name)))
-    .find((s) => s.id === params.get("skill"));
-  const jump = (id) =>
-    projectRoute(id, Object.hasOwn(c.examples, id) ? c : undefined);
-  const group = (heading, cls, contents) =>
+const allTopics = [...courses.values()].flatMap((c) =>
+  c.topics.map((t) => ({ ...t, course: c })),
+);
+let tree, canvas, treeFrame;
+
+function drawBranches(model) {
+  const { topics, activeTopic, projects, techniques, selected, focus } = model;
+  const tier = (name, cls, nodes) =>
     '<section class="tier ' +
     cls +
     '"><h3>' +
-    heading +
+    name +
     '</h3><div class="leaves">' +
-    contents +
+    nodes.join("") +
     "</div></section>";
-  const home = bead(
-    "root",
-    "",
-    "tree",
-    "arm",
-    icon(5),
-    "All paths",
-    "Collapse this branch",
+  const termNodes = topics.map((t) =>
+    bead(
+      t.id,
+      t.course.id,
+      model.chooseTopic(t),
+      "term" + (t === activeTopic ? " chosen" : ""),
+      "",
+      esc(t.title) +
+        (model.open.length > 1 ? "<small>" + t.course.code + "</small>" : ""),
+      t.course.code + " · " + t.idea,
+      "--tone:" + t.course.path.color,
+      'aria-current="' + (t === activeTopic) + '"',
+    ),
   );
-  const concepts = path.courses
-    .map((node) => {
-      const active = node.id === c.id;
-      return bead(
-        node.id,
-        "root",
-        active ? "tree" : node.id,
-        "course" + (active ? " chosen" : ""),
-        icon(node.icon),
-        esc(node.title) + "<small>" + node.code + "</small>",
-        node.idea,
-        "",
-        'aria-expanded="' + active + '"',
-      );
-    })
-    .join("");
-  const examples = entries
-    .map((id) => {
-      const active = id === item.id;
-      const project = items.get(id);
-      return bead(
-        "p-" + id,
-        c.id,
-        projectRoute(id, c),
-        "example" + (active ? " chosen" : ""),
-        icon(pictures[id]),
-        esc(project.short),
-        c.examples[id],
-        "",
-        'data-project="' + id + '" aria-current="' + active + '"',
-      );
-    })
-    .join("");
-  const techniques = item.skills
-    .map((name) => {
-      const skill = skills.get(skillID(name)),
-        count = skill.projects.length,
-        active = skill === selected;
-      return bead(
-        skill.id,
-        "p-" + item.id,
-        projectRoute(item.id, c) + (active ? "" : "&skill=" + skill.id),
-        "tech" + (active ? " chosen" : "") + (count > 1 ? " sharedTech" : ""),
-        "",
-        esc(name) + (count > 1 ? " <em>×" + count + "</em>" : ""),
-        name + " · " + count + (count === 1 ? " project" : " projects"),
-        "",
-        'aria-expanded="' + active + '"',
-      );
-    })
-    .join("");
-  const other = selected
-    ? selected.projects.filter((id) => id !== item.id)
-    : [];
-  const shared = other
-    .map((id) =>
-      bead(
-        "other-" + id,
-        selected.id,
-        jump(id) + "&skill=" + selected.id,
-        "peer",
-        icon(pictures[id]),
-        esc(items.get(id).short),
-        items.get(id).summary,
-      ),
+  const projectNodes = projects.map(({ item, parents, expanded, linked }) => {
+    const tone = parents[0]?.course.path.color || "#ffdb6e";
+    const joint = new Set(parents.map((t) => t.course.id)).size;
+    const hint = parents
+      .map((t) => t.course.code)
+      .filter((v, i, a) => a.indexOf(v) === i)
+      .join(" + ");
+    return bead(
+      "p-" + item.id,
+      parents.map((t) => t.id).join(" "),
+      model.toggleProject(item.id),
+      "example" +
+        (expanded ? " chosen" : "") +
+        (linked ? " connected" : "") +
+        (joint > 1 ? " joint" : "") +
+        (!parents.length ? " guest" : ""),
+      icon(pictures[item.id]),
+      esc(item.short) + (joint > 1 ? "<em> ×" + joint + "</em>" : ""),
+      (hint ? hint + " · " : "") + item.summary,
+      "--tone:" + tone,
+      'data-project="' + item.id + '" aria-expanded="' + expanded + '"',
+    );
+  });
+  const skillNodes = techniques.map((s) => {
+    const peers =
+      s.id === selected?.id
+        ? projects.filter((p) => !p.expanded && p.linked).map((p) => p.item.id)
+        : [];
+    return bead(
+      s.id,
+      [...s.parents, ...peers].map((id) => "p-" + id).join(" "),
+      model.chooseSkill(s),
+      "tech" +
+        (s.id === selected?.id ? " chosen" : "") +
+        (s.parents.length > 1 ? " joint" : "") +
+        (s.projects.length > 1 ? " sharedTech" : ""),
+      "",
+      esc(s.name) +
+        (s.projects.length > 1 ? "<em> ×" + s.projects.length + "</em>" : ""),
+      s.name + " · " + s.projects.map((id) => items.get(id).short).join(", "),
+      "--tone:#a4dfff",
+      'aria-expanded="' + (s.id === selected?.id) + '"',
+    );
+  });
+  return (
+    tier("Concepts", "terms", termNodes) +
+    tier("Projects &amp; roles", "examples", projectNodes) +
+    tier(
+      "Skills",
+      "techniques",
+      skillNodes.length
+        ? skillNodes
+        : [
+            '<span class="emptyTree">Select a project to reveal its skills.</span>',
+          ],
     )
-    .join("");
-  const links = conceptsFor(item.id).filter((node) => node !== c);
-  const bridges = links
-    .map((node) =>
-      bead(
-        "cross-" + node.id,
-        "p-" + item.id,
-        projectRoute(item.id, node) + (selected ? "&skill=" + selected.id : ""),
-        "cross",
-        icon(node.icon),
-        esc(node.title) + "<small>" + node.code + "</small>",
-        node.examples[item.id],
-        "--tone:" + node.path.color,
-      ),
-    )
-    .join("");
-  const example = esc(c.examples[item.id]);
-  const summary = selected
-    ? "<strong>" +
-      esc(selected.name) +
-      "</strong> · " +
-      (other.length
-        ? other.length +
-          " other project" +
-          (other.length === 1 ? "" : "s") +
-          " share" +
-          (other.length === 1 ? "s" : "") +
-          " this skill."
-        : "Only used here in this portfolio.") +
-      " "
-    : "";
-  const notes =
-    '<div class="notes"><div class="noteLine">' +
-    favorite(item, true) +
+  );
+}
+function reading(model) {
+  const { focus: i, activeTopic: t, selected: s, open } = model;
+  const c =
+    t?.course ||
+    open
+      .map((id) => courses.get(id))
+      .find((course) => Object.hasOwn(course.examples, i.id)) ||
+    courses.get(open[0]);
+  const note = s
+    ? s.name +
+      " · " +
+      s.projects.length +
+      (s.projects.length === 1 ? " project" : " projects") +
+      " in this portfolio."
+    : t
+      ? t.idea
+      : c.examples[i.id];
+  const text =
     "<b>" +
-    esc(item.short) +
-    "</b><span>" +
-    summary +
-    example +
-    '</span><button class="openNotes" aria-expanded="false" aria-controls="projectNotes">Project notes +</button></div>' +
+    esc(t ? t.title : c.code + " · " + c.title) +
+    "</b> " +
+    esc(note || c.idea);
+  return (
+    '<div class="readerLine">' +
+    favorite(i, true) +
+    '<span id="treeHint">' +
+    text +
+    "</span>" +
+    route("note-" + c.id, icon(10, 16) + " Notes", "readMore") +
+    '<button class="openNotes" aria-expanded="false" aria-controls="projectNotes">' +
+    esc(i.short) +
+    " +</button></div>" +
     '<article id="projectNotes" hidden><h3>' +
-    esc(item.title) +
+    esc(i.title) +
     "</h3><small>" +
-    esc(item.role) +
-    (item.time ? " · " + esc(item.time) : "") +
+    esc(i.role) +
+    (i.time ? " · " + esc(i.time) : "") +
     "</small><p>" +
-    esc(item.summary) +
+    esc(i.summary) +
     " " +
-    esc(item.body) +
+    esc(i.body) +
     "</p>" +
-    item.links
+    route("project-" + i.id, "Project page") +
+    " &nbsp; " +
+    i.links
       .map(([name, url]) => link(url, esc(name) + " ↗"))
       .join(" &nbsp; ") +
-    (network.related.get(item.id).length
-      ? "<p>Related work &nbsp; " +
-        network.related
-          .get(item.id)
-          .map((id) => route(jump(id), esc(items.get(id).short)))
-          .join(" · ") +
-        "</p>"
-      : "") +
-    "</article></div>";
-  // Skills open a fan of projects. Other concepts for the same project are
-  // available beside the explanation, including when a skill has one owner.
-  const related = links.length
-    ? '<div class="bridges"><b>' +
-      esc(item.short) +
-      " also uses</b>" +
-      bridges +
-      "</div>"
-    : "";
-  const story =
-    '<div class="idea">' +
-    home +
-    "<div><b>" +
-    esc(c.code) +
-    " · " +
-    esc(c.title) +
-    "</b><span>" +
-    esc(c.idea) +
-    "</span></div>" +
-    related +
-    "</div>";
-  const peerGroup = other.length
-    ? group(esc(selected.name) + " elsewhere", "peers", shared)
-    : "";
-  const size = Math.max(
-    4,
-    entries.length * 0.67,
-    item.skills.length * 0.54,
-    other.length * 0.38,
+    "<p>Connected courses &nbsp; " +
+    conceptsFor(i.id)
+      .map((course) =>
+        route(
+          model.toggleCourse(course.id),
+          (model.open.includes(course.id) ? "− " : "+ ") +
+            course.code +
+            " · " +
+            esc(course.title),
+        ),
+      )
+      .join(" &nbsp; ") +
+    "</p></article>"
   );
-  const tree =
-    '<div class="expanded" style="--tone:' +
-    path.color +
-    ";--rows:" +
-    size +
-    '">' +
-    wireLayer +
-    story +
-    '<div class="levels">' +
-    group(esc(path.title), "subjects", concepts) +
-    group("Projects &amp; roles", "examples", examples) +
-    group(
-      (selected ? esc(item.short) + " · " : "") + "Skills",
-      "techniques",
-      techniques,
-    ) +
-    peerGroup +
-    "</div>" +
-    notes +
-    "</div>";
-  return { tree, item, selected };
 }
-
 function wireTree() {
   const svg = road.querySelector(".wires");
   if (!svg) return;
-  const frame = svg.getBoundingClientRect();
-  const center = (el) => {
-    const rect = el.querySelector(".coin").getBoundingClientRect();
-    return [
-      rect.left + rect.width / 2 - frame.left,
-      rect.top + rect.height / 2 - frame.top,
-    ];
-  };
-  const nodes = new Map(
-    [...road.querySelectorAll("[data-point]")].map((el) => [
-      el.dataset.point,
-      el,
-    ]),
-  );
-  const overview = !!road.querySelector(".constellation");
+  const box = svg.getBoundingClientRect();
+  const nodes = new Map();
+  const active = tree.open.length > 0;
   const mobile = stage.clientWidth < 770;
-  const paths = [];
-  for (const [key, el] of nodes) {
-    if (!el.dataset.from || el.classList.contains("cross")) continue;
-    const [x, y] = center(el);
-    const color = getComputedStyle(el).getPropertyValue("--tone").trim();
-    for (const id of el.dataset.from.split(" ")) {
-      if (!nodes.has(id)) continue;
-      const [a, b] = center(nodes.get(id));
-      const dx = x - a,
-        dy = y - b;
-      const lit = el.classList.contains("chosen");
-      const root = id === "root";
-      let d = "M" + a + " " + b;
-      if (overview && !mobile) {
-        d += " L" + x + " " + y;
-      } else if (mobile) {
-        // Use a shared vertical spine for dense tiers on phones. Keep
-        // subsequent links in the gutter between the two columns.
-        const mid = frame.width / 2;
-        const dense = el.closest(".leaves")?.childElementCount > 4;
-        const denseParent =
-          nodes.get(id).closest(".leaves")?.childElementCount > 4;
-        if (dense || denseParent) {
-          const tierTop =
-            el.closest(".tier").getBoundingClientRect().top - frame.top;
-          if (denseParent) d += " H" + mid + " V" + tierTop;
-          else d += " V" + (tierTop - 8) + " H" + mid + " V" + tierTop;
-          if (dense) d += " V" + y + " H" + x;
-          else d += " V" + (tierTop + 30) + " H" + x + " V" + y;
-        } else if (overview && root) d += " H" + x + " V" + y;
-        else if (overview && stage.clientWidth <= 460 && id.startsWith("arm"))
+  const rootBox = road.querySelector(".constellation").getBoundingClientRect();
+  for (const el of road.querySelectorAll(".bead")) {
+    const r = el.querySelector(".coin").getBoundingClientRect(),
+      whole = el.getBoundingClientRect();
+    nodes.set(el.dataset.point, {
+      el,
+      x: r.left + r.width / 2 - box.left,
+      y: r.top + r.height / 2 - box.top,
+      r: whole.right - box.left,
+      left: whole.left - box.left,
+      color: getComputedStyle(el).getPropertyValue("--tone").trim(),
+    });
+  }
+  const output = [];
+  for (const [key, n] of nodes) {
+    const { x, y, el, color } = n;
+    if (!el.dataset.from) continue;
+    const from = el.dataset.from.split(" ");
+    if (active && el.matches(".course")) {
+      const prev = el.previousElementSibling;
+      if (prev) from.splice(0, from.length, prev.dataset.point);
+    }
+    for (const id of from) {
+      const p = nodes.get(id);
+      if (!p) continue;
+      const { x: a, y: b } = p;
+      let d = "M" + a + " " + b,
+        gem = "",
+        lit = el.matches(".chosen,.joint") && active;
+      if (!active) {
+        if (mobile && id === "root") d += " H" + x + " V" + y;
+        else if (mobile && stage.clientWidth <= 460 && id.startsWith("arm"))
           d += " V" + y + " H" + x;
-        else if (!overview && root) d += " V" + (y - 36) + " H" + x + " V" + y;
-        else if (overview) d += " L" + x + " " + y;
-        else
+        else d += " L" + x + " " + y;
+        if (!mobile && Math.hypot(x - a, y - b) > 96)
+          gem =
+            '<rect x="-2.5" y="-2.5" width="5" height="5" transform="translate(' +
+            (a + x) / 2 +
+            " " +
+            (b + y) / 2 +
+            ') rotate(45)"/>';
+      } else if (el.matches(".arm")) {
+        d += " H" + x + " V" + y;
+        lit = false;
+      } else if (el.matches(".course")) {
+        d += " L" + x + " " + y;
+        lit = false;
+      } else if (el.matches(".term")) {
+        if (mobile) {
+          const lane =
+            rootBox.right - box.left - 4 - 3 * (tree.open.indexOf(id) % 4);
+          const under = rootBox.bottom - box.top + 3;
           d +=
+            " V" +
+            (b - 14) +
+            " H" +
+            lane +
+            " V" +
+            under +
+            " H" +
+            9 +
+            " V" +
+            y +
+            " H" +
+            x;
+        } else {
+          const edge = rootBox.right - box.left - 11;
+          const other = tree.open
+            .filter((k) => courses.get(k).path === courses.get(id).path)
+            .sort();
+          const gap =
+            Math.min(32, p.el.closest(".track").clientHeight * 0.42) -
+            other.indexOf(id) * 4;
+          const out = b - gap;
+          d +=
+            " V" +
+            out +
+            " H" +
+            edge +
             " C" +
-            a +
+            (edge + 22) +
             " " +
-            (b + dy * 0.6) +
+            out +
             " " +
-            x +
+            (x - 35) +
             " " +
-            (y - dy * 0.6) +
+            y +
             " " +
             x +
             " " +
             y;
-      } else if (root) {
-        d += " V" + y + " H" + x;
+        }
+        lit = el.matches(".chosen");
       } else {
+        const start = Math.min(p.r + 2, x - 8);
+        const mid = (start + x) / 2;
         d +=
+          " H" +
+          start +
           " C" +
-          (a + dx * 0.55) +
+          mid +
           " " +
           b +
           " " +
-          (x - dx * 0.55) +
+          mid +
           " " +
           y +
           " " +
@@ -906,23 +898,25 @@ function wireTree() {
           " " +
           y;
       }
-      const gem =
-        overview && !mobile && Math.hypot(dx, dy) > 96
-          ? '<rect x="-2.5" y="-2.5" width="5" height="5" transform="translate(' +
-            (a + x) / 2 +
-            " " +
-            (b + y) / 2 +
-            ') rotate(45)"/>'
-          : "";
-      paths.push(
+      const chosen =
+        el.matches(".joint") ||
+        el.matches(".tech.chosen") ||
+        p.el.matches(".joint,.term.chosen");
+      const shade = chosen
+        ? "#ffe475"
+        : el.matches(".example,.tech")
+          ? p.color
+          : color;
+      output.push(
         '<g style="color:' +
-          color +
-          '" data-end="' +
-          key +
+          shade +
           '" data-start="' +
           id +
+          '" data-end="' +
+          key +
           '" class="' +
           (lit ? "glow" : "") +
+          (p.el.matches(".guest") ? " extra" : "") +
           '"><path d="' +
           d +
           '"/>' +
@@ -931,133 +925,298 @@ function wireTree() {
       );
     }
   }
-  svg.innerHTML = paths.join("");
+  svg.innerHTML = output.join("");
 }
-const watchTree = new ResizeObserver(wireTree);
+function refreshWires() {
+  if (!canvas?.isConnected) return;
+  const viewport = canvas.parentElement;
+  canvas.style.setProperty("--fit", viewport.clientHeight + "px");
+  wireTree();
+}
+const watchTree = new ResizeObserver(refreshWires);
+function trace(el) {
+  if (!canvas?.isConnected) return;
+  const key = el?.dataset.point,
+    neighbors = new Set([key]);
+  const edges = [...canvas.querySelectorAll(".wires g")];
+  // Walk upstream and downstream independently so a shared descendant never
+  // lights up every project belonging to the same distant ancestor.
+  for (const direction of ["start", "end"]) {
+    const follow = new Set([key]),
+      other = direction === "start" ? "end" : "start";
+    let changes = true;
+    while (changes) {
+      changes = false;
+      for (const edge of edges) {
+        const a = edge.dataset[direction],
+          b = edge.dataset[other];
+        if (!follow.has(a) || follow.has(b)) continue;
+        if (tree.open.length && courses.has(a) && courses.has(b)) continue;
+        follow.add(b);
+        neighbors.add(b);
+        changes = true;
+      }
+    }
+  }
+  canvas.classList.toggle("following", !!el);
+  for (const edge of edges)
+    edge.classList.toggle(
+      "glowHover",
+      neighbors.has(edge.dataset.start) && neighbors.has(edge.dataset.end),
+    );
+  for (const pt of canvas.querySelectorAll(".bead"))
+    pt.classList.toggle("adjacent", neighbors.has(pt.dataset.point));
+  const info = $("#treeHint");
+  if (info) {
+    if (el) info.textContent = el.dataset.hint;
+    else info.innerHTML = info.dataset.original;
+    info.scrollTop = 0;
+  }
+  updateStatus(el?.dataset.hint || $("#pathbar .mapHint").textContent, 20);
+}
 function showCourses(course) {
-  const prev = new Map(
-    [...road.querySelectorAll("[data-point]")].map((el) => [
+  const old = tree;
+  tree = treeModel(
+    { courses, items, skills, skillID },
+    course,
+    new URLSearchParams(location.hash.split("?")[1]),
+  );
+  const active = tree.open.length > 0;
+  const previous = new Map(
+    [...road.querySelectorAll(".bead")].map((el) => [
       el.dataset.point,
       el.getBoundingClientRect(),
     ]),
   );
-  const expanded = course
-    ? expansion(course, new URLSearchParams(location.hash.split("?")[1]))
-    : null;
-  const hint = course
-    ? course.code + " · " + course.title
-    : "Select a concept to expand its projects and skills.";
-  const message =
-    expanded?.selected?.projects.length === 1
-      ? "This skill appears in one project."
-      : course
-        ? "Follow a skill to see where else I use it."
-        : hint;
-  $("#pathbar span:not(.spacer)").textContent = message;
-  $("#pathbar a").textContent = course ? "Collapse tree" : "Course paths";
-  watchTree.disconnect();
-  road.innerHTML = course ? expanded.tree : overview();
-  const canvas = road.firstElementChild;
-  watchTree.observe(canvas);
-  road.scrollTop = 0;
-  updateStatus(hint, course?.icon ?? 20);
-  if (expanded) {
-    const { item } = expanded;
+  if (!road.firstElementChild) {
+    road.innerHTML =
+      '<div class="treeView"><div class="garden">' +
+      wireLayer +
+      overview() +
+      '<div class="bloom"></div></div></div><div class="reading"></div>';
+    canvas = road.querySelector(".garden");
+    watchTree.observe(canvas.parentElement);
+    watchTree.observe(canvas);
+    canvas.parentElement.onscroll = () => {
+      cancelAnimationFrame(treeFrame);
+      treeFrame = requestAnimationFrame(wireTree);
+    };
+  }
+  const viewport = canvas.parentElement;
+  canvas.classList.toggle("live", active);
+  canvas.classList.remove("following");
+  const home = canvas.querySelector(".root");
+  home.href = active ? "#tree" : "#cs1331";
+  home.querySelector(".beadName").textContent = active
+    ? "All courses"
+    : "Start here";
+  home.title = home.dataset.hint = active
+    ? "Collapse every branch"
+    : "Start with objects in CS 1331.";
+  for (const el of canvas.querySelectorAll(".course,.arm")) {
+    const id = el.matches(".arm")
+      ? paths[Number(el.dataset.point.slice(3))].courses[0].id
+      : el.dataset.point;
+    const opened = tree.open.includes(id);
+    el.href = "#" + (active ? tree.toggleCourse(id) : id);
+    if (el.matches(".course")) {
+      const short = {
+        math3012: "Counting",
+        cs2110: "Hardware",
+        cs2740: "Computing",
+        math2551: "Surfaces",
+        math2552: "Diff. eqs.",
+        cs3510: "Algorithms",
+        math3740: "Probability",
+        ling2100: "Linguistics",
+        pubp1142: "Teamwork",
+      };
+      el.querySelector(".beadName").dataset.compact =
+        short[id] || courses.get(id).title;
+      el.classList.toggle("chosen", opened);
+      el.setAttribute("aria-expanded", opened);
+      el.setAttribute(
+        "aria-label",
+        courses.get(id).code + " · " + courses.get(id).title,
+      );
+    }
+  }
+  const bloom = canvas.querySelector(".bloom");
+  bloom.innerHTML = active ? drawBranches(tree) : "";
+  bloom.hidden = !active;
+  const info = road.querySelector(".reading");
+  info.innerHTML = active ? reading(tree) : "";
+  info.hidden = !active;
+  if (active) {
+    const hint = $("#treeHint");
+    hint.dataset.original = hint.innerHTML;
+    const btn = $(".openNotes"),
+      content = $("#projectNotes");
+    btn.onclick = () => {
+      content.hidden = !content.hidden;
+      btn.setAttribute("aria-expanded", !content.hidden);
+      btn.textContent = tree.focus.short + (content.hidden ? " +" : " −");
+    };
     if (location.hash.includes("project=")) {
-      seen.delete(item.id);
-      seen.add(item.id);
+      seen.delete(tree.focus.id);
+      seen.add(tree.focus.id);
       store(seenKey, seen);
       recent();
     }
-    const btn = $(".openNotes");
-    btn.onclick = () => {
-      const content = $("#projectNotes");
-      content.hidden = !content.hidden;
-      btn.setAttribute("aria-expanded", !content.hidden);
-      btn.textContent = content.hidden ? "Project notes +" : "Project notes −";
-      if (!content.hidden) content.scrollIntoView({ block: "nearest" });
-    };
   }
-  const points = Array.from(canvas.querySelectorAll("[data-point]"));
-  const trace = (el) => {
-    canvas.classList.toggle("following", !!el);
-    const key = el?.dataset.point,
-      neighbors = new Set([key]);
-    for (const g of canvas.querySelectorAll("g")) {
-      const on = !!el && (g.dataset.start === key || g.dataset.end === key);
-      if (on) {
-        neighbors.add(g.dataset.start);
-        neighbors.add(g.dataset.end);
-      }
-      g.classList.toggle("glowHover", on);
-    }
-    for (const pt of points)
-      pt.classList.toggle("adjacent", neighbors.has(pt.dataset.point));
-    updateStatus(el?.dataset.hint || hint, 20);
-  };
-  for (const el of points) {
+  const n = tree.open.length;
+  const hint = active
+    ? n +
+      " course" +
+      (n === 1 ? "" : "s") +
+      " open · " +
+      tree.topics.length +
+      " concepts · " +
+      tree.projects.length +
+      " projects"
+    : courses.size +
+      " courses · " +
+      allTopics.length +
+      " concepts · Select a course to grow the tree.";
+  $("#pathbar .mapHint").textContent = hint;
+  $("#pathbar a").textContent = active ? "Collapse all" : "Course paths";
+  $("#applet .titlebar h2").textContent = active
+    ? "Skill tree  /  " +
+      tree.open.map((id) => courses.get(id).code).join(" + ")
+    : "Skill tree  /  Course paths";
+  const navPaths = new Set(
+    tree.open.map((id) => courses.get(id).path.courses[0].id),
+  );
+  for (const a of $$(".nav"))
+    if (courses.has(a.hash.slice(1)))
+      a.classList.toggle("sel", navPaths.has(a.hash.slice(1)));
+  for (const el of canvas.querySelectorAll(".bead")) {
     el.onmouseenter = el.onfocus = () => trace(el);
     el.onmouseleave = el.onblur = () => trace(null);
+    if (!el.matches(".course,.root,.arm")) el.removeAttribute("title");
   }
-  if (stage.clientWidth < 770 && expanded?.selected) {
-    const skillTier = $(".techniques");
-    road.scrollTop =
-      skillTier.getBoundingClientRect().top -
-      road.getBoundingClientRect().top -
-      12;
-  } else if (
-    stage.clientWidth < 770 &&
-    expanded &&
-    location.hash.includes("project=")
-  ) {
-    const projectsTier = $(".examples");
-    road.scrollTop =
-      projectsTier.getBoundingClientRect().top -
-      road.getBoundingClientRect().top -
-      12;
+  if (!active || !old?.open.length) viewport.scrollTop = 0;
+  else if (n > old.open.length && stage.clientWidth >= 770) {
+    const added = tree.open.find((k) => !old.open.includes(k));
+    const pos = canvas
+      .querySelector('.term[data-from="' + added + '"]')
+      ?.getBoundingClientRect();
+    const bounds = viewport.getBoundingClientRect();
+    if (pos && (pos.top < bounds.top || pos.bottom > bounds.bottom))
+      viewport.scrollTop += pos.top - bounds.top - 50;
   }
-  wireTree();
-  if (!reduce.matches && prev.size) {
-    for (const el of points) {
-      const past = prev.get(el.dataset.point);
-      const now = el.getBoundingClientRect();
-      const dx = past ? past.x - now.x : 0,
-        dy = past ? past.y - now.y : 0;
-      if (past && Math.abs(dx) + Math.abs(dy) < 2) continue;
-      if (
-        !past ||
-        (!el.classList.contains("chosen") && !el.classList.contains("root"))
-      ) {
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 190 });
+  updateStatus(
+    active
+      ? "Select another course to compare. Gold diamonds mark shared skills."
+      : hint,
+    20,
+  );
+  refreshWires();
+  if (!reduce.matches && previous.size) {
+    for (const el of canvas.querySelectorAll(".bead")) {
+      const past = previous.get(el.dataset.point),
+        now = el.getBoundingClientRect();
+      if (!past) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
         continue;
       }
-      el.animate(
-        [
-          { translate: dx + "px " + dy + "px", opacity: past ? 1 : 0 },
-          { translate: "0 0", opacity: 1 },
-        ],
-        { duration: 235, easing: "ease-out" },
-      );
+      const dx = past.x - now.x,
+        dy = past.y - now.y;
+      if (Math.abs(dx) + Math.abs(dy) > 1)
+        el.animate(
+          [{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }],
+          { duration: 230, easing: "ease-out" },
+        );
     }
-    canvas
-      .querySelector("svg")
-      .animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 });
+    const moving = canvas;
     const redraw = () => {
-      if (!canvas.isConnected) return;
+      if (!moving.isConnected) return;
       wireTree();
-      if (canvas.getAnimations({ subtree: true }).length)
+      if (moving.getAnimations({ subtree: true }).length)
         requestAnimationFrame(redraw);
     };
     requestAnimationFrame(redraw);
-    // The observer may have measured nodes during their entrance.
-    Promise.allSettled(
-      canvas.getAnimations({ subtree: true }).map((a) => a.finished),
-    ).then(wireTree);
   }
 }
 
+const personal = $("#personal");
+const views = new Map(
+  $$(".folioPage").map((section) => [section.dataset.view, section]),
+);
+const filterProjects = () => {
+  const q = $("#lookup").value.trim().toLowerCase();
+  const matches = new Set(
+    projects
+      .filter((p) =>
+        [
+          p.title,
+          p.summary,
+          p.body,
+          p.role,
+          ...p.skills,
+          parent.get(p.id).title,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q),
+      )
+      .map((p) => p.id),
+  );
+  for (const group of $$(".collection")) {
+    for (const row of group.querySelectorAll("li"))
+      row.hidden = !matches.has(row.querySelector("a").hash.slice(9));
+    group.hidden = !group.querySelector("li:not([hidden])");
+  }
+  $("#foundCount").textContent =
+    matches.size + " of " + projects.length + " projects and roles";
+};
+$("#lookup").oninput = filterProjects;
+const portrait = $(".portrait");
+function backupPortrait() {
+  portrait.onerror = null;
+  portrait.src = "assets/hero.png";
+  portrait.style.objectFit = "contain";
+  portrait.alt = "Dobromir’s pixel computer";
+}
+portrait.onerror = backupPortrait;
+if (portrait.complete && !portrait.naturalWidth) backupPortrait();
+function showWebsite(page) {
+  for (const p of views.values()) p.hidden = p !== page;
+  for (const a of $$(".mast a[data-section]")) {
+    if (a.dataset.section === page.dataset.section)
+      a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  document.title = "Dobromir Iliev · " + page.dataset.title;
+  if (page.dataset.view === "projects") filterProjects();
+  personal.scrollTop = 0;
+}
+personal.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  go(a.hash);
+  if (!e.detail)
+    (app.hidden
+      ? $(".folioPage:not([hidden]) h2")
+      : $("#road .course.chosen") || $("#road a") || $("#plot")
+    )?.focus({ preventScroll: true });
+});
+
 function render(searching = false) {
   const [slug, params = ""] = location.hash.slice(1).split("?");
+  const website = views.get(slug || "home");
+  app.hidden = !!website;
+  personal.hidden = !website;
+  if (website) {
+    current = website.dataset.view;
+    watchTree.disconnect();
+    road.replaceChildren();
+    tree = null;
+    for (const d of $$("dialog[open]")) d.close();
+    showWebsite(website);
+    return;
+  }
   current = title(slug) ? slug : "tree";
   const item = items.get(current),
     b = fields.get(current) || parent.get(current);
@@ -1067,6 +1226,7 @@ function render(searching = false) {
   const map = current === "tree" || !!course;
   const detail = !list && !map && current !== "network";
   if (!map) {
+    tree = null;
     watchTree.disconnect();
     road.replaceChildren();
   }
@@ -1184,8 +1344,25 @@ app.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
   if (a && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
     e.preventDefault();
-    go(a.hash);
-    if (e.detail === 0) {
+    const point = a.dataset.point;
+    if (
+      a.matches(".nav") &&
+      tree?.open.length &&
+      !road.hidden &&
+      courses.has(a.hash.slice(1))
+    )
+      go("#" + tree.toggleCourse(a.hash.slice(1)));
+    else go(a.hash);
+    if (point && e.detail === 0 && !road.hidden) {
+      const restored = road.querySelector(
+        '[data-point="' + CSS.escape(point) + '"]',
+      );
+      if (restored) {
+        restored.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (!app.hidden && e.detail === 0) {
       const target = inspector.hidden
         ? listing.hidden
           ? $("#road").hidden
@@ -1196,7 +1373,7 @@ app.addEventListener("click", (e) => {
               $("#road a"))
           : ($("#field") ?? $("#listing .fielditem"))
         : $(".paper");
-      target.focus({ preventScroll: true });
+      target?.focus({ preventScroll: true });
     }
     return;
   }
@@ -1285,6 +1462,21 @@ find.onkeydown = (e) => {
       ).focus({ preventScroll: true });
       return;
     }
+    const topic = allTopics.find(
+      (t) => t.title.toLowerCase() === find.value.trim().toLowerCase(),
+    );
+    if (topic && current === "work" && !match) {
+      go(
+        "#" +
+          topic.course.id +
+          "?topic=" +
+          topic.id +
+          "&project=" +
+          topic.examples[0],
+      );
+      $(".term.chosen")?.focus();
+      return;
+    }
     if (match && current === "work") {
       go("#" + match.id);
       $(".paper").focus({ preventScroll: true });
@@ -1292,7 +1484,14 @@ find.onkeydown = (e) => {
   }
 };
 document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.altKey || e.metaKey || $("#tips").open || $("#guide").open)
+  if (
+    app.hidden ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    $("#tips").open ||
+    $("#guide").open
+  )
     return;
   if (e.key === "Escape") {
     e.preventDefault();

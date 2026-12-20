@@ -1,6 +1,7 @@
 """Connect concepts from my coursework with examples from across my portfolio."""
 
 from catalog import NEW
+from topics import attach
 
 
 def concept(code, title, icon, idea, **examples):
@@ -250,8 +251,21 @@ PATHS = [
 ]
 
 COURSES = {c["id"]: c for p in PATHS for c in p["courses"]}
+attach(COURSES)
 for project in NEW:
     c = COURSES[project["course"]]
     c["examples"][project["id"]] = "Public repository · " + ", ".join(
         project["skills"][:3]
     )
+
+    label = project["skills"][-1]
+    topic = next((t for t in c["topics"] if t["title"].lower() == label.lower()), None)
+    if not topic:
+        topic = dict(
+            id=c["id"] + "-auto-" + project["id"],
+            title=label,
+            idea="Public projects grouped by their GitHub language or topic.",
+            examples=[],
+        )
+        c["topics"].append(topic)
+    topic["examples"].append(project["id"])

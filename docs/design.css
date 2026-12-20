@@ -1504,8 +1504,7 @@ body:has(noscript main) {
   background: #c5d3e7;
   border-color: #343952 white white #343952;
 }
-.constellation,
-.expanded {
+.constellation {
   position: relative;
   isolation: isolate;
   --tone: #ffde71;
@@ -1715,192 +1714,6 @@ body:has(noscript main) {
     font-size: 10.5px;
   }
 }
-.expanded {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding: 0 1.4cqw;
-  --pitch: clamp(44px, 10cqh, 80px);
-}
-.idea {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  padding: 9px 0;
-  position: relative;
-}
-.idea .arm {
-  flex: none;
-  padding: 0 4px;
-  --d: 31px;
-  color: #e8efff;
-  font-size: 12px;
-  gap: 5px;
-}
-.idea > div:not(.bridges) {
-  flex: 1;
-  font-size: clamp(12px, 1.26cqw, 16px);
-  line-height: 1.3;
-}
-.idea b {
-  display: block;
-  color: var(--tone);
-  font:
-    bold clamp(16px, 1.7cqw, 22px) "Trebuchet MS",
-    Tahoma,
-    sans-serif;
-}
-.idea > div > span {
-  display: block;
-  margin-top: 4px;
-}
-.bridges {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 44%;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.bridges b {
-  font: bold 12px Tahoma;
-  color: #bfd3ff;
-}
-.bridges .cross {
-  font-size: 12px;
-  flex-direction: row;
-  gap: 7px;
-  --d: 26px;
-  text-align: left;
-}
-.levels {
-  flex: 1;
-  display: flex;
-  gap: 6%;
-  padding: 0 1.5%;
-  min-height: calc(var(--rows) * var(--pitch) + 40px);
-}
-.tier {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
-.tier h3 {
-  font:
-    bold clamp(13px, 1.4cqw, 17px) "Trebuchet MS",
-    Tahoma,
-    sans-serif;
-  color: var(--tone);
-  padding: 5px 8px;
-  text-align: center;
-  margin: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  background: #101b3e;
-  border: 1px solid color-mix(in srgb, var(--tone) 45%, #101b3e);
-}
-.leaves {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  align-items: center;
-  width: 100%;
-  gap: 7px;
-  padding: 9px 0;
-}
-.leaves .bead {
-  --d: clamp(30px, min(3.7cqw, 7cqh), 48px);
-  max-width: 100%;
-  gap: 5px;
-  font-size: clamp(12px, 1.18cqw, 15px);
-}
-.leaves .beadName {
-  background: #10193cf5;
-  box-shadow: 0 0 3px 2px #10193c;
-  padding: 0 2px;
-}
-.leaves .tech {
-  --d: 14px;
-  flex-direction: row;
-  gap: 10px;
-  align-self: flex-start;
-  text-align: left;
-  min-height: 26px;
-}
-.tech .coin {
-  border: 1px solid #fff9;
-  background: var(--tone);
-  box-shadow:
-    inset 2px 2px #fff6,
-    inset -2px -2px #0006,
-    0 0 0 2px #030b23;
-}
-.tech.sharedTech .coin {
-  transform: rotate(45deg);
-  border-radius: 1px;
-  background: #ffc347;
-  border: 1px solid #fffacc;
-}
-.tech em {
-  font: bold 11px Tahoma;
-  color: #ffdc70;
-}
-.techniques .leaves {
-  width: fit-content;
-  max-width: 100%;
-}
-.techniques:has(+ .peers) .tech .beadName {
-  background: #101a3f;
-}
-.notes {
-  margin: 4px 0 10px;
-  border-top: 1px solid #5874ae;
-  color: #e7efff;
-  background: #0b1432;
-  user-select: text;
-}
-.noteLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px;
-  font-size: clamp(12px, 1.24cqw, 15px);
-}
-.noteLine > span {
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.noteLine b {
-  color: #ffdf77;
-  max-width: 23%;
-  overflow-wrap: anywhere;
-}
-.openNotes,
-.notes a {
-  color: #9edeff;
-  text-decoration: underline;
-}
-.openNotes {
-  white-space: nowrap;
-  font-size: 12px;
-}
-.notes article {
-  max-width: 85ch;
-  margin: 5px auto;
-  padding: 2px 16px 14px;
-  line-height: 1.5;
-}
-.notes h3 {
-  color: var(--tone);
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-.notes small {
-  font-size: 12px;
-}
 @container (max-width:769px) {
   .constellation {
     height: auto;
@@ -1956,67 +1769,6 @@ body:has(noscript main) {
   .constellation .arm .beadName {
     font-size: 11px;
   }
-  .expanded {
-    padding: 0 11px;
-  }
-  .idea {
-    flex-wrap: wrap;
-    gap: 9px;
-    padding: 8px 0;
-  }
-  .bridges {
-    max-width: 100%;
-    justify-content: center;
-    gap: 10px;
-    flex: 1 0 100%;
-  }
-  .bridges .cross {
-    font-size: 11px;
-    --d: 20px;
-  }
-  .levels {
-    flex-direction: column;
-    gap: 22px;
-    min-height: 0;
-    padding: 0 0 12px;
-  }
-  .leaves,
-  .techniques .leaves {
-    display: grid;
-    width: 100%;
-    grid-template-columns: repeat(auto-fit, minmax(min(73px, 22%), 1fr));
-    gap: 12px 5px;
-    align-items: start;
-    padding: 15px 0 5px;
-  }
-  .leaves .bead {
-    justify-self: center;
-    --d: 31px;
-    min-width: 0;
-    font-size: 12px;
-  }
-  .leaves .tech {
-    flex-direction: column;
-    --d: 14px;
-    text-align: center;
-    gap: 7px;
-  }
-  .leaves .beadName {
-    max-width: 100%;
-  }
-  .noteLine {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .noteLine b {
-    max-width: calc(100% - 34px);
-  }
-  .noteLine > span {
-    flex-basis: 100%;
-  }
-  .tier h3 {
-    font-size: 14px;
-  }
 }
 @container (max-width:460px) {
   .constellation {
@@ -2047,8 +1799,489 @@ body:has(noscript main) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 830px) {
-  #pathbar > span:not(.spacer) {
+.treeView {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #758cc7 #0d1834;
+}
+.garden {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 388px;
+}
+.garden.live {
+  display: grid;
+  grid-template-columns: minmax(330px, 37%) minmax(0, 1fr);
+  min-height: 100%;
+  height: auto;
+  --tone: #82d5ff;
+}
+.lesson #road {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.lesson .treeView {
+  min-height: 0;
+  flex: 1;
+}
+#app:has(.lesson:not(.detail)) .hero {
+  height: clamp(74px, 10vh, 105px);
+  min-height: 0;
+}
+#app:has(.lesson) .hero h1 {
+  font-size: clamp(26px, 3vw, 42px);
+}
+#app:has(.lesson) .hero section {
+  transform: none;
+}
+#app:has(.lesson) .hero img {
+  height: 95%;
+  width: auto;
+}
+.live .constellation {
+  position: sticky;
+  top: 0;
+  height: var(--fit);
+  min-height: 395px;
+  max-height: 1080px;
+  width: 100%;
+  display: grid;
+  grid-template-rows: 40px repeat(6, minmax(0, 1fr));
+  margin: 0;
+  gap: 0;
+  align-items: stretch;
+  padding: 0 14px 0 5px;
+}
+.live .constellation .bead {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  gap: 6px;
+  align-self: center;
+  font-size: clamp(11px, 1cqw, 14px);
+  max-width: 100%;
+  min-width: 0;
+  --d: clamp(26px, min(2.7cqw, 5.4cqh), 38px);
+  margin: 0;
+}
+.live .constellation .beadName {
+  position: static;
+  white-space: normal;
+  max-width: 100%;
+  background: #0c1533;
+}
+.live .constellation .beadName small {
+  display: none;
+}
+.live .constellation .arm {
+  grid-column: auto;
+  justify-self: center;
+  --d: clamp(29px, 3cqw, 40px);
+  gap: 7px;
+  flex-direction: column;
+  width: 100%;
+}
+.live .constellation .arm .beadName {
+  font-size: clamp(10px, 1cqw, 13px);
+}
+.live .constellation .root {
+  flex-direction: row;
+  gap: 11px;
+  --d: 26px;
+  grid-column: 1/-1;
+  justify-self: start;
+  margin-left: clamp(12px, 2.2cqw, 30px);
+  font-size: 14px;
+}
+.live .constellation .root .coin {
+  outline-width: 1px;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.live .constellation .track,
+.live .constellation .track:has(.course:nth-child(4):last-child) {
+  display: grid;
+  grid-template-columns: 1.12fr repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+}
+.live .constellation .track:has(.course:nth-child(4):last-child) {
+  grid-template-columns: 1.12fr repeat(3, minmax(0, 1.35fr));
+}
+.live .course .coin::after {
+  width: 11px;
+  height: 11px;
+  font-size: 11px;
+  line-height: 10px;
+}
+.live .wires g {
+  stroke-width: 1.55;
+  opacity: 0.72;
+}
+.live .wires g.glow,
+.live .wires g.glowHover {
+  opacity: 1;
+  stroke-width: 2.4;
+}
+.live .wires g.extra {
+  stroke-dasharray: 4 4;
+}
+.live.following .wires g:not(.glowHover) {
+  opacity: 0.2;
+}
+.live.following .bloom .bead:not(.adjacent) {
+  opacity: 0.65;
+}
+.live .bead.adjacent .beadName {
+  color: #fff3b1;
+}
+.live .term .coin,
+.live .tech .coin {
+  border-radius: 50%;
+  border-width: 1px;
+  background: var(--tone);
+  box-shadow:
+    inset 2px 2px #fff5,
+    inset -2px -2px #0007,
+    0 0 0 2px #0a1434;
+}
+.live .tech.sharedTech .coin {
+  border-color: #ffe798;
+  background: #ffb932;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.live .bloom .joint .coin,
+.live .bloom .chosen .coin,
+.live .bloom .bead:hover .coin {
+  outline: 1px solid #ffdf72;
+  outline-offset: 3px;
+  filter: drop-shadow(0 0 5px #fb4a);
+}
+.live .bloom .joint .beadName,
+.live .bloom .chosen .beadName,
+.live .bloom .connected .beadName {
+  color: #ffed9b;
+}
+.bloom {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 0.89fr;
+  gap: 6.3%;
+  padding: 0 1.2cqw 0 3.5cqw;
+}
+.tier {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.tier h3 {
+  font:
+    bold clamp(13px, 1.27cqw, 17px) "Trebuchet MS",
+    sans-serif;
+  margin: 9px 0 5px;
+  align-self: start;
+  color: #c8ddff;
+  background: #13234a;
+  padding: 3px 7px;
+  border: 1px solid #466292;
+}
+.leaves {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 0 12px;
+  flex: 1;
+}
+.leaves .bead {
+  flex-direction: row;
+  gap: 9px;
+  max-width: 100%;
+  text-align: left;
+  min-height: 32px;
+  font-size: clamp(12px, 1.12cqw, 16px);
+  --d: 12px;
+}
+.leaves .beadName {
+  background: #101a3c;
+  box-shadow: 0 0 5px 3px #101a3c;
+  min-width: 0;
+}
+.leaves em {
+  font: bold 0.91em Tahoma;
+  color: #ffdb78;
+}
+.leaves .term {
+  color: var(--tone);
+}
+.leaves .example {
+  --d: clamp(27px, 2.7cqw, 39px);
+  gap: 10px;
+  min-height: 42px;
+}
+.leaves .tech {
+  min-height: 27px;
+}
+.leaves .example .coin::after {
+  content: "+";
+  position: absolute;
+  bottom: -4px;
+  right: -5px;
+  border: 1px solid #081132;
+  background: var(--tone);
+  color: #081132;
+  font: bold 12px/12px Tahoma;
+  text-align: center;
+  width: 12px;
+  height: 12px;
+}
+.leaves .example.chosen .coin::after {
+  content: "−";
+  background: #ffdc77;
+}
+.emptyTree {
+  color: #cad7eb;
+  font-size: 12px;
+}
+.reading {
+  background: #0e1937;
+  border-top: 1px solid #5e77aa;
+  color: #e9f0ff;
+  max-height: 45%;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  flex: none;
+}
+.readerLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 12px;
+  font:
+    clamp(12px, 1.17cqw, 15px) / 1.35 Tahoma,
+    sans-serif;
+}
+.readerLine > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.readerLine b {
+  color: #ffde7a;
+  margin-right: 4px;
+}
+.readerLine .readMore {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.readerLine button.openNotes,
+.reading a {
+  color: #9cdeff;
+  text-decoration: underline;
+}
+.readerLine button.openNotes {
+  max-width: 16%;
+  overflow-wrap: anywhere;
+}
+.reading article {
+  padding: 2px 24px 12px;
+  max-width: 95ch;
+  margin: auto;
+  line-height: 1.55;
+}
+.reading h3 {
+  margin: 0;
+  color: #ffde7a;
+  overflow-wrap: anywhere;
+}
+.reading small {
+  font-size: 12px;
+}
+#applet .titlebar h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#app {
+  grid-template-columns: minmax(0, 1fr);
+}
+.paper h3,
+.paper .inset,
+.fielditem,
+.file {
+  overflow-wrap: anywhere;
+}
+#road {
+  overflow: hidden;
+}
+.constellation .arm .beadName,
+.constellation .root .beadName {
+  background: #101b40cb;
+}
+@container (min-width:770px) and (width<990px) {
+  .live .constellation .arm .beadName {
+    font-size: 10px;
+  }
+  .live .constellation .bead {
+    font-size: 10px;
+  }
+  .bloom {
+    padding-left: 24px;
+    gap: 5%;
+  }
+  .leaves .bead {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .leaves .example {
+    --d: 25px;
+  }
+}
+@container (max-width:769px) {
+  .garden {
+    height: auto;
+    min-height: 100%;
+  }
+  .garden.live {
+    display: block;
+  }
+  .live .constellation {
+    position: relative;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 4px 16px 5px 4px;
+    gap: 4px;
+  }
+  .live .constellation .root {
+    align-self: flex-start;
+    margin-left: 4%;
+    --d: 23px;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .live .constellation .track,
+  .live .constellation .track:has(.course:nth-child(4):last-child) {
+    min-height: 39px;
+    grid-template-columns: 1.1fr repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .live .constellation .track:has(.course:nth-child(4):last-child) {
+    grid-template-columns: 1.1fr repeat(3, minmax(0, 1.34fr));
+  }
+  .live .constellation .bead,
+  .live .constellation .arm {
+    --d: 21px;
+    gap: 3px;
+    font-size: 10px;
+    flex-direction: column;
+    justify-self: center;
+  }
+  .live .constellation .arm {
+    --d: 24px;
+  }
+  .live .constellation .root {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .live .constellation .course .coin::after {
+    width: 9px;
+    height: 9px;
+    line-height: 9px;
+  }
+  .live .constellation .course .beadName {
+    font-size: 10px;
+  }
+  .live .constellation .arm .beadName {
+    font-size: 10px;
+  }
+  .bloom {
+    padding: 5px 6px 0 23px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5%;
+    min-height: 215px;
+  }
+  .leaves {
+    gap: 7px;
+  }
+  .leaves .bead {
+    font-size: 11px;
+    --d: 9px;
+    gap: 5px;
+    min-height: 32px;
+  }
+  .leaves .example {
+    --d: 20px;
+    gap: 7px;
+    min-height: 36px;
+  }
+  .leaves .example .coin::after {
+    width: 9px;
+    height: 9px;
+    line-height: 8px;
+  }
+  .leaves .beadName {
+    box-shadow: none;
+  }
+  .tier h3 {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .readerLine {
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .readerLine > span {
+    flex-basis: calc(100% - 38px);
+  }
+  .readerLine button.openNotes {
+    max-width: 60%;
+  }
+  .readerLine .readMore {
+    margin-left: 31px;
+  }
+  .readerLine .readMore i {
+    display: none;
+  }
+  .reading {
+    max-height: 36%;
+  }
+}
+@container (max-width:370px) {
+  .live .constellation .course .beadName {
+    font-size: 0;
+  }
+  .live .constellation .course .beadName small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .live .constellation .arm .beadName {
+    font-size: 9px;
+  }
+  .leaves .bead {
+    font-size: 10.5px;
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (max-width: 1100px) {
+  #pathbar .mapHint {
     display: none;
   }
 }
@@ -2066,222 +2299,110 @@ body:has(noscript main) {
   }
 }
 
-#app {
-  grid-template-columns: minmax(0, 1fr);
+/* A pointer moving between short and long hints must not move the graph. */
+.readerLine {
+  height: 54px;
+  min-height: 0;
 }
-.paper h3,
-.paper .inset,
-.fielditem,
-.file {
+#treeHint {
+  max-height: 100%;
+  overflow: auto;
   overflow-wrap: anywhere;
+  scrollbar-width: thin;
 }
-#road {
-  overflow-x: hidden;
+.leaves .term .beadName small {
+  font:
+    10px/1.05 "Courier New",
+    monospace;
+  letter-spacing: 0.2px;
+  color: #bbc9ea;
+  margin-top: 2px;
 }
-.noteLine strong {
-  color: #ffdf77;
+.live .constellation .course .beadName {
+  font-size: 0;
 }
-.bridges b {
-  overflow-wrap: anywhere;
+.live .constellation .course .beadName:before {
+  content: attr(data-compact);
+  font:
+    700 clamp(10px, 1cqw, 13px) / 1.14 Tahoma,
+    sans-serif;
 }
-.constellation .arm .beadName {
-  background: #101b40cc;
-}
-.constellation .root .beadName {
-  background: #172a52;
-}
-@container (min-width:770px) {
-  .peers .leaves:has(:nth-child(5)),
-  .examples .leaves:has(:nth-child(5)) {
-    align-items: flex-start;
-    width: fit-content;
-    max-width: 100%;
-    margin-inline: auto;
-  }
-  .peers .leaves:has(:nth-child(5)) .bead,
-  .examples .leaves:has(:nth-child(5)) .bead {
-    flex-direction: row;
-    gap: 9px;
-    --d: 30px;
-    text-align: left;
-  }
-  .peers .leaves:has(:nth-child(8)) {
-    gap: 3px;
-  }
-  .peers .leaves:has(:nth-child(8)) .bead {
-    --d: 21px;
-    font-size: 12px;
-  }
-  .leaves .tech .beadName {
-    min-width: 0;
-  }
-  .peers .leaves:has(:nth-child(5)) .beadName,
-  .examples .leaves:has(:nth-child(5)) .beadName {
-    min-width: 0;
-  }
-  .leaves:has(.tech:nth-child(7)) .tech {
-    min-height: 19px;
+@container (min-width:770px) and (width<1100px) {
+  .live .constellation .course .beadName:before {
+    font-size: 10px;
   }
 }
-@container (min-width:770px) and (height<510px) {
-  .idea {
+@container (min-width:770px) and (height<530px) {
+  .leaves {
+    gap: 4px;
     padding: 6px 0;
   }
-  .leaves {
-    gap: 6px;
-    padding: 7px 0;
+  .leaves .term {
+    min-height: 29px;
   }
-  .leaves .bead {
-    gap: 4px;
-    --d: 31px;
-  }
-  .leaves .beadName small {
-    font-size: 10px;
-    margin-top: 0;
+  .leaves .example {
+    min-height: 36px;
   }
   .leaves .tech {
-    --d: 13px;
-    gap: 8px;
+    min-height: 23px;
   }
-  .leaves .course .beadName {
-    font-size: 12px;
+  .live .constellation .track {
+    gap: 1px;
   }
-  .noteLine {
-    padding: 5px 9px;
-  }
-  .notes {
-    margin: 4px 0 6px;
+  .live .constellation .arm {
+    --d: 27px;
   }
   .tier h3 {
-    padding: 3px 8px;
-  }
-  .levels {
-    min-height: 220px;
-  }
-}
-@container (min-width:770px) and (width < 930px) {
-  .constellation .arm {
-    font-size: 13px;
-  }
-  .constellation .beadName {
-    font-size: 11px;
-  }
-  .bridges {
-    gap: 7px;
-  }
-  .bridges .cross {
-    font-size: 11px;
-    --d: 22px;
-  }
-  .beadName small {
-    letter-spacing: 0;
-  }
-  .leaves .tech {
-    font-size: 12px;
+    margin: 6px 0 3px;
+    padding: 2px 4px;
   }
 }
 @container (max-width:769px) {
-  .constellation .arm .beadName,
-  .constellation .root .beadName {
-    background: #10193c;
+  .readerLine {
+    height: 84px;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-rows: 50px 19px;
+    gap: 3px 8px;
   }
-  .leaves .bead {
-    min-height: 42px;
+  .readerLine > span {
+    grid-column: 2/-1;
   }
-  .leaves .tech {
-    gap: 7px;
+  .readerLine .readMore {
+    grid-column: 2;
+    margin-left: 0;
   }
-  .idea .arm .beadName,
-  .bridges .beadName {
-    background: #10193c;
+  .readerLine button.openNotes {
+    grid-column: 3;
+    max-width: 126px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .levels {
-    gap: 16px;
+  .live .constellation .course .beadName:before {
+    font-size: 10px;
   }
-  .bridges b {
-    font-size: 11px;
+  .leaves .term .beadName small {
+    font-size: 9px;
   }
-  .noteLine {
-    padding: 6px;
+}
+@container (max-width:370px) {
+  .live .constellation .course .beadName:before {
+    display: none;
+  }
+  .garden:not(.live) .course .beadName {
+    font-size: 10px;
   }
 }
 @container (max-width:460px) {
-  .constellation .track {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-left: 8px;
-    column-gap: 2px;
+  .garden:not(.live) .constellation .course[data-point="math3012"] .beadName {
+    font-size: 0;
   }
-  .constellation .arm {
-    margin-left: 0;
-  }
-  .constellation .course {
+  .garden:not(.live)
+    .constellation
+    .course[data-point="math3012"]
+    .beadName:before {
+    content: "Counting";
     font-size: 11px;
-  }
-  .constellation .root {
-    margin-left: 2px;
-  }
-  .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@container (max-width:365px) {
-  .constellation .track {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
-    padding-left: 14px;
-  }
-  .constellation .arm {
-    margin-left: -6px;
-  }
-  .beadName {
-    font-size: 11px;
-  }
-  .constellation .track:has(.course:nth-child(4):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .leaves,
-  .techniques .leaves {
-    grid-template-columns: repeat(auto-fit, minmax(min(70px, 22%), 1fr));
-  }
-}
-
-/* Compact shared-skill branches remain readable even for the busiest nodes. */
-@container (max-width:769px) {
-  .leaves:has(:nth-child(5)),
-  .techniques .leaves:has(:nth-child(5)) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 4px 36px;
-    padding-top: 10px;
-  }
-  .leaves:has(:nth-child(5)) .bead {
-    flex-direction: row;
-    gap: 8px;
-    justify-self: start;
-    align-self: center;
-    min-height: 40px;
-    text-align: left;
-  }
-  .leaves:has(:nth-child(5)) .bead:nth-child(odd) {
-    flex-direction: row-reverse;
-    justify-self: end;
-    text-align: right;
-  }
-  .leaves:has(:nth-child(5)) .beadName {
-    min-width: 0;
-  }
-  .leaves:has(:nth-child(5)) .bead:not(.tech) {
-    --d: 27px;
-  }
-  .leaves .beadName {
-    font-size: clamp(11px, 3.1cqw, 13px);
-  }
-}
-@container (min-width:770px) and (height < 510px) {
-  .peers .leaves:has(:nth-child(10)) {
-    gap: 2px;
-    padding: 5px 0;
-  }
-  .peers .leaves:has(:nth-child(10)) .bead {
-    --d: 20px;
   }
 }

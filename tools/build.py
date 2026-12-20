@@ -21,6 +21,7 @@ from catalog import (
 )
 
 from curriculum import PATHS, COURSES
+from home import make_home
 
 TOOL = Path(__file__).resolve().parent
 ROOT = TOOL.parent
@@ -42,6 +43,10 @@ def verify():
     assert sum(len(p["courses"]) for p in PATHS) == len(COURSES)
     assert all(c["examples"] for c in COURSES.values())
 
+    topics = [t for c in COURSES.values() for t in c["topics"]]
+    assert len(topics) == len({t["id"] for t in topics})
+    for c in COURSES.values():
+        assert {i for t in c["topics"] for i in t["examples"]} == set(c["examples"])
     for b in BRANCHES:
         assert b["items"]
         for i in b["items"]:
@@ -104,8 +109,12 @@ def page():
     markup = (
         (TOOL / "page.html").read_text().replace("@@GH@@", GH).replace("@@PDF@@", PDF)
     )
-    markup = markup.replace("@@NOSCRIPT@@", intro + "</main>").replace(
-        "@@CATALOG@@", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    markup = (
+        markup.replace("@@PERSONAL@@", make_home())
+        .replace("@@NOSCRIPT@@", intro + "</main>")
+        .replace(
+            "@@CATALOG@@", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        )
     )
     (DOCS / "index.html").write_text(markup)
     (DOCS / ".nojekyll").touch()
@@ -122,11 +131,11 @@ def profile(path=None):
 
 {BIO}
 
-[**Open the interactive skill tree**]({WEB}) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
+[**Personal website**]({WEB}) · [**Skill tree**]({WEB}#tree) · [Course notes]({WEB}#notes) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
 
-[![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB})
+[![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB}#tree)
 
-Select a concept from my Georgia Tech coursework to explore where I’ve used it. Follow a shared skill to see how it connects projects across fields.
+Expand several courses together to see how their concepts connect through my work. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
 
 | Path | Concepts |
 | --- | --- |

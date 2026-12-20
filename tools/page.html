@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dobromir Iliev · Skill tree</title>
+<title>Dobromir Iliev · Home</title>
 <meta name="description" content="Explore Dobromir Iliev’s research, software and teaching at Georgia Tech and beyond. Browse projects, read the paper or open the public résumé.">
-<meta property="og:title" content="Dobromir Iliev · Interactive skill tree">
-<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=bough2">
+<meta property="og:title" content="Dobromir Iliev · Projects, notes and skill tree">
+<meta property="og:image" content="https://dobromiriiliev.github.io/preview.png?v=atlas3">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#194f9e">
 <link rel="icon" href="assets/computer.png">
-<link rel="stylesheet" href="design.css?v=bough2">
+<link rel="stylesheet" href="design.css?v=atlas3">
+<link rel="stylesheet" href="personal.css?v=atlas3">
 </head>
 <body>
 <div id="app" hidden>
@@ -19,7 +20,7 @@
 <button id="back" disabled title="Back"><i data-i="0"></i><span>Back</span></button>
 <button id="forward" disabled aria-label="Forward" title="Forward"><i data-i="1"></i></button>
 <span class="divider"></span>
-<a class="toolbar" href="#tree" title="Home"><i data-i="5"></i><span>Home</span></a>
+<a class="toolbar" href="#home" title="Personal website"><i data-i="5"></i><span>Home</span></a>
 <a class="toolbar favorites" href="#favorites"><i data-i="6"></i><span>Favorites</span></a>
 <button id="refresh" title="Refresh the current view"><i data-i="23"></i><span>Refresh</span></button>
 <span class="divider"></span>
@@ -54,7 +55,7 @@
 <a href="#tree" class="command">Course paths</a>
 <a href="#network" class="command">All connections</a>
 <span class="spacer"></span>
-<span>Select a concept to expand its projects and skills.</span>
+<span class="mapHint">Choose a course</span>
 <button id="sources" class="textlink">Course guide</button>
 </div>
 <div id="controls">
@@ -76,22 +77,23 @@
 <div class="titlebar"><span class="mark">JS</span><h2>Georgia Tech course guide</h2><button aria-label="Close course guide">×</button></div>
 <div class="helpbody"><h3>How to read the paths</h3>
 <p>These are concepts from courses I’ve taken at Georgia Tech. Each line connects ideas I’ve used across research, personal projects, teaching and team work.</p>
-<p>The branches group related ideas. A project can draw on several classes, and examples include work I did outside class. Select the highlighted concept again to collapse its branch.</p>
+<p>The branches group related ideas. A project can draw on several classes, and examples include work I did outside class. Select a highlighted course again to collapse its branch. Browse <a href="#notes">all course notes</a> for explanations and examples.</p>
 <p>Georgia Tech course catalog</p><div id="references"></div>
 </div></dialog>
 <dialog id="tips" class="classic">
 <div class="titlebar"><span class="mark">JS</span><h2>Skill tree help</h2><button aria-label="Close help" id="dismiss">×</button></div>
 <div class="helpbody">
 <h3>Exploring the tree</h3>
-<p>Select a concept to expand the tree. Choose a project to trace its skills, then a shared skill to reach another project. Select the highlighted concept again or choose Course paths to collapse the branch.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
+<p>Select a course to grow its branch. Add a second course to compare them. Each project and skill appears once. A gold connection marks a shared node. Select a project to show or hide its skills, then follow a skill to see its other projects. Select a course again to close only that branch. Collapse all restores the whole map.</p><p>In All connections, folders group projects by field. Each project has a pixel icon. Skills shared by several projects appear as gold diamonds. Smaller colored dots are skills used in one project.</p>
 <p>Solid lines connect fields, projects and the skills they use. Dashed lines connect related work. Hover or focus a node to trace its links. Select it to explore that part of the tree. Use Paths to return.</p>
 <p>Drag a node to move it or drag the background to pan. Pinch or scroll to zoom. Select 3D to rotate the network. With the tree focused, use the arrow keys to move, + and − to zoom and 0 to fit.</p>
 <p>Press / to search projects and skills. Escape returns to the tree. The star saves a favorite in this browser.</p>
 <button id="ok">OK</button>
 </div></dialog>
 </div>
+@@PERSONAL@@
 <noscript>@@NOSCRIPT@@</noscript>
 <script type="application/json" id="catalog">@@CATALOG@@</script>
-<script type="module" src="ui.js?v=bough2"></script>
+<script type="module" src="ui.js?v=atlas3"></script>
 </body>
 </html>

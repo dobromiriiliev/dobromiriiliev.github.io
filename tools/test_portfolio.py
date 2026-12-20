@@ -51,7 +51,7 @@ def verify_browser(url, preview=False):
         )
         page.goto(url, wait_until="load", timeout=60000)
         page.evaluate("document.fonts.ready")
-        page.locator(".course").first.wait_for()
+        page.locator(".welcome").wait_for()
 
         def frame():
             page.evaluate(
@@ -158,6 +158,34 @@ def verify_browser(url, preview=False):
             ), slug
 
         frame()
+        assert (
+            page.locator(".folioPage[data-section=notes]").count() == len(COURSES) + 1
+        )
+        assert (
+            page.locator(".folioPage[data-section=projects]").count() == len(ITEMS) + 1
+        )
+        assert page.locator(".folioPage[data-view=tags] details").count() == len(owners)
+        assert page.locator(".folioPage[data-view^=writeup-]").count() >= 5
+        for w in (320, 390, 768, 1440):
+            page.set_viewport_size(dict(width=w, height=900))
+            frame()
+            assert page.locator("#personal").evaluate(
+                "el=>el.scrollWidth<=el.clientWidth+1"
+            )
+        click('.mast a[href="#projects"]')
+        page.locator("#lookup").fill("AtlasFS")
+        assert page.locator(".collection li:visible").count() >= 1
+        click('.collection a[href="#project-atlasfs"]')
+        assert page.locator(".folioPage:visible h2").inner_text().strip() == "AtlasFS"
+        click('.mast a[href="#notes"]')
+        click('.folioPage:visible a[href="#note-cs1332"]')
+        assert "Syntax trees" in page.locator(".folioPage:visible").inner_text()
+        click('.folioPage:visible a[href*="?topic="]')
+        assert page.locator(".term.chosen").count() == 1
+        click('#pathbar a[href="#tree"]')
+        print("Homepage, filters, project pages, notes and cross-links passed")
+        page.mouse.move(0, 0)
+        frame()
         if preview:
             page.screenshot(path=docs / "preview.png")
         assert page.locator(".course").count() == len(COURSES)
@@ -181,38 +209,53 @@ def verify_browser(url, preview=False):
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
             assert page.evaluate("document.body.scrollWidth<=innerWidth")
-            click('.course[href="#cs1332"]')
+            first = page.locator('.course[data-point="cs1332"]').element_handle()
+            click('.course[data-point="cs1332"]')
+            assert first.evaluate("el=>el.isConnected")
+            assert page.locator(".course").count() == len(COURSES)
+            assert page.locator(".term").count() == len(COURSES["cs1332"]["topics"])
             click('.example[data-project="atlasfs"]')
             assert page.locator("#inspector").is_hidden()
-            assert (
-                page.locator(".example.chosen").get_attribute("data-project")
-                == "atlasfs"
-            )
+            assert page.locator(".example.chosen").count() == 2
             click(".openNotes")
             assert page.locator("#projectNotes h3").inner_text() == "AtlasFS"
             click(".openNotes")
             click('.tech[data-point="skill-linux"]')
-            assert page.locator(".peer").count() == len(owners["skill-linux"]) - 1
-            click('.peer[data-point="other-relayipc"]')
-            assert (
-                page.locator(".example.chosen").get_attribute("data-project")
-                == "relayipc"
+            assert page.locator(".example.connected").count() == len(
+                owners["skill-linux"]
             )
-            assert page.locator("#inspector").is_hidden()
-            click("#back")
-            assert (
-                page.locator(".tech.chosen").get_attribute("data-point")
-                == "skill-linux"
+            click('.example[data-project="relayipc"]')
+            assert page.locator(".course.chosen").count() == 2
+            assert page.locator(".tech.joint[data-point=skill-linux]").count() == 1
+            assert page.locator('.example.joint[data-project="atlasfs"]').count() == 1
+            assert page.locator(".term").count() == sum(
+                len(COURSES[k]["topics"]) for k in ("cs1332", "cs2110")
             )
-            assert page.locator("#road").evaluate(
+            assert first.evaluate("el=>el.isConnected")
+            assert page.locator(".treeView").evaluate(
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
-            click(".course.chosen")
+            click('.course[data-point="math1554"]')
+            assert page.locator(".course.chosen").count() == 3
+            click('.course[data-point="cs2110"]')
+            assert page.locator(".course.chosen").count() == 2
+            assert page.locator(".course.chosen[data-point=cs1332]").count()
+            click("#back")
+            assert page.locator(".course.chosen").count() == 3
+            page.reload(wait_until="load", timeout=45000)
+            page.locator(".term").first.wait_for()
+            assert page.locator(".course.chosen").count() == 3
+            click('#pathbar a[href="#tree"]')
             assert page.locator(".constellation").is_visible()
+            assert not page.locator(".course.chosen").count()
+        print(
+            "Simultaneous expansion, deduplication, independent collapse, history and reload passed"
+        )
         page.set_viewport_size(dict(width=1440, height=900))
         reached = set()
         for id, c in COURSES.items():
             go(id)
+            assert page.locator(".term").count() == len(c["topics"])
             assert set(
                 page.locator(".example").evaluate_all(
                     "as=>as.map(a=>a.dataset.project)"
@@ -234,7 +277,7 @@ def verify_browser(url, preview=False):
         page.keyboard.type("CS 2051")
         page.keyboard.press("Enter")
         frame()
-        assert page.locator(".course.chosen small").inner_text() == "CS 2051"
+        assert page.locator(".course.chosen small").text_content() == "CS 2051"
         click('#pathbar a[href="#network"]')
         print(
             len(COURSES),
