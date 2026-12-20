@@ -4,6 +4,7 @@ import argparse, json, html, re
 from pathlib import Path
 from catalog import (
     BRANCHES,
+    NEW,
     ITEMS,
     ACCOUNT,
     NAME,
@@ -19,6 +20,8 @@ from catalog import (
     BIO,
 )
 
+from curriculum import PATHS, COURSES
+
 TOOL = Path(__file__).resolve().parent
 ROOT = TOOL.parent
 DOCS = ROOT / "docs"
@@ -30,9 +33,13 @@ def verify():
     ids = (
         list(ITEMS)
         + [b["id"] for b in BRANCHES]
-        + ["work", "tree", "about", "favorites", "skill-index"]
+        + ["work", "tree", "about", "favorites", "skill-index", "network"]
+        + list(COURSES)
     )
     assert len(ids) == len(set(ids))
+    examples = {k for c in COURSES.values() for k in c["examples"]}
+    assert examples | {"club"} == set(ITEMS)
+
     for b in BRANCHES:
         assert b["items"]
         for i in b["items"]:
@@ -46,6 +53,7 @@ def verify():
 def page():
     data = dict(
         branches=BRANCHES,
+        paths=PATHS,
         github=GH,
         linkedin=LINKEDIN,
         pdf=PDF,
@@ -63,6 +71,11 @@ def page():
         return f'<a href="#{key}">{html.escape(ITEMS[key]["short"])}</a>'
 
     intro += '<p><a href="#work">Project index</a> · <a href="#skill-index">Skill index</a></p><section id="work">'
+    for path in PATHS:
+        intro += f'<h2>{html.escape(path["title"])}</h2>'
+        for course in path["courses"]:
+            examples = " · ".join(project_link(key) for key in course["examples"])
+            intro += f'<section id="{course["id"]}"><h3>{course["code"]} · {html.escape(course["title"])}</h3><p>{html.escape(course["idea"])}</p>{examples}</section>'
     for b in BRANCHES:
         intro += f'<h2 id="{b["id"]}">{html.escape(b["title"])}</h2>'
         for i in b["items"]:
@@ -73,7 +86,9 @@ def page():
             tags = []
             for skill in i["skills"]:
                 key = "skill-" + re.sub(
-                    "[^a-z0-9]+", "-", skill.lower().replace("+", "-plus")
+                    "[^a-z0-9]+",
+                    "-",
+                    skill.lower().replace("+", "-plus").replace("#", "-sharp"),
                 ).rstrip("-")
                 entry = skills.setdefault(key, (skill, []))
                 assert entry[0] == skill
@@ -94,19 +109,36 @@ def page():
     (DOCS / ".nojekyll").touch()
 
 
-def profile(path):
+def profile(path=None):
     def li(key, title=None):
         return f'[{title or ITEMS[key]["title"]}]({WEB}#{key})'
 
+    from hashlib import sha256
+
+    version = sha256((DOCS / "index.html").read_bytes()).hexdigest()[:12]
     lead = f"""# {NAME}
 
 {BIO}
 
 [**Open the interactive skill tree**]({WEB}) · [Projects]({WEB}#work) · [Skills]({WEB}#skill-index) · [Résumé (PDF)]({WEB}{PDF}) · [LinkedIn]({LINKEDIN})
 
-[![Explore the links between my projects, research, teaching and skills]({WEB}preview.png?v=network1)]({WEB})
+[![Follow my work from programming foundations into systems, AI, modeling and media]({WEB}preview.png?v={version})]({WEB})
 
-Follow a skill across projects. [Simulation]({WEB}#skill-simulation) connects my work on quantum diagnostics, radar and zebrafish propulsion. [C++]({WEB}#skill-c-plus-plus) connects my compiler, distributed file system and math animation editor.
+I grouped my work by concepts from [Georgia Tech’s CS curriculum](https://catalog.gatech.edu/programs/computer-science-bs/). These are examples of where I use the ideas, independent of my course history.
+
+| Path | Concepts and examples |
+| --- | --- |
+| Systems | [Computer organization]({WEB}#cs2110) → [Systems and networks]({WEB}#cs2200) → [Operating systems]({WEB}#cs3210) |
+| AI | [Search and reasoning]({WEB}#cs3600) → [Machine learning]({WEB}#cs4641) → [Deep learning]({WEB}#cs4644) |
+| Modeling | [Linear algebra]({WEB}#math1554) → [Computational models]({WEB}#cx4140) → [Simulation]({WEB}#cx4230) |
+| Media | [Software design]({WEB}#cs2340) → [Computer graphics]({WEB}#cs3451) → [Data visualization]({WEB}#cs4460) |
+"""
+    if NEW:
+        lead += "\n## New public projects\n\n"
+        for project in NEW[:5]:
+            lead += f'- {li(project["id"])} · {", ".join(project["skills"][:3])} · [Repository]({project["links"][0][1]})\n'
+    lead += """
+
 
 ## Selected work
 
@@ -130,6 +162,9 @@ A. Goyal, D. Iliev and R. Guardado. [{PAPER_TITLE}]({PAPER}). *IEEE Underwater T
 
 [More about me]({WEB}#about) · [Portfolio source]({GH}/{ACCOUNT}.github.io)
 """
+    (DOCS / "github-profile.md").write_text(lead)
+    if path is None:
+        return
     assert path.is_dir() and path.name in ("profile", ACCOUNT)
     (path / "README.md").write_text(lead)
     d = path / "docs"
@@ -155,5 +190,4 @@ if __name__ == "__main__":
         from resume import build
 
         build(DOCS)
-    if args.profile:
-        profile(args.profile.resolve())
+    profile(args.profile.resolve() if args.profile else None)

@@ -40,7 +40,7 @@ def item(key, short, title, role, time, skills, summary, body, related, links=()
 
 def branch(key, title, color, icon, intro, *projects):
     return dict(
-        id=key, title=title, color=color, icon=icon, intro=intro, items=projects
+        id=key, title=title, color=color, icon=icon, intro=intro, items=list(projects)
     )
 
 
@@ -404,3 +404,60 @@ BRANCHES = [
     ),
 ]
 ITEMS = {i["id"]: i for b in BRANCHES for i in b["items"]}
+
+# A stable repository number survives renames. New public builds are separate
+# from the hand-written experience entries above.
+from discover import MANAGED, SNAPSHOT, TOPICS
+import json
+
+PUBLIC = json.loads(SNAPSHOT.read_text())
+NEW = []
+public_by_id = {r["id"]: r for r in PUBLIC}
+for number, key in MANAGED.items():
+    old = next(u for label, u in ITEMS[key]["links"] if label == "Repository")
+    if number not in public_by_id:
+        ITEMS[key]["links"] = [
+            (label, u) for label, u in ITEMS[key]["links"] if not u.startswith(old)
+        ]
+        continue
+    new = GH + "/" + public_by_id[number]["name"]
+    ITEMS[key]["links"] = [
+        (label, u.replace(old, new)) for label, u in ITEMS[key]["links"]
+    ]
+for repo in PUBLIC:
+    if repo["id"] in MANAGED:
+        continue
+    name = repo["name"]
+    lang = repo["language"]
+    signals = [TOPICS[t] for t in repo["topics"]]
+    field, concept, _ = signals[0] if signals else ("tools", "cs1301", "Programming")
+    skills = list(
+        dict.fromkeys(([lang] if lang else []) + [s[2] for s in signals])
+    ) or ["Programming"]
+    key = "repo-" + str(repo["id"])
+    label = name if len(name) <= 23 else name[:20] + "…"
+    project = item(
+        key,
+        label,
+        name,
+        "Public GitHub project",
+        repo["date"],
+        "|".join(skills),
+        (
+            "Primary language on GitHub is " + lang + "."
+            if lang
+            else "Public project on GitHub."
+        ),
+        (
+            "Topics include " + ", ".join(dict.fromkeys(s[2] for s in signals)) + "."
+            if signals
+            else "Open the repository for the code and project details."
+        ),
+        "",
+        [("Repository", GH + "/" + name)],
+    )
+    project["course"] = concept
+    project["auto"] = True
+    next(b for b in BRANCHES if b["id"] == field)["items"].append(project)
+    ITEMS[key] = project
+    NEW.append(project)

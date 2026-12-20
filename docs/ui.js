@@ -1,4 +1,4 @@
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=network1";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=paths1";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -9,6 +9,7 @@ const app = $("#app"),
   find = $("#find");
 const {
   branches,
+  paths,
   github,
   linkedin,
   pdf,
@@ -19,6 +20,13 @@ const {
   paper,
   paperTitle,
 } = JSON.parse($("#catalog").textContent);
+const courses = new Map(
+  paths.flatMap((p, track) =>
+    p.courses.map((c, index) => [c.id, { ...c, path: p, index, track }]),
+  ),
+);
+const conceptsFor = (id) =>
+  [...courses.values()].filter((c) => Object.hasOwn(c.examples, id));
 const projects = branches.flatMap((b) => b.items);
 const fields = new Map(branches.map((b) => [b.id, b]));
 const items = new Map(projects.map((i) => [i.id, i]));
@@ -61,6 +69,7 @@ const pictures = {
   shadowboxing: 21,
   bloomberg: 19,
 };
+for (const project of projects) pictures[project.id] ??= 11;
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -110,6 +119,7 @@ let current = "",
   graph;
 const labels = {
   tree: "Skill tree",
+  network: "All connections",
   work: "Project index",
   "skill-index": "Skill index",
   about: "About me",
@@ -118,7 +128,10 @@ const labels = {
 const title = (id) =>
   Object.hasOwn(labels, id)
     ? labels[id]
-    : fields.get(id)?.title || items.get(id)?.title || skills.get(id)?.name;
+    : courses.get(id)?.title ||
+      fields.get(id)?.title ||
+      items.get(id)?.title ||
+      skills.get(id)?.name;
 const navrow = (url, name, n, count = "") =>
   link(
     url,
@@ -141,16 +154,17 @@ function menu() {
     group(
       "My portfolio",
       navrow("#tree", "Skill tree", 20) +
+        navrow("#network", "All connections", 36) +
         navrow("#work", "Project index", 3, projects.length) +
         navrow("#skill-index", "Skill index", 10, skills.size) +
         navrow("#favorites", "Favorites", 6, stars.size) +
         navrow("#about", "About me", 13),
     ) +
     group(
-      "Fields",
-      branches
-        .map((b) => navrow("#" + b.id, b.title, folder[b.id], b.items.length))
-        .join(""),
+      "Course paths",
+      paths
+        .map((p) => navrow("#" + p.courses[0].id, p.title, p.icon))
+        .join("") + navrow("#club", "Leadership", 13),
     ) +
     group(
       "Links",
@@ -241,6 +255,9 @@ function showField(b) {
 }
 function showItem(i, b) {
   const tags = i.skills.map((s) => route(skillID(s), esc(s))).join(" · ");
+  const conceptLinks = conceptsFor(i.id)
+    .map((c) => route(c.id, esc(c.title)))
+    .join(" · ");
   const sources = i.links
     .map(([name, url], n) =>
       link(url, esc(name), "command" + (!n ? " primary" : "")),
@@ -257,12 +274,17 @@ function showItem(i, b) {
       esc(i.summary) +
       "</p><p>" +
       esc(i.body) +
-      '</p><div class="skills"><b>Skills</b> &nbsp;' +
+      "</p>" +
+      (conceptLinks
+        ? '<div class="skills"><b>Concepts</b> &nbsp;' + conceptLinks + "</div>"
+        : "") +
+      '<div class="skills tags"><b>Skills</b> &nbsp;' +
       tags +
       '</div><div class="actions">' +
       sources +
       favorite(i) +
-      '</div><hr><div class="related"><b>Related work</b>' +
+      '</div><hr><div class="related">' +
+      (network.related.get(i.id).length ? "<b>Related work</b>" : "") +
       network.related
         .get(i.id)
         .map((id) => route(id, esc(items.get(id).short)))
@@ -274,6 +296,13 @@ function showItem(i, b) {
   );
 }
 function showSkill(skill) {
+  const courses = new Map(
+    paths.flatMap((p, track) =>
+      p.courses.map((c, index) => [c.id, { ...c, path: p, index, track }]),
+    ),
+  );
+  const conceptsFor = (id) =>
+    [...courses.values()].filter((c) => Object.hasOwn(c.examples, id));
   const projects = skill.projects.map((id) => items.get(id));
   const n = projects.length;
   panel(
@@ -358,23 +387,32 @@ function skillIndex() {
 function indexView() {
   const fav = current === "favorites";
   const q = find.value.trim().toLowerCase();
+  const foundCourses =
+    q && !fav
+      ? [...courses.values()].filter((c) =>
+          (c.title + " " + c.code + " " + c.id + " " + c.path.title)
+            .toLowerCase()
+            .includes(q),
+        )
+      : [];
   let rows = projects.filter(
     (i) =>
       (!fav || stars.has(i.id)) &&
       (!fieldFilter || parent.get(i.id).id === fieldFilter) &&
-      [
-        i.title,
-        i.short,
-        i.role,
-        i.summary,
-        i.body,
-        i.time,
-        parent.get(i.id).title,
-        ...i.skills,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+      (foundCourses.some((c) => Object.hasOwn(c.examples, i.id)) ||
+        [
+          i.title,
+          i.short,
+          i.role,
+          i.summary,
+          i.body,
+          i.time,
+          parent.get(i.id).title,
+          ...i.skills,
+        ]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)),
   );
   if (ordering === "title") rows.sort((a, b) => a.title.localeCompare(b.title));
   const matches =
@@ -405,6 +443,13 @@ function indexView() {
     " of " +
     projects.length +
     "</span></div>" +
+    (foundCourses.length
+      ? '<div class="matches"><b>Concepts</b> &nbsp;' +
+        foundCourses
+          .map((c) => route(c.id, c.code + " · " + esc(c.title), "textlink"))
+          .join(" &nbsp; ") +
+        "</div>"
+      : "") +
     (matches.length
       ? '<div class="matches"><b>Skills</b> &nbsp;' +
         matches
@@ -459,6 +504,114 @@ function indexView() {
   };
   updateStatus(rows.length + " " + (rows.length === 1 ? "item" : "items"), 3);
 }
+function courseButton(c, core = false) {
+  const ids = Object.keys(c.examples);
+  const sample = items.get(ids[0]).short;
+  const note = core
+    ? ""
+    : "<small>" +
+      esc(sample) +
+      (ids.length > 1 ? " +" + (ids.length - 1) : "") +
+      "</small>";
+  return route(
+    c.id,
+    icon(c.icon, core ? 26 : 23) +
+      "<span><em>" +
+      c.code +
+      "</em><strong>" +
+      esc(c.title) +
+      "</strong>" +
+      note +
+      "</span>",
+    "course",
+  );
+}
+function showCourses(course) {
+  const road = $("#road");
+  road.scrollTop = 0;
+  if (!course) {
+    road.innerHTML =
+      '<div class="roadmap"><div class="foundation"><h3>CS foundations</h3><div class="basics">' +
+      paths[0].courses.map((c) => courseButton(c, true)).join("") +
+      '</div></div><div class="trunk" aria-hidden="true"></div><div class="tracks">' +
+      paths
+        .slice(1)
+        .map(
+          (p) =>
+            '<section class="track" style="--tint:' +
+            p.color +
+            '"><h3>' +
+            icon(p.icon, 27) +
+            esc(p.title) +
+            '</h3><div class="trail">' +
+            p.courses.map((c) => courseButton(c)).join("") +
+            "</div></section>",
+        )
+        .join("") +
+      "</div></div>";
+    updateStatus("Select a concept to see how I used it.", 20);
+    for (const a of road.querySelectorAll(".course")) {
+      const c = courses.get(a.hash.slice(1));
+      a.onfocus = a.onmouseenter = () => updateStatus(c.idea, c.icon);
+      a.onblur = a.onmouseleave = () =>
+        updateStatus("Select a concept to see how I used it.", 20);
+    }
+    return;
+  }
+  const { path, index } = course;
+  const next = path.courses[index + 1];
+  const row = (c, j) =>
+    route(
+      c.id,
+      "<span>" + c.code + "</span>" + esc(c.title),
+      "lessonLink" + (index === j ? " here" : ""),
+    );
+  const entries = Object.entries(course.examples).sort(
+    ([a], [b]) => Number(!!items.get(b).auto) - Number(!!items.get(a).auto),
+  );
+  const examples = entries
+    .map(([id, example]) =>
+      route(
+        id,
+        icon(pictures[id] ?? 11, 25) +
+          "<span><strong>" +
+          esc(items.get(id).title) +
+          "</strong><small>" +
+          esc(example) +
+          "</small></span><b>›</b>",
+        "example",
+      ),
+    )
+    .join("");
+  road.innerHTML =
+    '<div class="lessonBody" style="--tint:' +
+    path.color +
+    '"><div class="lessonNav">' +
+    route("tree", "‹ All paths", "return") +
+    "<h3>" +
+    icon(path.icon, 26) +
+    esc(path.title) +
+    "</h3>" +
+    path.courses.map(row).join("") +
+    '</div><div class="lessonPage classic"><div class="titlebar"><span class="mark">JS</span><h2>' +
+    course.code +
+    '</h2><button class="close" aria-label="Back to paths">×</button></div><div class="paper">' +
+    "<h3>" +
+    esc(course.title) +
+    "</h3><p>" +
+    esc(course.idea) +
+    '</p><hr><b>Where I used it</b><div class="examples">' +
+    examples +
+    "</div><hr>" +
+    '<div class="progression">' +
+    link(path.source, "Georgia Tech guide") +
+    (next
+      ? route(next.id, "Next · " + esc(next.title) + " ›")
+      : route("tree", "Choose another path ›")) +
+    "</div></div></div></div>";
+  updateStatus(course.code + " · " + course.title, course.icon);
+}
+
 function render(searching = false) {
   const [slug, params = ""] = location.hash.slice(1).split("?");
   current = title(slug) ? slug : "tree";
@@ -466,7 +619,17 @@ function render(searching = false) {
     b = fields.get(current) || parent.get(current);
   const list =
     current === "work" || current === "favorites" || current === "skill-index";
-  const detail = !list && current !== "tree";
+  const course = courses.get(current);
+  const map = current === "tree" || !!course;
+  const detail = !list && !map && current !== "network";
+  if (!map) $("#road").replaceChildren();
+  $("#road").hidden = !map;
+  $("#plot").hidden = map;
+  $("#controls").hidden = map;
+  $("#pathbar").hidden = !map;
+  $("#stage").classList.toggle("lesson", !!course);
+  $("#stage").classList.toggle("overview", current === "tree");
+
   if (!searching) {
     find.value = new URLSearchParams(params).get("q") || "";
     fieldFilter = "";
@@ -485,7 +648,16 @@ function render(searching = false) {
   for (const a of $$(".nav"))
     a.classList.toggle(
       "sel",
-      a.hash === "#" + (b?.id || (skills.has(current) ? "tree" : current)),
+      a.hash ===
+        "#" +
+          (course?.path.courses[0].id ||
+            (current === "club"
+              ? "club"
+              : b
+                ? "work"
+                : skills.has(current)
+                  ? "skill-index"
+                  : current)),
     );
   const path = [
     "tree",
@@ -508,10 +680,14 @@ function render(searching = false) {
   listing.hidden = !list;
   inspector.hidden = !detail;
   stage.classList.toggle("detail", detail);
-  $("#all").hidden = !detail;
+  $("#all").hidden = false;
   $("#applet .titlebar h2").textContent = detail
     ? "Skill tree  /  " + title(current)
-    : "Skill tree";
+    : course
+      ? "Skill tree  /  " + course.path.title
+      : current === "network"
+        ? "All connections"
+        : "Skill tree  /  Course paths";
   $("main").scrollTop = 0;
   if (list) {
     inspector.replaceChildren();
@@ -520,6 +696,11 @@ function render(searching = false) {
     return;
   }
   listing.replaceChildren();
+  if (map) {
+    inspector.replaceChildren();
+    showCourses(course);
+    return;
+  }
   if (item) showItem(item, b);
   else if (b) showField(b);
   else if (skills.has(current)) showSkill(skills.get(current));
@@ -560,7 +741,9 @@ app.addEventListener("click", (e) => {
     if (e.detail === 0) {
       const target = inspector.hidden
         ? listing.hidden
-          ? $("#plot")
+          ? $("#road").hidden
+            ? $("#plot")
+            : $("#road a")
           : ($("#field") ?? $("#listing .fielditem"))
         : $(".paper");
       target.focus({ preventScroll: true });
@@ -604,11 +787,16 @@ $("#menu").onclick = () => drawer(!app.classList.contains("drawer"));
 $("#veil").onclick = () => drawer(false);
 $("#expand").onclick = () => maximize(!app.classList.contains("max"));
 $("#refresh").onclick = () => {
-  graph.reset();
+  if (!$("#plot").hidden) graph.reset();
   render();
 };
 $("#back").onclick = () => history.back();
 $("#forward").onclick = () => history.forward();
+$("#sources").onclick = () => $("#guide").showModal();
+$("#guide button").onclick = () => $("#guide").close();
+$("#references").innerHTML = paths
+  .map((p) => link(p.source, esc(p.title)))
+  .join("<br>");
 $("#help").onclick = () => $("#tips").showModal();
 $("#ok").onclick = $("#dismiss").onclick = () => $("#tips").close();
 find.oninput = onSearch;
@@ -617,6 +805,16 @@ find.onkeydown = (e) => {
     const match = [...skills.values()].find(
       (s) => s.name.toLowerCase() === find.value.trim().toLowerCase(),
     );
+    const course = [...courses.values()].find((c) =>
+      [c.id, c.code.toLowerCase(), c.title.toLowerCase()].includes(
+        find.value.trim().toLowerCase(),
+      ),
+    );
+    if (course && current === "work") {
+      go("#" + course.id);
+      $("#road a").focus({ preventScroll: true });
+      return;
+    }
     if (match && current === "work") {
       go("#" + match.id);
       $(".paper").focus({ preventScroll: true });
@@ -624,7 +822,8 @@ find.onkeydown = (e) => {
   }
 };
 document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.altKey || e.metaKey || $("#tips").open) return;
+  if (e.ctrlKey || e.altKey || e.metaKey || $("#tips").open || $("#guide").open)
+    return;
   if (e.key === "Escape") {
     e.preventDefault();
     escape();

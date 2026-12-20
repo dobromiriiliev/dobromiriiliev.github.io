@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 from pypdf import PdfReader
 from playwright.sync_api import sync_playwright
+from curriculum import COURSES
 from catalog import BRANCHES, ITEMS, WEB, PDF
 
 docs = Path(__file__).resolve().parents[1] / "docs"
@@ -23,7 +24,7 @@ def verify_pdf():
     assert "Dobromir Iliev" in page.extract_text()
     links = [a.get_object()["/A"]["/URI"] for a in page["/Annots"]]
     ids = [u.split("#")[1] for u in links if u.startswith(WEB + "#")]
-    assert set(ids) <= ITEMS.keys() and len(ids) >= 12
+    assert set(ids) <= ITEMS.keys() | {"work"} and len(ids) >= 12
     print(
         "One page with",
         len(links),
@@ -50,7 +51,7 @@ def verify_browser(url, preview=False):
         )
         page.goto(url, wait_until="load", timeout=60000)
         page.evaluate("document.fonts.ready")
-        page.locator(".node").first.wait_for()
+        page.locator(".course").first.wait_for()
 
         def frame():
             page.evaluate(
@@ -72,7 +73,7 @@ def verify_browser(url, preview=False):
                  const r=a.getBoundingClientRect(), s=document.querySelector('#stage').getBoundingClientRect()
                  const x=r.x+r.width*.5,y=r.y+r.height*.5
                  return x<s.left||x>s.right||y<s.top||y>s.bottom||document.elementFromPoint(x,y)?.closest('.node')!==a
-            }).map(a=>a.hash)"""
+            }).map(a=>{const r=a.getBoundingClientRect();return a.hash+" under "+document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest("a")?.hash})"""
             )
             assert not bad, (page.viewport_size, bad)
             assert page.evaluate(
@@ -86,7 +87,9 @@ def verify_browser(url, preview=False):
 
         def skill_id(name):
             return "skill-" + re.sub(
-                r"[^a-z0-9]+", "-", name.lower().replace("+", "-plus")
+                r"[^a-z0-9]+",
+                "-",
+                name.lower().replace("+", "-plus").replace("#", "-sharp"),
             ).rstrip("-")
 
         owners = {}
@@ -155,14 +158,56 @@ def verify_browser(url, preview=False):
             ), slug
 
         frame()
+        if preview:
+            page.screenshot(path=docs / "preview.png")
+        assert page.locator(".course").count() == len(COURSES)
+        assert page.locator(".track").count() == 4
+        assert not page.locator("#plot").is_visible()
+        click("#sources")
+        assert page.locator("#references a").count() == 5
+        page.keyboard.press("Escape")
+        for width, height in [
+            (1440, 900),
+            (1280, 720),
+            (1024, 720),
+            (390, 844),
+            (320, 640),
+        ]:
+            page.set_viewport_size(dict(width=width, height=height))
+            frame()
+            assert page.locator("#road").evaluate(
+                "el=>el.scrollWidth<=el.clientWidth+1"
+            )
+            click('.course[href="#cs2200"]')
+            click('.example[href="#atlasfs"]')
+            detail("atlasfs")
+            click('#inspector a[href="#cs2200"]')
+            click(".progression a:last-child")
+            assert page.locator(".lessonPage .titlebar h2").inner_text() == "CS 3210"
+            click(".close")
+        for id, c in COURSES.items():
+            go(id)
+            assert set(
+                page.locator(".example").evaluate_all("as=>as.map(a=>a.hash.slice(1))")
+            ) == set(c["examples"])
+        go("tree")
+        page.keyboard.press("/")
+        page.keyboard.type("CS 4641")
+        page.keyboard.press("Enter")
+        frame()
+        assert page.locator(".lessonPage .titlebar h2").inner_text() == "CS 4641"
+        click('#pathbar a[href="#network"]')
+        print(
+            "Course paths, projects, backward links, sources and course search passed"
+        )
         verify_graph()
         assert page.locator(".node.project").count() == len(ITEMS)
         assert page.locator(".node.field").count() == len(BRANCHES)
         assert page.locator("a.resume").get_attribute("href") == PDF or url.startswith(
             "file:"
         )
-        if preview:
-            page.screenshot(path=docs / "preview.png")
+
+        page.mouse.move(2, 2)
         for w, h in [
             (1440, 900),
             (1366, 768),
@@ -214,9 +259,7 @@ def verify_browser(url, preview=False):
                         slug,
                         label,
                     )
-                assert page.locator("#inspector .skills a").count() == len(
-                    item["skills"]
-                )
+                assert page.locator("#inspector .tags a").count() == len(item["skills"])
                 assert page.locator("#inspector .related a").count() == len(
                     related(slug)
                 )
@@ -229,8 +272,9 @@ def verify_browser(url, preview=False):
         click("#clear")
         assert page.locator("#recent a").count() == 0
         click(".close")
+        go("network")
         click(node("qscope"))
-        click(".skills a")
+        click(".tags a")
         assert page.locator("#detailTitle").inner_text() == "Qiskit"
         assert graph_keys() >= set(["qscope", "skill-qiskit"])
         click("#all")
@@ -250,10 +294,10 @@ def verify_browser(url, preview=False):
         page.select_option("#field", "tools")
         assert page.locator("tbody tr").count() == len(BRANCHES[3]["items"])
         page.select_option("#order", "title")
-        assert page.locator("tbody tr a").first.inner_text() == "Dobi Central"
+        assert page.locator('#listing .fielditem[href="#central"]').count() == 1
         click('a.nav[href="#skill-index"]')
         assert page.locator(".allSkills tbody tr").count() == len(owners)
-        click(".allSkills .fielditem")
+        click('.allSkills .fielditem[href="#skill-python"]')
         assert page.locator("#detailTitle").inner_text() == "Python"
         for slug, projects in owners.items():
             go(slug)
@@ -271,7 +315,7 @@ def verify_browser(url, preview=False):
             if len(projects) > 1:
                 assert keys == projects | {slug}
         print("All", len(owners), "skills and their project lists match the catalog")
-        go("tree")
+        go("network")
         page.mouse.move(2, 2)
         frame()
         for key in [
@@ -300,11 +344,13 @@ def verify_browser(url, preview=False):
         click("#back")
         assert page.locator("#detailTitle").inner_text() == "Retrieval"
         click("#all")
+        go("network")
         for field in BRANCHES:
             click(node(field["id"]))
             assert page.locator(".file").count() == len(field["items"])
             assert {p["id"] for p in field["items"]} < graph_keys()
             click(".close")
+            go("network")
         click("#skills")
         assert not graph_keys() & set(owners)
         click("#related")

@@ -5,6 +5,7 @@ export const skillID = (name) =>
   name
     .toLowerCase()
     .replaceAll("+", "-plus")
+    .replaceAll("#", "-sharp")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
 export function buildNetwork(branches) {
@@ -219,7 +220,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     a.innerHTML =
       n.kind === "skill"
         ? '<i class="gem"></i>'
-        : icon(folder[n.id] ?? pictures[n.id]);
+        : icon(folder[n.id] ?? pictures[n.id] ?? 11);
     n.label = document.createElement("span");
     n.label.className = "caption";
     n.label.textContent = n.name;
@@ -344,11 +345,38 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
     }
     let placed = [];
     if (!center) {
-      for (const n of visible.filter((n) => n.kind !== "skill")) {
+      for (const n of visible.filter(
+        (n) => n.kind !== "skill" && anchors[n.id],
+      )) {
         const [u, v] = anchors[n.id] ?? anchors[n.field];
         const margin = 8;
         n.x = margin + (w - 2 * margin) * (portrait ? v / 500 : u / 1000);
         n.y = 6 + (h - 20) * (portrait ? u / 1000 : v / 500);
+        placed.push(n);
+      }
+      // Fit newly discovered projects near their folder without stacking them.
+      for (const n of visible.filter(
+        (x) => x.kind === "project" && !anchors[x.id],
+      )) {
+        const origin = nodes.get(n.field);
+        let best = -Infinity,
+          choice;
+        for (let j = 0; j < 190; j++) {
+          const theta = seed(n.id) * tau + j * 2.4,
+            radius = (0.09 + 0.037 * Math.sqrt(j)) * Math.min(w, h);
+          const x = clamp(origin.x + Math.cos(theta) * radius, 25, w - 25);
+          const y = clamp(origin.y + Math.sin(theta) * radius, 25, h - 30);
+          const gap = Math.min(
+            ...placed.map((p) => Math.hypot(x - p.x, y - p.y)),
+            Math.hypot(x - w * 0.516, y - h * 0.49),
+          );
+          const weight = gap - radius * 0.16;
+          if (weight > best) {
+            best = weight;
+            choice = { x, y };
+          }
+        }
+        Object.assign(n, choice);
         placed.push(n);
       }
     } else {
@@ -448,8 +476,7 @@ export function makeGraph(network, { icon, folder, pictures, status }) {
       const { sx: x, sy: y, r } = n;
       if (x < 0 || x > w || y < 0 || y > h) continue;
       const near = hover?.adj.has(n);
-      if (!hover || near || hover === n)
-        reserved.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]);
+      reserved.push([x - r - 2, y - r - 2, x + r + 2, y + r + 2]);
       let rank =
         n === hover
           ? 10

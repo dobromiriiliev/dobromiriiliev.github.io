@@ -9,6 +9,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
 from catalog import (
     ITEMS,
+    NEW,
     GH,
     WEB,
     NAME,
@@ -80,7 +81,7 @@ def build(target):
         end = txt(s.upper(), y, 10.9, "Heading", teal)
         c.setStrokeColor(HexColor("#a7c9c9"))
         c.setLineWidth(0.55)
-        c.line(end + 10, y + 3.4, right, y + 3.4)
+        c.line(end + 10, y + 3.4, 198 if s == "Selected projects" else right, y + 3.4)
         y -= 1
 
     def title(s, role, date, key=None):
@@ -147,6 +148,27 @@ def build(target):
         "Automated six scientific workflows in Python and Bash, cutting manual processing time by about 40%.",
     )
     section("Selected projects")
+    newest = NEW[0] if NEW else ITEMS["qscope"]
+    latest = newest["title"]
+    suffix = f"All {len(ITEMS)} projects and roles"
+    sx = right - pdfmetrics.stringWidth(suffix, "Bold", 9.4)
+    txt(suffix, y + 1, 9.4, "Bold", teal, sx, WEB + "#work")
+    while (
+        pdfmetrics.stringWidth("Latest public project   " + latest, "Text", 9.4)
+        > sx - 226
+    ):
+        latest = latest[:-2] + "…"
+    label = "Latest public project   " + latest
+    txt(
+        label,
+        y + 1,
+        9.4,
+        "Text",
+        ink,
+        sx - 15 - pdfmetrics.stringWidth(label, "Text", 9.4),
+        WEB + "#" + newest["id"],
+        limit=sx - 5,
+    )
     title(
         "Q-Scope", "Georgia Tech Quantum Hackathon winner", "Python, Qiskit", "qscope"
     )

@@ -6,6 +6,30 @@
 
 The desktop comes from my Dobi Central app. Its original pixel art frames a 3D skill tree inspired by the Web 2003 scenes in my Soundings Math editor. The idea of exploring related projects through a graph came from [Anish Goyal’s mindmap](https://anishgoyal.com/graph/).
 
+## Course paths
+
+The first screen is a reading guide inspired by the [Georgia Tech CS curriculum](https://catalog.gatech.edu/programs/computer-science-bs/). I start with programming, objects, data structures, discrete math and algorithms. Four paths show where I use those ideas.
+
+* [Systems and Architecture](https://www.cc.gatech.edu/academics/threads/systems-architecture) connects computer organization with networks and operating systems.
+* [Artificial Intelligence](https://www.cc.gatech.edu/academics/threads/intelligence) connects search and reasoning with machine learning and deep learning.
+* [Modeling and Simulation](https://catalog.gatech.edu/programs/modeling-simulation-systems-architecture-computer-science-bs/) connects linear algebra with computational models and simulation.
+* [Media](https://www.cc.gatech.edu/academics/threads/media) connects software design with graphics and data visualization.
+
+The course numbers identify related subjects. These paths describe my projects, without making claims about my transcript or formal prerequisites. Select a concept to read worked examples, or [open the network](https://dobromiriiliev.github.io/#network) to explore shared skills across paths.
+
+## Automatic publishing
+
+The [catalog workflow](.github/workflows/portfolio.yml) checks public repositories hourly at minute 13. It includes original, nonempty, active public projects owned by this account. It skips forks, the portfolio infrastructure and repositories with the `portfolio-hide` topic. Add that topic before making a repository public to exclude it from the first scan. Public names and links can persist in Git history even after removal from the current pages.
+
+The importer uses the repository number, public name, creation date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to CS 4641 and `simulation` to CX 4230. Without a recognized topic a project goes into Programming. New discoveries update the course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
+
+The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/main/.github/workflows/profile.yml) checks the deployed profile against the site repository hourly at minute 38. Each workflow writes only to its own repository. The site explicitly requests a [Pages build](https://docs.github.com/en/rest/pages/pages#request-a-github-pages-build) after a generated commit. Both workflows support manual runs. GitHub may delay schedules and [disable them after 60 days without repository activity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
+
+For a local rebuild, run `python tools/discover.py` before `python tools/build.py` to refresh the public inventory. Use `python tools/test_sync.py` to check automatic addition, renames, removals and privacy rules in a temporary copy. The paths, concept explanations and examples live in [curriculum.py](tools/curriculum.py).
+
+## Full network
+
+
 Open a field to see its projects and skills. Hover over any icon to trace the connections, then select a project to read what I built. Choose a skill such as [simulation](https://dobromiriiliev.github.io/#skill-simulation) to see where else I used it. The [skill index](https://dobromiriiliev.github.io/#skill-index) lists every skill by name.
 
 Colored folders represent fields. Pixel icons represent projects and roles. Gold diamonds mark skills shared across projects, and small colored dots mark skills used once. Solid lines show field membership and skill use. Dashed lines follow the related work listed for each project.
