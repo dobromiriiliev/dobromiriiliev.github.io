@@ -8,6 +8,8 @@ import sys
 from urllib.request import Request, urlopen
 from urllib.parse import quote
 
+from functools import lru_cache
+from itertools import groupby
 from examples import conversion
 from repo import (
     Project,
@@ -22,6 +24,7 @@ from repo import (
     make_files,
     blob,
     require,
+    esc,
 )
 
 FIXTURE = Project(
@@ -259,12 +262,24 @@ def sample_trace(sources):
                 continue
             if any(not s.isnumeric() or len(s) > 4 for s in labels):
                 continue
+            groups = []
+            for col in ("phase", "stage", "mode"):
+                values = [r.get(col) for r in rows]
+                if all(
+                    isinstance(v, str)
+                    and re.fullmatch("[A-Za-z][A-Za-z _-]{1,21}", v)
+                    and not re.search(SKIP_TEXT, v)
+                    for v in values
+                ):
+                    groups = values
+                    break
             choices.append(
                 {
                     "path": x["path"],
                     "series": key,
                     "axis": "step" if use_step else "sample",
                     "field": field,
+                    "phases": groups,
                     "points": [list(z) for z in zip(labels, vs)],
                 }
             )
@@ -383,6 +398,14 @@ def infer(source, trace, old, feedback):
         return json.loads(json.load(res)["choices"][0]["message"]["content"])
 
 
+def format_value(value):
+    # Preserve the distinction between almost certain and exactly certain.
+    compact = f"{value:.6g}"
+    if float(compact).is_integer() and float(compact) != value:
+        return str(value)
+    return compact
+
+
 def chart_text(item):
     """Always describe exactly the field and samples drawn, including the x axis."""
     field = item["field"].replace("_", " ").strip()
@@ -390,12 +413,100 @@ def chart_text(item):
     points = item["points"]
     start, end = points[0], points[-1]
     title = f"{field[0].upper() + field[1:]} by {xaxis}"
+
     caption = (
-        f"The recorded {field} starts at {start[1]:.6g} ({xaxis} {start[0]}) "
-        f"and ends at {end[1]:.6g} ({xaxis} {end[0]}) in the plotted range."
+        f"The recorded {field} starts at {format_value(start[1])} ({xaxis} {start[0]}) "
+        f"and ends at {format_value(end[1])} ({xaxis} {end[0]}) in the plotted range."
     )
-    alt = f"{title}. " + ", ".join(f"{x} = {v:.5g}" for x, v in points) + "."
+    if item.get("phases") and len(set(item["phases"])) == 2:
+        phase = item["phases"][0]
+        at = next(i for i, v in enumerate(item["phases"]) if v != phase)
+        new = item["phases"][at]
+        if all(x == new for x in item["phases"][at:]):
+            caption = f"The run switches from {phase.lower().replace('_',' ')} to {new.lower().replace('_',' ')} at {xaxis} {points[at][0]}. The gold point marks the last recorded {field} shown."
+    alt = f"{title}. " + ", ".join(f"{x} = {format_value(v)}" for x, v in points) + "."
+    if len(alt) > 310:
+        alt = f"{title}. {caption}"
     return title, caption, alt
+
+
+@lru_cache(maxsize=4)
+def public_description(p):
+    r = api("repositories/" + str(p.number))
+    if (
+        r.get("id") != p.number
+        or r.get("name") != p.name
+        or r.get("visibility") != "public"
+        or r.get("private") is not False
+        or r.get("owner", {}).get("id") != 127112391
+    ):
+        return None
+    line = re.split(r"(?<=[.!?])\s+", (r.get("description") or "").strip())[0]
+    if len(line) < 20 or re.search(SKIP_TEXT, line):
+        return None
+    try:
+        esc(line, 260)
+        esc(p.name, 90)
+        return line
+    except ValueError:
+        return None
+
+
+def checked_example(p, sources, series):
+    """Prefer an example we can reconstruct without estimating any values."""
+    result = conversion(sources)
+    if result:
+        return result
+    choices = []
+    for i, item in enumerate(series):
+        if item["axis"] != "step" or not item.get("phases"):
+            continue
+        groups = [
+            (phase, list(rows))
+            for phase, rows in groupby(
+                zip(item["phases"], item["points"]), key=lambda x: x[0]
+            )
+        ]
+        if len(groups) != 2 or any(len(items) < 2 for phase, items in groups):
+            continue
+        # Prefer the most distinguishable points at the resolution of this chart.
+        points = item["points"]
+        scale = max(abs(x) for _, x in points)
+        count = len({round(100 * x / scale) for _, x in points})
+        if count >= 3:
+            choices.append((count, i, groups))
+    if not choices:
+        return None
+    description = public_description(p)
+    if not description:
+        return None
+    _, index, groups = max(choices, key=lambda c: c[0])
+    item = series[index]
+    title, caption, alt = chart_text(item)
+    field = item["field"].replace("_", " ")
+    source = next(i for i, x in enumerate(sources) if x["path"] == item["path"])
+    record = dict.fromkeys(schema()["properties"], "")
+    record.update(
+        title=p.name,
+        lead=description,
+        source=source,
+        trace=index,
+        evidence='"' + item["field"] + '"',
+        figure_title=title,
+        caption=caption,
+        alt=alt,
+    )
+    if len(record["evidence"]) < 6:
+        return None
+    for key, (phase, group) in zip(("first", "second"), groups):
+        _, (first, x) = group[0]
+        _, (last, y) = group[-1]
+        label = phase.replace("_", " ").capitalize()
+        record[key + "_label"] = label
+        record[key + "_detail"] = (
+            f"From step {first} to step {last}, {field} goes from {format_value(x)} to {format_value(y)}."
+        )
+    return record
 
 
 def assemble(p, record, sources, series):
@@ -424,9 +535,9 @@ def assemble(p, record, sources, series):
     n = record["trace"]
     caption, alt = record["caption"], record["alt"]
     fig = {"title": record["figure_title"]}
-    proof = conversion(sources)
+    proof = checked_example(p, sources, series)
     if proof:
-        require(record == proof, "The conversion must match the checked calculation")
+        require(record == proof, "The example must match its public sources")
     else:
         checked = [
             "lead",
@@ -507,12 +618,16 @@ def output(key):
 def main():
     p = target()
     if not p:
+        print("Skipping a stale or ineligible push.")
         return
     data = context(p)
     if not data:
+        print(
+            "Documentation already present or waiting for usable public source files."
+        )
         return
     files, name, old, sources, series = data
-    checked = conversion(sources)
+    checked = checked_example(p, sources, series)
     if sys.argv[1] == "probe" and not checked:
         output("ready")
         return

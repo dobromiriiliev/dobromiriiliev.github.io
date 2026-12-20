@@ -176,6 +176,35 @@ class Safety(unittest.TestCase):
         self.assertIn("ends at 8", spec["caption"])
         self.assertIn("3 = 6", spec["alt"])
 
+    def test_recorded_phases_use_the_published_measurements(self):
+        data = [
+            {"step": i + 1, "stage": "Rise" if i < 2 else "Fall", "height": n}
+            for i, n in enumerate((1, 4, 3, 1))
+        ]
+        src = [dict(path="results.json", content=json.dumps(data))]
+        series = generate.sample_trace(src)
+        with patch.object(
+            generate,
+            "public_description",
+            return_value="Track the height of a moving object.",
+        ):
+            record = generate.checked_example(PROJ, src, series)
+            spec = generate.assemble(PROJ, record, src, series)
+            self.assertIn("rise to fall at step 3", spec["caption"])
+            self.assertIn("from 3 to 1", spec["details"][1][1])
+            with self.assertRaises(ValueError):
+                generate.assemble(
+                    PROJ, {**record, "first_detail": "Unverified"}, src, series
+                )
+
+    def test_near_one_is_not_certainty(self):
+        measured = 0.999999995726464
+        _, caption, alt = generate.chart_text(
+            {"field": "confidence", "points": [["1", 0.5], ["2", measured]]}
+        )
+        self.assertIn(str(measured), caption)
+        self.assertIn(str(measured), alt)
+
     def test_reproduce_conversion_and_reject_fabricated_intermediates(self):
         src = [
             {

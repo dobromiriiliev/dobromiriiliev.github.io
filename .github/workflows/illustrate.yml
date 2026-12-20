@@ -23,6 +23,9 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools/illustrate
+      - name: Check ownership rules, calculations and publication safeguards
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 -m unittest discover -s tools/illustrate
       - name: Check public ownership, branch and evidence
         id: probe
         env:
