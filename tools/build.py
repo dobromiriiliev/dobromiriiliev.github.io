@@ -140,11 +140,11 @@ def profile(path=None):
 
 I work on molecular spectroscopy and radar simulation at the Georgia Tech Research Institute. I previously interned at [IBM]({WEB}#project-ibm) and [Sandia National Laboratories]({WEB}#project-sandia).
 
-[**Explore my 3D skill tree**]({WEB}#tree) · [Interactive 3D gallery]({WEB}#studio) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
+[**Explore my 3D skill tree**]({WEB}#tree) · [Replay Q-Scope]({WEB}#project-qscope) · [Try AtlasFS]({WEB}#project-atlasfs) · [Skills]({WEB}#tags) · [Course notes]({WEB}#notes)
 
 [![Explore the links between my courses, projects and skills]({WEB}preview.png?v={version})]({WEB}#tree)
 
-Select a node and drag to rotate around it. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
+Select a project to try its 3D demo alongside the tree. Drag either view to rotate it. Follow the [Data structures and Architecture branches]({WEB}#cs1332?open=cs2110&projects=helix,atlasfs,relayipc&project=atlasfs&skill=skill-linux) or read my [project writeups]({WEB}#writeups).
 
 | Path | Concepts |
 | --- | --- |

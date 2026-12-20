@@ -1927,7 +1927,7 @@ dialog .titlebar {
   #app .mapHint {
     display: none;
   }
-  #app .treeView + .reading .readerLine.intro {
+  #app .treeView ~ .reading .readerLine.intro {
     font-size: 13px;
   }
   #app #pathbar .command {
@@ -2071,116 +2071,6 @@ dialog .titlebar {
 #personal .systemBar {
   background: #0c1a30;
 }
-#personal .folioBox .studioIntro {
-  max-width: 68ch;
-}
-#personal .modelDesk {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.54fr) minmax(300px, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.modelViewer {
-  border: 1px solid #426080;
-  background: #0b1931;
-  overflow: hidden;
-}
-.viewerBar {
-  border-bottom: 1px solid #324d6e;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 14px;
-  background: #172e4c;
-}
-#personal .viewerBar h3 {
-  margin: 0;
-  color: white;
-  font-size: 18px;
-}
-#personal .viewerBar button {
-  font:
-    600 14px DM,
-    sans-serif;
-  color: #9be2ff;
-  padding: 6px;
-}
-#personal .viewerBar button:hover {
-  text-decoration: underline;
-}
-#surfaceView {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.45;
-  height: auto;
-  touch-action: none;
-  cursor: grab;
-  background:
-    radial-gradient(ellipse at 50% 54%, #173563, #071329 80%), #08162a;
-}
-#surfaceView:active {
-  cursor: grabbing;
-}
-#personal #sceneNote {
-  font-size: 16px;
-  color: #dfebff;
-  line-height: 1.5;
-  border-top: 1px solid #324d6e;
-  padding: 15px 17px;
-  margin: 0;
-}
-.scenePick {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-#personal .scenePick button {
-  border: 1px solid #345074;
-  background: #0c1a32;
-  color: #dceaff;
-  font:
-    550 13px/1.25 DM,
-    sans-serif;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 0 8px;
-  min-height: 104px;
-}
-.scenePick img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.scenePick span {
-  padding: 0 4px;
-}
-#personal .scenePick button[aria-pressed="true"] {
-  border-color: #85dfeb;
-  background: #1a3c5b;
-  color: white;
-  box-shadow: inset 0 -2px #85dfeb;
-}
-#personal .scenePick button:hover {
-  border-color: #79acd4;
-  background: #162e4a;
-}
-#personal .scenePick button:focus-visible,
-#surfaceView:focus-visible {
-  outline: 2px solid #ffd67b;
-  outline-offset: -3px;
-}
-@media (max-width: 1030px) {
-  #personal .modelDesk {
-    grid-template-columns: 1fr;
-  }
-  .scenePick {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
 @media (max-width: 760px) {
   #personal .identity {
     grid-template-columns: auto minmax(0, 1fr);
@@ -2216,29 +2106,6 @@ dialog .titlebar {
   }
   #personal .studioLink span {
     margin: 0;
-  }
-  .scenePick {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  #personal .modelDesk {
-    margin-top: 12px;
-    gap: 12px;
-  }
-  #personal #sceneNote {
-    font-size: 14px;
-    padding: 11px;
-  }
-}
-@media (max-width: 545px) {
-  .scenePick {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  #personal .scenePick button {
-    min-height: 82px;
-    font-size: 12px;
-  }
-  #personal .viewerBar h3 {
-    font-size: 16px;
   }
 }
 @media (max-width: 360px) {
@@ -2277,11 +2144,6 @@ dialog .titlebar {
   font-weight: 500;
   color: #cfdef4;
 }
-@media (max-width: 900px) {
-  #personal .mast .galleryNav {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   .studioLink .samplePair {
     width: 74px;
@@ -2295,4 +2157,372 @@ dialog .titlebar {
   #personal .studioLink .samplePair img + img {
     margin-left: -28%;
   }
+}
+
+/* A branch and its demonstration have independent cameras and hit regions. */
+#stage {
+  container-name: stage;
+}
+#road {
+  --demo-width: clamp(304px, 31cqw, 420px);
+}
+#road:has(.treeDemo:not([hidden])) .treeView {
+  right: var(--demo-width);
+}
+.treeDemo {
+  position: absolute;
+  inset: 0 0 var(--bar) auto;
+  width: var(--demo-width);
+  border-left: 1px solid #48638b;
+  background: #0e1c33;
+  color: #eff5ff;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.dockTitle,
+.liveTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dockTitle {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 14px;
+  background: #192f50;
+  font:
+    600 15px/1.35 DM,
+    Arial,
+    sans-serif;
+}
+.dockTitle a,
+.dockTitle button,
+.showDemo,
+.liveTitle button {
+  color: #8ce5ee;
+}
+.dockTitle a {
+  text-decoration: none;
+}
+.dockTitle a:hover,
+.showDemo:hover,
+.dockTitle button:hover,
+.liveTitle button:hover {
+  text-decoration: underline;
+}
+.dockTitle button,
+.liveTitle button {
+  flex: none;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.dockBody,
+.panelDemo,
+.projectDemo {
+  container-type: inline-size;
+}
+.projectDemo:not(:empty) {
+  margin-block: 12px 24px;
+}
+.panelDemo:not(:empty) {
+  margin-block: 12px;
+}
+.liveDemo {
+  border: 1px solid #416182;
+  color: #eaf3ff;
+  background: #0e1d36;
+  font:
+    500 16px/1.46 DM,
+    Arial,
+    sans-serif;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.treeDemo .liveDemo {
+  border: 0;
+}
+.liveTitle {
+  padding: 7px 16px;
+  border-bottom: 1px solid #324d6e;
+  color: #ffdc88;
+  background: #142a48;
+}
+.liveTitle strong {
+  font-size: 17px;
+}
+.livePlot {
+  position: relative;
+  background: radial-gradient(ellipse at center, #163660, #08152c 76%);
+}
+.livePlot canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  aspect-ratio: 1080/560;
+}
+.livePlot canvas:active {
+  cursor: grabbing;
+}
+.livePlot span {
+  position: absolute;
+  left: 9px;
+  bottom: 4px;
+  pointer-events: none;
+  color: #b1c6e0;
+  font-size: 12px;
+}
+.liveTools {
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #132946;
+  border-block: 1px solid #314c6d;
+}
+.liveTools label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1 1 176px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.liveTools input {
+  min-width: 50px;
+  width: 50px;
+  flex: 1;
+  height: 26px;
+  cursor: pointer;
+  accent-color: #62e5d8;
+  margin: 0;
+}
+.liveTools output {
+  font-variant-numeric: tabular-nums;
+  color: #ffdb87;
+  text-align: right;
+  min-width: 30px;
+}
+.liveTools button,
+.liveTools select {
+  padding: 7px 11px;
+  border: 1px solid #4d7199;
+  background: linear-gradient(#23426a, #152a49);
+  color: #dbeaff;
+  text-align: center;
+  font:
+    600 14px/1.3 DM,
+    Arial,
+    sans-serif;
+  min-height: 35px;
+}
+.liveTools button {
+  flex: 1;
+}
+.liveTools button[aria-pressed="true"] {
+  border-color: #58d5dc;
+  color: #b4fff1;
+  background: #144554;
+  box-shadow: inset 0 -2px #6ae3dc;
+}
+.liveTools button:hover,
+.liveTools select:hover {
+  border-color: #ffdb87;
+  color: white;
+}
+.liveTools select {
+  background-color: #132946;
+  color-scheme: dark;
+  text-align: start;
+  cursor: pointer;
+  max-width: 100%;
+}
+.liveReading {
+  padding: 13px 16px 16px;
+}
+.liveReading b:not(:empty) {
+  display: block;
+  font-weight: 650;
+  color: #ffda80;
+  margin-bottom: 4px;
+}
+.liveDemo :focus-visible {
+  outline: 2px solid #ffdf91;
+  outline-offset: -2px;
+}
+@container (max-width: 469px) {
+  .liveDemo {
+    font-size: 14px;
+  }
+  .liveTitle {
+    padding: 5px 11px;
+  }
+  .liveTitle strong {
+    font-size: 15px;
+  }
+  .liveTools {
+    padding: 8px;
+    gap: 5px;
+  }
+  .liveTools button {
+    padding: 6px 3px;
+    font-size: 13px;
+  }
+  .liveTools label {
+    gap: 7px;
+    font-size: 14px;
+  }
+  .liveTools select {
+    width: 100%;
+    padding: 4px 6px;
+  }
+  .livePlot span {
+    font-size: 11px;
+    bottom: 2px;
+    left: 6px;
+  }
+  .liveReading {
+    padding: 11px 12px;
+  }
+}
+@container stage (max-width: 799px) {
+  #road {
+    --dock-height: min(48cqh, 385px);
+  }
+  #road:has(.treeDemo:not([hidden])) .treeView {
+    right: 0;
+    bottom: calc(var(--bar) + var(--dock-height));
+  }
+  .treeDemo {
+    inset: auto 0 var(--bar);
+    width: auto;
+    height: var(--dock-height);
+    border-left: none;
+    border-top: 1px solid #48638b;
+  }
+  .dockTitle {
+    padding: 3px 11px;
+    font-size: 14px;
+  }
+  .dockTitle button {
+    font-size: 13px;
+    min-height: 27px;
+  }
+  .treeDemo .liveTitle {
+    padding-block: 0;
+  }
+  .treeDemo .livePlot canvas {
+    max-height: min(21cqh, 178px);
+    object-fit: contain;
+  }
+  .treeDemo .liveReading {
+    padding: 8px 11px;
+  }
+  .treeDemo .liveTools {
+    padding-block: 6px;
+  }
+  .treeDemo .liveReading b:not(:empty) {
+    margin-bottom: 1px;
+  }
+}
+@container (max-width:769px) {
+  .readerLine:has(.showDemo:not([hidden])) .showDemo {
+    grid-row: 2;
+    grid-column: 1/3;
+    justify-self: start;
+    margin-left: 30px;
+  }
+  .readerLine:has(.showDemo:not([hidden])) .readMore {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .readerLine:has(.showDemo:not([hidden])) .openNotes {
+    grid-row: 2;
+  }
+}
+@container stage (min-width:470px) and (max-width:799px) {
+  .treeDemo .liveDemo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .treeDemo .livePlot {
+    grid-column: 1;
+    grid-row: 1/4;
+  }
+  .treeDemo .liveTitle,
+  .treeDemo .liveTools,
+  .treeDemo .liveReading {
+    grid-column: 2;
+  }
+  .treeDemo .liveReading {
+    font-size: 14px;
+  }
+}
+.dockContext:not(:empty) {
+  padding: 2px 13px 20px;
+  font:
+    500 14px/1.45 DM,
+    Arial,
+    sans-serif;
+  color: #d9e8fc;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.dockContext b {
+  display: block;
+  margin: 8px 0 3px;
+  padding-top: 13px;
+  border-top: 1px dotted #50749b;
+  color: #f5f9ff;
+}
+.dockContext p {
+  margin: 5px 0;
+}
+.dockContext a {
+  color: #85e4df;
+  text-decoration: none;
+}
+.dockContext a:hover {
+  text-decoration: underline;
+}
+@container (max-width: 469px) {
+  #road:has(.treeDemo:not([hidden])) {
+    --bar: 38px;
+  }
+  #road:has(.treeDemo:not([hidden])) .readerLine:not(.intro) {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 3px;
+  }
+  #road:has(.treeDemo:not([hidden])) #treeHint {
+    display: none;
+  }
+  #road:has(.treeDemo:not([hidden])) .openNotes {
+    max-width: 55%;
+  }
+  #road:has(.treeDemo:not([hidden])) .readerLine .readMore {
+    margin-left: auto;
+  }
+  #road .liveTitle strong {
+    font-size: 14px;
+  }
+  .livePlot span {
+    font-size: 10px;
+  }
+}
+
+#personal .story .chapter .demoIntro {
+  font-size: clamp(15px, 1.14vw, 17px);
+  margin: 12px 0;
+  line-height: 1.45;
+}
+#app .treeDemo .livePlot span {
+  font-size: 11px;
 }

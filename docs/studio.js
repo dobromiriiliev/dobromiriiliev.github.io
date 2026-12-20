@@ -1,6 +1,8 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
 
-// The thumbnails are native Soundings Math renders. Sample the same
+import { diagram, examples } from "./experiments.js?v=inline12";
+
+// The home page uses native Soundings Math renders. Sample the same
 // parametric surfaces here so a visitor can turn them without a GPU.
 const { sin, cos, exp, hypot, sqrt, PI } = Math,
   tau = 2 * PI;
@@ -9,7 +11,8 @@ const amber = [255, 210, 78],
   mint = [108, 255, 231],
   white = [240, 250, 255];
 const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
-function geometry(id) {
+function geometry(id, value) {
+  const u = value / 100;
   const vertices = [],
     faces = [],
     dots = [];
@@ -63,20 +66,24 @@ function geometry(id) {
         155,
         35,
       );
-      line((t) => strip(1.26 * tau * t, 0.78), amber, 2.5, 1400);
-      mark(strip(1.26 * tau, 0.78), amber, 7);
+      line((t) => strip(2 * u * tau * t, 0.78), amber, 2.5, 1400);
+      mark(strip(2 * u * tau, 0.78), amber, 7);
       break;
     case "saddle":
       yaw = 0.63;
       pitch = 0.38;
       plot(4.4, (x, y) => (x * x - y * y) / 3, 1 / 3.23);
-      for (const sign of [1, -1]) {
+      // Display z at one third scale to keep the two parabolas in view.
+      for (const angle of [(u * PI) / 2, ((u + 1) * PI) / 2]) {
         const cross = (t) => {
-          const x = 4.4 * (t - 0.5);
-          return [sign > 0 ? x : 0, sign < 0 ? x : 0, (sign * x * x) / 3];
+          const d = 4.4 * (t - 0.5),
+            x = d * cos(angle),
+            y = d * sin(angle);
+          return [x, y, (x * x - y * y) / 3];
         };
-        line(cross, sign > 0 ? amber : coral, 2.3);
-        for (const t of [0, 1]) mark(cross(t), sign > 0 ? amber : coral, 5);
+        const color = angle === (u * PI) / 2 ? amber : coral;
+        line(cross, color, 2.55);
+        for (const t of [0, 1]) mark(cross(t), color, 5);
       }
       mark([0, 0, 0], white, 6);
       break;
@@ -85,8 +92,8 @@ function geometry(id) {
       plot(
         5.3,
         (x, y) =>
-          (sin(4 * hypot(x - 1.18, y) - tau * 0.42) +
-            sin(4 * hypot(x + 1.18, y) - tau * 0.42)) /
+          (sin(4 * hypot(x - 1.18, y) - tau * u) +
+            sin(4 * hypot(x + 1.18, y) - tau * u)) /
           2,
         0.5,
       );
@@ -108,7 +115,7 @@ function geometry(id) {
       );
       let x = -1.66,
         y = 1.54;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < value; i++) {
         const p = (t) => {
           const a = x * (1 - 0.32 * 2.12 * t),
             b = y * (1 - 0.8 * 2.12 * t);
@@ -125,7 +132,7 @@ function geometry(id) {
       yaw = 0.64;
       pitch = 0.62;
       origin = 0.85;
-      const a = 0.65,
+      const a = u,
         k = 1 - a * a,
         peak = 1.55 / sqrt(k);
       sheet((u, v) => {
@@ -149,7 +156,7 @@ function geometry(id) {
     case "sweep": {
       yaw = 0.59;
       pitch = 0.48;
-      const arc = 0.648 * tau;
+      const arc = u * tau;
       const body = (r, t) => [r * r - 2, r * cos(t), r * sin(t)];
       sheet((u, v) => [...body(2 * u, v * arc), 0.13 + 0.78 * u]);
       sheet((u, v) => [
@@ -181,7 +188,7 @@ function geometry(id) {
       let cy = 0,
         cz = 0;
       line((t) => [6.05 * t - 2.3, 0, 0], white, 0.75);
-      for (let k = 1; k <= 11; k += 2) {
+      for (let k = 1; k <= value * 2 - 1; k += 2) {
         const r = 4 / (PI * k),
           y = r * cos(k * angle),
           z = r * sin(k * angle);
@@ -199,7 +206,7 @@ function geometry(id) {
       line(
         (t) => {
           let z = 0;
-          for (let k = 1; k <= 11; k += 2)
+          for (let k = 1; k <= value * 2 - 1; k += 2)
             z += (4 / (PI * k)) * sin(k * (angle - tau * t));
           return [-0.48 + 4.28 * t, 0, z];
         },
@@ -210,19 +217,22 @@ function geometry(id) {
       break;
     }
     case "standing":
-      plot(5.2, (x, y) => (sin(2 * x + tau * 0.54) * cos(2 * y)) / 2);
+      plot(5.2, (x, y) => (sin(2 * x + tau * u) * cos(2 * y)) / 2);
       break;
     case "rings":
-      plot(5.2, (x, y) => cos(3 * hypot(x, y)));
+      plot(5.2, (x, y) => cos(3 * hypot(x, y) - tau * u));
       break;
     case "vortex":
-      plot(5.2, (x, y) => sin(x * y));
+      plot(5.2, (x, y) => sin(x * y * u));
       break;
     case "ridges":
-      plot(5.2, (x, y) => cos(2 * x) + sin(2 * y));
+      plot(5.2, (x, y) => cos(2 * x + tau * u) + sin(2 * y));
       break;
     case "ripple":
-      plot(5.2, (x, y) => (sin(2 * x) * cos(2 * y)) / (1 + x * x + y * y));
+      plot(
+        5.2,
+        (x, y) => (sin(2 * x) * cos(2 * y)) / (1 + u * (x * x + y * y)),
+      );
       break;
   }
   let radius = 0;
@@ -337,39 +347,448 @@ function renderer(canvas) {
   };
 }
 
-export function mountStudio(page) {
-  const canvas = page.querySelector("#surfaceView");
-  if (!canvas || canvas.dataset.ready) return;
-  canvas.dataset.ready = "true";
-  const render = renderer(canvas);
-  const buttons = [...page.querySelectorAll("[data-model]")];
-  let scene, yaw, pitch, drag, frame;
-  const draw = () => {
-    frame = 0;
-    render(scene, yaw, pitch);
+// Parameters expose one operation in each of the original editor scenes.
+const surfaces = {
+  saddle: [
+    "Saddle point",
+    "Slice angle",
+    0,
+    90,
+    0,
+    (v) =>
+      v === 45
+        ? "At 45° both slices lie flat. Along y = ±x the squared terms cancel."
+        : "I turn both slices through z = x² − y². The yellow section " +
+          (v < 45 ? "opens up" : "opens down") +
+          " and the red one bends the other way. Try 45°.",
+  ],
+  mobius: [
+    "Möbius strip",
+    "Edge trace",
+    0,
+    100,
+    63,
+    (v) =>
+      v === 100
+        ? "Two laps bring the marker back to the start. The strip has just one edge."
+        : "Trace the gold edge. At 50% the marker has gone around once and reached the opposite side of the starting cross section.",
+  ],
+  waves: [
+    "Interference",
+    "Wave phase",
+    0,
+    100,
+    42,
+    () =>
+      "I add the height of the two waves at every point. Advance the phase to see crests reinforce each other on the center line.",
+  ],
+  descent: [
+    "Gradient descent",
+    "Steps",
+    1,
+    12,
+    6,
+    () =>
+      "Each gold segment points downhill. The steep direction makes me overshoot the center, so the path zigzags as the steps get shorter.",
+  ],
+  gaussian: [
+    "Gaussian contours",
+    "Correlation",
+    -80,
+    80,
+    65,
+    () =>
+      "View the red contour from above. At zero correlation it’s round. Changing the sign changes the direction in which it stretches.",
+  ],
+  fourier: [
+    "Fourier series",
+    "Odd harmonics",
+    1,
+    9,
+    6,
+    () =>
+      "I sum the heights of the rotating vectors. Adding higher odd harmonics makes the red curve approach a square wave, with an overshoot near each jump.",
+  ],
+  sweep: [
+    "Solid of revolution",
+    "Sweep",
+    1,
+    100,
+    65,
+    () =>
+      "I rotate y = √x around the horizontal axis. At a full turn each cross section has area πx. The gold edge shows how far I’ve swept.",
+  ],
+  standing: [
+    "Wave grid",
+    "Horizontal phase",
+    0,
+    100,
+    54,
+    () =>
+      "I multiply a sine wave by a cosine. Shifting the sine wave leaves every row where the cosine vanishes at zero.",
+  ],
+  rings: [
+    "Circular waves",
+    "Wave phase",
+    0,
+    100,
+    0,
+    () =>
+      "The height depends on distance from the center. Advancing the phase moves the crests outward and preserves the circular symmetry.",
+  ],
+  vortex: [
+    "Product waves",
+    "Frequency",
+    20,
+    200,
+    100,
+    () =>
+      "The height is sin(kxy). Increase k to pack more waves into the same area. Both axes stay at zero.",
+  ],
+  ridges: [
+    "Crossing ridges",
+    "Horizontal phase",
+    0,
+    100,
+    0,
+    () =>
+      "I add two perpendicular waves. Shifting one changes where the peaks meet, while the second wave stays in place.",
+  ],
+  ripple: [
+    "Damped waves",
+    "Damping",
+    0,
+    300,
+    100,
+    () =>
+      "I divide the wave grid by 1 + k(x² + y²). Raise k and the waves near the edges flatten first.",
+  ],
+};
+function surfaceSpec(id) {
+  const [title, label, min, max, start, note] = surfaces[id];
+  return { title, label, min, max, start, note };
+}
+function surfaceScene(id, value, spec) {
+  const unit =
+    id === "saddle"
+      ? value + "°"
+      : id === "gaussian" || id === "vortex" || id === "ripple"
+        ? (value / 100).toFixed(2)
+        : id === "descent" || id === "fourier"
+          ? String(value)
+          : value + "%";
+  return {
+    ...geometry(id, id === "saddle" ? (value / 90) * 100 : value),
+    result: unit,
+    note: spec.note(value),
   };
-  function reset() {
-    yaw = scene.yaw;
-    pitch = scene.pitch;
+}
+
+// Project the solids and paths with the same Three.js camera as the surfaces.
+// Put annotations in screen space after projection to keep text upright.
+function paint(canvas, scene, yaw, pitch) {
+  const ctx = canvas.getContext("2d"),
+    w = canvas.width,
+    h = canvas.height;
+  const matrix = new Matrix4()
+    .makeRotationX(pitch - PI / 2)
+    .multiply(new Matrix4().makeRotationZ(-yaw));
+  // Keep the full model in frame when a long horizontal axis turns vertical.
+  let k = w / scene.span;
+  const fit = (p, r = 0) => {
+    const v = new Vector3(...p).applyMatrix4(matrix);
+    const factor = (19 - v.z) / 19;
+    k = Math.min(
+      k,
+      ((h / 2 - 22) * factor) / (Math.abs(v.y) + r),
+      ((w / 2 - 20) * factor) / (Math.abs(v.x) + r),
+    );
+  };
+  for (const obj of scene.objects) {
+    if (obj.type === "face") obj.p.forEach((p) => fit(p));
+    else if (obj.type === "box") {
+      for (let i = 0; i < 8; i++)
+        fit(obj.p.map((x, j) => x + obj.size[j] * (i & (1 << j) ? 0.5 : -0.5)));
+    } else {
+      fit(obj.p, obj.r);
+      if (obj.q) fit(obj.q);
+    }
+  }
+  const project = (p) => {
+    const v = new Vector3(...p).applyMatrix4(matrix);
+    const factor = 19 / (19 - v.z);
+    return [w / 2 + k * v.x * factor, h / 2 - k * v.y * factor, v.z, factor];
+  };
+  const strokes = [],
+    labels = [];
+  const tint = (hex, n) =>
+    "rgb(" +
+    [1, 3, 5]
+      .map((i) =>
+        Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * n)),
+      )
+      .join(",") +
+    ")";
+  function line(p, q, c, size, dash) {
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(q[0], q[1]);
+    ctx.strokeStyle = c;
+    ctx.lineWidth = size;
+    if (dash) ctx.setLineDash([10, 9]);
+    ctx.stroke();
+    if (dash) ctx.setLineDash([]);
+  }
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  for (let i = -5; i <= 5; i++) {
+    line(project([i, -3, -1.64]), project([i, 3, -1.64]), "#599adc30", 1.5);
+    if (Math.abs(i) <= 3)
+      line(project([-5, i, -1.64]), project([5, i, -1.64]), "#599adc30", 1.5);
+  }
+  function polygon(pts, c, opacity = 1) {
+    const a = pts.map(project);
+    const [p, q, r] = a;
+    const u = new Vector3(...q.slice(0, 3)).sub(new Vector3(...p.slice(0, 3)));
+    const v = new Vector3(...r.slice(0, 3)).sub(new Vector3(...p.slice(0, 3)));
+    u.z *= k;
+    v.z *= k;
+    const normal = u.cross(v).normalize();
+    if (normal.z < 0) normal.negate();
+    const shade = 0.69 - 0.39 * normal.y - 0.15 * normal.x + 0.15 * normal.z;
+    strokes.push([
+      a.reduce((acc, v) => acc + v[2], 0) / a.length,
+      () => {
+        ctx.beginPath();
+        a.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.closePath();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = tint(c, shade);
+        ctx.fill();
+        ctx.strokeStyle = tint(c, shade * 1.2);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      },
+    ]);
+  }
+  for (const obj of scene.objects) {
+    const { type, p, c } = obj;
+    if (type === "face") {
+      polygon(p, c, obj.opacity);
+      continue;
+    }
+    const at = project(p);
+    const [x, y, z, factor] = at;
+    if (type === "text") labels.push({ ...obj, at });
+    if (type === "line") {
+      const other = project(obj.q);
+      // Divide long connectors so a single deep endpoint can't hide the whole path.
+      const n = 1 + Math.floor(Math.abs(other[2] - z) * 4);
+      const point = (i) => at.map((x, j) => x + ((other[j] - x) * i) / n);
+      for (let i = 0; i < n; i++) {
+        const a = point(i),
+          b = point(i + 1);
+        strokes.push([
+          (a[2] + b[2]) / 2,
+          () => line(a, b, c, obj.w * 1.7, obj.dash),
+        ]);
+      }
+    }
+    if (type === "ball") {
+      const r = k * obj.r * factor;
+      strokes.push([
+        z + obj.r * 0.65,
+        () => {
+          const g = ctx.createRadialGradient(
+            x - 0.31 * r,
+            y - 0.42 * r,
+            0,
+            x,
+            y,
+            r,
+          );
+          g.addColorStop(0, "#fff");
+          g.addColorStop(0.23, tint(c, 1.25));
+          g.addColorStop(0.67, c);
+          g.addColorStop(1, tint(c, 0.54));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, tau);
+          ctx.fill();
+        },
+      ]);
+    }
+    if (type === "box") {
+      const pts = Array.from({ length: 8 }, (_, i) =>
+        p.map((x, j) => x + obj.size[j] * (i & (1 << j) ? 0.5 : -0.5)),
+      );
+      for (const f of [
+        [0, 1, 3, 2],
+        [4, 5, 7, 6],
+        [0, 1, 5, 4],
+        [2, 3, 7, 6],
+        [0, 2, 6, 4],
+        [1, 3, 7, 5],
+      ])
+        polygon(
+          f.map((i) => pts[i]),
+          c,
+        );
+    }
+  }
+  strokes.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 38px Arial, sans-serif";
+  const placed = [];
+  for (const {
+    text,
+    c,
+    at: [x, y],
+    offset,
+  } of labels) {
+    const hw = ctx.measureText(text).width / 2 + 10;
+    const left = clamp(x, hw + 3, w - hw - 3);
+    const base = y + offset * 1.65;
+    let top = clamp(base, 25, h - 25);
+    for (
+      let d = 1;
+      d < 23 &&
+      placed.some(
+        ([a, b, r]) => Math.abs(a - left) < r + hw && Math.abs(b - top) < 45,
+      );
+      d++
+    ) {
+      top = clamp(base + Math.ceil(d / 2) * 47 * (d % 2 ? 1 : -1), 25, h - 25);
+    }
+    placed.push([left, top, hw]);
+    if (Math.abs(top - y) > 78) line([left, top], [x, y], "#a9cce891", 2);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = c === "#07152a" ? "#ffffff82" : "#07152a";
+    ctx.strokeText(text, left, top);
+    ctx.fillStyle = c;
+    ctx.fillText(text, left, top);
+  }
+}
+
+const saved = new Map();
+export const hasDemo = (id) =>
+  id === "soundings-math" || Object.hasOwn(examples, id);
+// Keep a single canvas as the reader moves between a project and its branch.
+let live;
+export function mountDemo(host, id) {
+  if (!host || !hasDemo(id)) return;
+  if (live?.dataset.demoId === id) {
+    host.replaceChildren(live);
+    return;
+  }
+  live?.remove();
+  const root = document.createElement("section");
+  live = root;
+  root.className = "liveDemo";
+  root.dataset.demoId = id;
+  host.replaceChildren(root);
+  const math = id === "soundings-math";
+  const state = saved.get(id) ?? { model: "saddle" };
+  saved.set(id, state);
+  root.innerHTML =
+    '<div class="liveTitle"><strong></strong><button type="button" class="resetDemo">Reset</button></div><div class="livePlot"><canvas tabindex="0" width="1080" height="560"></canvas><span>Drag to rotate</span></div><div class="liveTools"></div><div class="liveReading" aria-live="polite" aria-atomic="true"><b></b><span></span></div>';
+  const get = (sel) => root.querySelector(sel);
+  const canvas = get("canvas"),
+    controls = get(".liveTools");
+  let spec, scene, drag, frame;
+  const render = math ? renderer(canvas) : paint.bind(null, canvas);
+  function draw() {
+    frame = 0;
+    render(scene, state.yaw, state.pitch);
+  }
+  function resetView() {
+    state.yaw = scene.yaw;
+    state.pitch = scene.pitch;
     draw();
   }
-  function choose(btn) {
-    for (const b of buttons) b.setAttribute("aria-pressed", b === btn);
-    page.querySelector("#sceneName").textContent = btn.innerText;
-    page.querySelector("#sceneNote").textContent = btn.dataset.description;
-    scene = geometry(btn.dataset.model);
-    reset();
+  function update(value, reset = false) {
+    state.value = value;
+    scene = math
+      ? surfaceScene(state.model, value, spec)
+      : diagram(spec, value);
+    const range = get("input");
+    if (range) {
+      range.value = value;
+      get("output").textContent = math
+        ? scene.result
+        : id === "companion"
+          ? (value / 100).toFixed(2)
+          : value;
+      range.setAttribute("aria-valuetext", get("output").textContent);
+    }
+    for (const [i, button] of [
+      ...controls.querySelectorAll("button"),
+    ].entries()) {
+      const on = spec.toggles ? !!(value & (1 << i)) : value === i;
+      button.setAttribute("aria-pressed", on);
+      if (spec.toggles)
+        button.textContent = spec.toggles[i] + (on ? " online" : " offline");
+    }
+    get(".liveReading b").textContent = math ? "" : scene.result;
+    get(".liveReading span").textContent = scene.note;
+    canvas.setAttribute(
+      "aria-label",
+      spec.title +
+        ". " +
+        scene.result +
+        ". Drag or use arrow keys to rotate. Home resets the view.",
+    );
+    if (reset || state.yaw == null) resetView();
+    else draw();
   }
-  for (const btn of buttons)
-    btn.onclick = () => {
-      choose(btn);
-      if (canvas.getBoundingClientRect().top < 32)
-        page.querySelector(".modelViewer").scrollIntoView({ block: "center" });
-    };
-  page.querySelector("#restoreAngle").onclick = reset;
+  function configure(reset = false) {
+    spec = math ? surfaceSpec(state.model) : examples[id];
+    root.setAttribute("aria-label", "Interactive 3D example. " + spec.title);
+    get(".liveTitle strong").textContent = math ? "Soundings Math" : spec.title;
+    controls.replaceChildren();
+    if (math) {
+      const select = document.createElement("select");
+      select.setAttribute("aria-label", "Soundings Math scene");
+      for (const [key, [title]] of Object.entries(surfaces))
+        select.add(new Option(title, key));
+      select.value = state.model;
+      select.onchange = () => {
+        state.model = select.value;
+        configure(true);
+        get("select").focus({ preventScroll: true });
+      };
+      controls.append(select);
+    }
+    if (spec.options || spec.toggles) {
+      for (const [i, text] of (spec.options || spec.toggles).entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.onclick = () =>
+          update(spec.toggles ? state.value ^ (1 << i) : i);
+        controls.append(button);
+      }
+    } else {
+      const lab = document.createElement("label");
+      lab.textContent = spec.label;
+      const input = document.createElement("input");
+      input.type = "range";
+      input.min = spec.min;
+      input.max = spec.max;
+      input.setAttribute("aria-label", spec.label);
+      input.oninput = () => update(input.valueAsNumber);
+      lab.append(input, document.createElement("output"));
+      controls.append(lab);
+    }
+    update(reset ? spec.start : (state.value ?? spec.start), reset);
+  }
+  get(".resetDemo").onclick = () => update(spec.start, true);
   function turn(dx, dy) {
-    yaw -= dx;
-    pitch = clamp(pitch + dy, -PI / 2, PI / 2);
+    state.yaw -= dx;
+    state.pitch = clamp(state.pitch + dy, -PI / 2, PI / 2);
     if (!frame) frame = requestAnimationFrame(draw);
   }
   canvas.onpointerdown = (e) => {
@@ -378,7 +797,7 @@ export function mountStudio(page) {
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
   canvas.onpointermove = (e) => {
-    if (!drag || drag.id !== e.pointerId) return;
+    if (drag?.id !== e.pointerId) return;
     turn((e.clientX - drag.x) * 0.012, (e.clientY - drag.y) * 0.012);
     drag.x = e.clientX;
     drag.y = e.clientY;
@@ -387,7 +806,7 @@ export function mountStudio(page) {
     drag = null;
   };
   canvas.onkeydown = (e) => {
-    if (e.key === "Home") reset();
+    if (e.key === "Home") resetView();
     else if (e.key.startsWith("Arrow"))
       turn(
         ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] || 0) * 0.16,
@@ -395,6 +814,7 @@ export function mountStudio(page) {
       );
     else return;
     e.preventDefault();
+    e.stopPropagation();
   };
-  choose(buttons[0]);
+  configure();
 }

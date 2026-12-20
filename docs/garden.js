@@ -1,4 +1,4 @@
-import { router } from "./routes.js?v=studio10";
+import { router } from "./routes.js?v=inline12";
 import { Vector3, Matrix4 } from "./assets/three.core.min.js";
 // Node positions and edges live in one world. The viewport only changes
 // its transform, so dragging or zooming never asks the layout to run again.
@@ -910,10 +910,18 @@ export function camera(canvas, controls, reduced) {
     y = height / 2 - n.y * scale;
     paint(true);
   }
-  function framePath() {
-    const chain = [...points.values()].filter(
-      (n) => n.el.matches(".adjacent") && n.level >= 2,
-    );
+  function framePath(path = []) {
+    // On a narrow screen keep the actual path legible, even if the
+    // selected skill also connects to distant projects.
+    const narrow = width < 540 && path.length;
+    const chain = narrow
+      ? path
+          .slice(-3)
+          .map((id) => points.get(id))
+          .filter(Boolean)
+      : [...points.values()].filter(
+          (n) => n.el.matches(".adjacent") && n.level >= 2,
+        );
     if (chain.length) {
       mode = "manual";
       frame(chain, false, 1.3);

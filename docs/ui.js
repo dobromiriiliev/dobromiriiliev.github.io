@@ -1,9 +1,9 @@
-import { mountStudio } from "./studio.js?v=studio10";
+import { mountDemo, hasDemo } from "./studio.js?v=inline12";
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=studio10";
-import { grow, camera } from "./garden.js?v=studio10";
-import { treeModel } from "./tree.js?v=studio10";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=studio10";
+import { mountFigure } from "./figures.js?v=inline12";
+import { grow, camera } from "./garden.js?v=inline12";
+import { treeModel } from "./tree.js?v=inline12";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=inline12";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -136,8 +136,7 @@ function menu() {
     ) +
     group(
       "Browse",
-      navrow("#studio", "3D gallery") +
-        navrow("#network", "Network") +
+      navrow("#network", "Network") +
         navrow("#work", "Project index", projects.length) +
         navrow("#skill-index", "Skill index", skills.size) +
         navrow("#favorites", "Favorites", stars.size),
@@ -244,7 +243,7 @@ function showItem(i, b) {
       "</p>" +
       "<p>" +
       route("project-" + i.id, "Read the full project →") +
-      "</p>" +
+      '</p><div class="panelDemo"></div>' +
       (conceptLinks
         ? '<div class="skills"><b>Concepts</b> &nbsp;' + conceptLinks + "</div>"
         : "") +
@@ -271,6 +270,7 @@ function showItem(i, b) {
       " &nbsp; · &nbsp; " +
       route("tree", "Skill tree"),
   );
+  mountDemo(inspector.querySelector(".panelDemo"), i.id);
 }
 function showSkill(skill) {
   const projects = skill.projects.map((id) => items.get(id));
@@ -674,7 +674,7 @@ function reading(model) {
     return (
       '<div class="readerLine intro"><span id="treeHint"><b>' +
       esc(course.code + " · " + course.title) +
-      "</b> Select a concept to see its projects, then a project to reveal its skills.</span>" +
+      "</b> Choose a concept, then a project to explore its skills and 3D demo.</span>" +
       route("note-" + course.id, "Notes", "readMore") +
       "</div>"
     );
@@ -878,6 +878,59 @@ function trace(el) {
   }
   updateStatus(el?.dataset.hint || $("#pathbar .mapHint").textContent);
 }
+function projectDock(tree) {
+  const demo = road.querySelector(".treeDemo");
+  const item = tree.focus;
+  const on = item && tree.expanded.includes(item.id) && hasDemo(item.id);
+  if (!on) {
+    demo.hidden = true;
+    demo.replaceChildren();
+    delete demo.dataset.project;
+    return;
+  }
+  const parents = tree.projects.find((p) => p.item === item)?.parents || [];
+  const topic =
+    parents.find((t) => t.id === tree.activeTopic?.id) || parents[0];
+  const context = topic
+    ? "<b>" +
+      esc(topic.course.code + " · " + topic.title) +
+      "</b><p>" +
+      esc(topic.idea) +
+      "</p>" +
+      route("note-" + topic.course.id, "Course notes →")
+    : "";
+  const skill = tree.selected;
+  const details =
+    context +
+    (skill && skill.projects.includes(item.id) && glossary[skill.name]
+      ? "<b>" +
+        esc(skill.name) +
+        "</b><p>" +
+        esc(glossary[skill.name]) +
+        "</p>" +
+        route(skill.id, "More work with " + esc(skill.name) + " →")
+      : "");
+  if (demo.dataset.project === item.id && demo.querySelector(".liveDemo")) {
+    demo.querySelector(".dockContext").innerHTML = details;
+    return;
+  }
+  demo.dataset.project = item.id;
+  demo.hidden = false;
+  demo.innerHTML =
+    '<div class="dockTitle">' +
+    route("project-" + item.id, esc(item.short) + " →") +
+    '<button type="button" class="hideDemo">Hide demo</button></div><div class="dockBody"></div><div class="dockContext"></div>';
+  demo.querySelector(".dockContext").innerHTML = details;
+  mountDemo(demo.querySelector(".dockBody"), item.id);
+  demo.scrollTop = 0;
+  demo.querySelector(".hideDemo").onclick = () => {
+    demo.hidden = true;
+    const show = road.querySelector(".showDemo");
+    show.hidden = false;
+    show.focus({ preventScroll: true });
+  };
+}
+
 function showCourses(course) {
   tree = treeModel(
     { courses, items, skills, skillID },
@@ -890,7 +943,7 @@ function showCourses(course) {
       '<div class="treeView" tabindex="0" role="group" aria-label="Course map. Drag to rotate around the selected node. Shift-drag or use arrows to pan. Shift with the arrows rotates. Plus and minus zoom. Zero fits. Home resets the view."><div class="garden">' +
       wireLayer +
       overview() +
-      '<div class="bloom"></div></div></div><div class="reading"></div>';
+      '<div class="bloom"></div></div></div><aside class="treeDemo" aria-label="Selected project demonstration" hidden></aside><div class="reading"></div>';
     canvas = road.querySelector(".garden");
     points = new Map();
     lens = camera(
@@ -968,6 +1021,21 @@ function showCourses(course) {
         "readMore",
       ) +
       "</div>";
+  projectDock(tree);
+  const dock = road.querySelector(".treeDemo");
+  if (dock.dataset.project) {
+    const show = document.createElement("button");
+    show.type = "button";
+    show.className = "showDemo";
+    show.textContent = "3D demo";
+    show.hidden = !dock.hidden;
+    show.onclick = () => {
+      dock.hidden = false;
+      show.hidden = true;
+      dock.querySelector("canvas").focus({ preventScroll: true });
+    };
+    info.querySelector(".readerLine").prepend(show);
+  }
   info.scrollTop = 0;
   const original = $("#treeHint");
   original.dataset.original = original.innerHTML;
@@ -1042,7 +1110,8 @@ function showCourses(course) {
   );
   // Direct links can open many generations at once. Frame the highlighted
   // route on arrival. Regular expansions keep the visitor’s current camera.
-  if (!clickedNode && tree.selected && tree.activeTopic) lens.framePath();
+  if (!clickedNode && tree.selected && tree.activeTopic)
+    lens.framePath(pathTo(focus, tree).map((p) => p.id));
   updateStatus(hint);
 }
 
@@ -1384,7 +1453,8 @@ function showWebsite(page) {
       : page.dataset.title);
   if (page.dataset.view === "projects") filterProjects();
   mountFigure(page);
-  mountStudio(page);
+  const demo = page.querySelector("[data-experiment]");
+  if (demo) mountDemo(demo, demo.dataset.experiment);
   readingPosition = history.state?.pos ?? 0;
   personal.scrollTop = positions.get(readingPosition) || 0;
 }
@@ -1401,6 +1471,9 @@ personal.addEventListener("click", (e) => {
 });
 
 function render(searching = false) {
+  // Old portfolio and profile links now lead to the editor project.
+  if (location.hash.split("?")[0] === "#studio")
+    history.replaceState(history.state, "", "#project-soundings-math");
   const [slug, params = ""] = location.hash.slice(1).split("?");
   const website = views.get(slug || "home");
   app.hidden = !!website;

@@ -39,9 +39,13 @@ def check():
                 == len(ITEMS) + 1
             )
             p.locator(".studioLink").click()
-            assert p.locator("[data-model]").count() == 12
-            p.locator('[data-model="waves"]').click()
-            assert p.locator("#sceneName").inner_text() == "Interference"
+            assert p.locator(".liveTools option").count() == 12
+            p.locator(".liveTools select").select_option("waves")
+            assert (
+                p.locator(".liveTools input").get_attribute("aria-label")
+                == "Wave phase"
+            )
+            assert not p.locator('a[href="#studio"]').count()
             p.locator(".systemBar .brand").click()
             assert p.locator("#demo .experiment svg").is_visible()
             p.locator("#nextTool").click()
@@ -69,6 +73,8 @@ def check():
             assert not p.locator(".example").count()
             p.locator('.term[data-point="cs1332-2"]').click()
             p.locator('.example[data-project="atlasfs"]').click()
+            p.locator(".treeDemo .liveTools button").first.click()
+            assert "Reading from C" in p.locator(".treeDemo .liveReading").inner_text()
             assert p.locator("#projectNotes h3").inner_text() == "AtlasFS"
             assert not p.locator(".bead .i, .bead img").count()
             assert p.locator("#routeTrail button").all_text_contents() == [
@@ -99,6 +105,7 @@ def check():
                     "id=>location.hash=id", course["id"] + "?topic=" + topic["id"]
                 )
                 p.locator(".example[data-project='" + item["id"] + "']").click()
+                assert p.locator(".treeDemo").is_hidden()
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
             assert not errors, errors
             browser.close()

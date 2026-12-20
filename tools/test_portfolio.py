@@ -239,9 +239,13 @@ def verify_browser(url, preview=False):
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
         click(".studioLink")
-        buttons = page.locator(".scenePick button")
-        assert buttons.count() == 12
-        viewer = page.locator("#surfaceView")
+        assert not page.locator('a[href="#studio"],[data-view="studio"]').count()
+        assert page.url.endswith("#project-soundings-math")
+        scenes = page.locator(".liveTools option").evaluate_all(
+            "opts=>opts.map(o=>o.value)"
+        )
+        assert len(scenes) == 12
+        viewer = page.locator(".liveDemo:visible canvas")
 
         def render_signature():
             return viewer.evaluate("""canvas => {
@@ -252,19 +256,71 @@ def verify_browser(url, preview=False):
             }""")
 
         models = set()
-        for button in buttons.all():
-            button.click()
+        for scene in scenes:
+            page.locator(".liveTools select").select_option(scene)
             frame()
-            assert button.get_attribute("aria-pressed") == "true"
             value = render_signature()
             assert value and value not in models
             models.add(value)
             viewer.press("ArrowLeft")
             frame()
-            assert render_signature() != value
-            click("#restoreAngle")
-            assert render_signature() == value
-        print("All twelve gallery models, keyboard rotation and reset passed")
+            assert render_signature() != value, scene
+            click(".resetDemo")
+            assert render_signature() == value, scene
+            page.locator(".liveTools input").press("ArrowRight")
+            assert render_signature() != value, scene
+        print(
+            "Twelve parameterized Soundings Math scenes, keyboard rotation and reset passed"
+        )
+        for key, item in ITEMS.items():
+            go("project-" + key)
+            if key == "club" or item.get("auto"):
+                assert not viewer.count()
+                continue
+            assert viewer.is_visible(), key
+            click(".resetDemo")
+            first = render_signature()
+            tools = page.locator(".liveTools:visible")
+            if tools.locator("button").count():
+                tools.locator("button").nth(1).click()
+            else:
+                tools.locator("input").press(
+                    "ArrowRight" if key == "soundings-math" else "End"
+                )
+            frame()
+            assert first and first != render_signature(), key
+            click(".resetDemo")
+            assert first == render_signature(), key
+        go("project-atlasfs")
+        for i, expected_read in enumerate(
+            ["Reading from C", "Reading from D", "Read unavailable"]
+        ):
+            page.locator(".liveTools button").nth(i).click()
+            assert expected_read in page.locator(".liveReading").inner_text()
+        go("cs1332?topic=cs1332-2&project=atlasfs")
+        assert "Read unavailable" in page.locator(".treeDemo .liveReading").inner_text()
+        assert "Keyed lookups" in page.locator(".dockContext").inner_text()
+        before = render_signature()
+        viewer.press("ArrowRight")
+        frame()
+        assert render_signature() != before
+        saved = render_signature()
+        click(".dockTitle a")
+        assert render_signature() == saved
+        page.go_back()
+        frame()
+        assert render_signature() == saved
+        click(".treeDemo .resetDemo")
+        click(".hideDemo")
+        assert not viewer.count()
+        click(".showDemo")
+        assert viewer.is_visible()
+        click(".dockTitle a")
+        assert page.url.endswith("#project-atlasfs")
+        assert "Reading from A" in page.locator(".liveReading").inner_text()
+        print(
+            "Project models, inputs, reset, state transfer and branch controls passed"
+        )
         go("home")
         for view in page.locator(".folioPage[data-view^=writeup-]").evaluate_all(
             "els=>els.map(el=>el.dataset.view)"
@@ -536,6 +592,13 @@ def verify_browser(url, preview=False):
                 assert set(
                     page.locator(".tech").evaluate_all("as=>as.map(a=>a.dataset.point)")
                 ) == {skill_id(name) for name in ITEMS[key]["skills"]}
+                if key != "club" and not ITEMS[key].get("auto"):
+                    assert (
+                        page.locator(".treeDemo .liveDemo:visible").get_attribute(
+                            "data-demo-id"
+                        )
+                        == key
+                    )
                 reached.add(key)
         assert reached == set(ITEMS)
         go("tree")
