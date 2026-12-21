@@ -660,6 +660,14 @@ function paint(canvas, scene, yaw, pitch, branch) {
     at: [x, y],
     offset,
   } of labels) {
+    if (scene.flow) {
+      ctx.font = "bold 36px Arial, sans-serif";
+      const size = Math.max(
+        26,
+        Math.min(36, Math.floor((36 * 306) / ctx.measureText(text).width)),
+      );
+      ctx.font = "bold " + size + "px Arial, sans-serif";
+    }
     const hw = ctx.measureText(text).width / 2 + 10;
     const left = clamp(x, hw + 3, w - hw - 3);
     const base = y + offset * (branch ? 1.8 : 1.65);
@@ -684,9 +692,12 @@ function paint(canvas, scene, yaw, pitch, branch) {
   }
 }
 
+import { feature, walkthrough } from "./walkthrough.js?v=walkthrough1";
+
 const saved = new Map();
-export const hasDemo = (id) =>
+const originalDemo = (id) =>
   id === "soundings-math" || Object.hasOwn(examples, id);
+export const hasDemo = (id) => originalDemo(id) || !!feature(id);
 // The settings belong to the project. Each open branch owns a separate
 // canvas, and the standalone page retains local orbit controls.
 let standalone;
@@ -699,8 +710,15 @@ export function mountDemo(host, id, branch = false) {
   root.dataset.demoId = id;
   host.replaceChildren(root);
   const math = id === "soundings-math";
-  const state = saved.get(id) ?? { model: "saddle" };
-  saved.set(id, state);
+  const guide = feature(id);
+  const portable = guide && walkthrough(id);
+  let latest = !!guide;
+  function settings() {
+    const key = latest ? id + "@" + guide.svg : id;
+    if (!saved.has(key)) saved.set(key, { model: "saddle" });
+    return saved.get(key);
+  }
+  let state = settings();
   root.innerHTML =
     '<div class="liveTitle"><strong></strong><button type="button" class="resetDemo">Reset</button></div><div class="livePlot"><canvas tabindex="0" width="1080" height="560"></canvas><span>Drag to rotate</span></div><div class="liveTools"></div><div class="liveReading" aria-live="polite" aria-atomic="true"><b></b><span></span></div>';
   const get = (sel) => root.querySelector(sel);
@@ -740,7 +758,7 @@ export function mountDemo(host, id, branch = false) {
       range.value = value;
       get("output").textContent = math
         ? scene.result
-        : id === "companion"
+        : id === "companion" && !latest
           ? (value / 100).toFixed(2)
           : value;
       range.setAttribute("aria-valuetext", get("output").textContent);
@@ -754,7 +772,7 @@ export function mountDemo(host, id, branch = false) {
         button.textContent = spec.toggles[i] + (on ? " online" : " offline");
     }
     get(".liveReading b").textContent = math ? "" : scene.result;
-    get(".liveReading span").textContent = scene.note;
+    get(".liveReading span").textContent = latest && !branch ? "" : scene.note;
     if (branch) {
       host.dataset.hint = scene.note;
       host.dataset.result = scene.result;
@@ -762,7 +780,7 @@ export function mountDemo(host, id, branch = false) {
     }
     canvas.setAttribute(
       "aria-label",
-      spec.title +
+      (latest ? guide.alt : spec.title) +
         ". " +
         scene.result +
         (branch
@@ -773,7 +791,17 @@ export function mountDemo(host, id, branch = false) {
     else draw();
   }
   function configure(reset = false) {
-    spec = math ? surfaceSpec(state.model) : examples[id];
+    spec = latest ? portable : math ? surfaceSpec(state.model) : examples[id];
+    root.dataset.mode = latest ? "walkthrough" : "demo";
+    if (mode) {
+      mode.textContent = latest ? "Original demo" : "Walkthrough";
+      mode.setAttribute(
+        "aria-label",
+        latest
+          ? "Show the original interactive demo"
+          : "Show the current GitHub walkthrough",
+      );
+    }
     root.setAttribute("aria-label", "Interactive 3D example. " + spec.title);
     get(".liveTitle strong").textContent = math ? "Soundings Math" : spec.title;
     controls.replaceChildren();
@@ -812,6 +840,18 @@ export function mountDemo(host, id, branch = false) {
       controls.append(lab);
     }
     update(reset ? spec.start : (state.value ?? spec.start), reset);
+  }
+  let mode;
+  if (guide && originalDemo(id)) {
+    mode = document.createElement("button");
+    mode.type = "button";
+    mode.className = "switchDemo";
+    mode.onclick = () => {
+      latest = !latest;
+      state = settings();
+      configure();
+    };
+    get(".resetDemo").before(mode);
   }
   get(".resetDemo").onclick = () => update(spec.start, true);
   if (branch) {

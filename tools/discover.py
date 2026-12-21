@@ -100,7 +100,7 @@ def request(url):
         return json.load(resp)
 
 
-def fetch():
+def repositories():
     repos = []
     for page in range(1, 101):
         rows = request(
@@ -119,7 +119,11 @@ def fetch():
         raise ValueError(
             "Missing public portfolio repositories. Preserving the last complete build."
         )
-    return snapshot(repos)
+    return repos
+
+
+def fetch():
+    return snapshot(repositories())
 
 
 def write(data, target=SNAPSHOT):

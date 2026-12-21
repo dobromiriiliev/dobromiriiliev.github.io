@@ -2514,3 +2514,36 @@ dialog .titlebar {
 #personal .buildList .evidence a:not(:last-child)::after {
   content: " →";
 }
+
+/* One walkthrough, two views. The chapter and branch use the same type hierarchy. */
+.walkTitle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-top: 14px;
+  margin: 12px 0 7px;
+  border-top: 1px solid #365370;
+  font-size: 0.9em;
+}
+.walkTitle strong { color: #ffda80; }
+.walkTitle a { color: #82e3ea; }
+.featureBody dl { margin: 10px 0 24px; }
+.featureBody dt { color: #acd8ff; font-weight: 650; }
+.featureBody dd { margin: 2px 0 12px; }
+#personal .projectDemo:has([data-mode="walkthrough"]) { margin-bottom: 12px; }
+#personal .featureBody > p { font-size: .94em; color: #bed2e9; }
+.liveTitle .switchDemo { margin-left: auto; }
+.liveTitle .switchDemo, .liveTitle .resetDemo { white-space: nowrap; }
+.liveTitle strong { min-width: 0; overflow-wrap: anywhere; }
+.modelBranch .liveTitle { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+.modelBranch .liveTitle .modelLink { max-width: 50%; overflow-wrap: anywhere; }
+.modelBranch .liveTitle strong { min-width: 100px; }
+.modelBranch .liveReading b { overflow-wrap: anywhere; }
+.modelBranch .liveTitle:has(.switchDemo) strong { flex-basis: 100%; order: -1; }
+@container (max-width: 460px) {
+  .liveTitle:has(.switchDemo) { flex-wrap: wrap; row-gap: 1px; }
+  .liveTitle:has(.switchDemo) strong { flex-basis: 100%; }
+  .liveTitle .switchDemo { margin: 0; }
+}

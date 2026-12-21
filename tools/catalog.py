@@ -374,6 +374,8 @@ from discover import MANAGED, SNAPSHOT, TOPICS
 import json
 
 PUBLIC = json.loads(SNAPSHOT.read_text())
+FEED = json.loads(SNAPSHOT.with_name("feature_guides.json").read_text())
+SUPPLEMENTS = []
 NEW = []
 public_by_id = {r["id"]: r for r in PUBLIC}
 for number, key in MANAGED.items():
@@ -429,3 +431,51 @@ for repo in PUBLIC:
 PUBLIC_WORK = [
     (repo, ITEMS[MANAGED.get(repo["id"], "repo-" + str(repo["id"]))]) for repo in PUBLIC
 ]
+
+
+# Two reviewed walkthroughs live outside the original-project announcements.
+# Keep the fork explicitly attributed and out of the résumé and profile feed.
+for key, title, role, summary, skills, field, topic in [
+    (
+        "portfolio",
+        "Interactive portfolio",
+        "Personal website",
+        "I built this website around a 3D tree that connects the concepts I studied with the projects where I used them.",
+        "JavaScript|Python|Data visualization",
+        "tools",
+        "cs1332-3",
+    ),
+    (
+        "prep-kit",
+        "Data Prep Kit",
+        "Public fork of Data Prep Kit",
+        "The upstream PDF example removes duplicate documents before filtering the remaining text for quality.",
+        "Python|Document processing",
+        "learning",
+        "cs2340-5",
+    ),
+]:
+    source = FEED.get(key)
+    if not source or not source.get("guide"):
+        continue
+    extra = item(
+        key,
+        "Portfolio" if key == "portfolio" else title,
+        title,
+        role,
+        "",
+        skills,
+        summary,
+        [("Repository", GH + "/" + source["name"])],
+    )
+    extra.update(auto=True, supplement=True, course=topic.split("-")[0], topic=topic)
+    next(b for b in BRANCHES if b["id"] == field)["items"].append(extra)
+    ITEMS[key] = extra
+    SUPPLEMENTS.append(extra)
+
+for row, project in PUBLIC_WORK:
+    source = FEED.get(project["id"])
+    if source and source["id"] == row["id"] and source["name"] == row["name"]:
+        project["featureSource"] = source
+for project in SUPPLEMENTS:
+    project["featureSource"] = FEED[project["id"]]

@@ -239,7 +239,7 @@ My document search pipeline at [IBM]({WEB}#project-ibm) parsed 4–6 PDFs per se
 | --- | --- |
 """
     for b in BRANCHES:
-        links = " · ".join(li(i["id"], i["short"]) for i in b["items"])
+        links = " · ".join(li(i["id"], i["short"]) for i in b["items"] if not i.get("supplement"))
         lead += f'| [{b["title"]}]({WEB}#{b["id"]}) | {links} |\n'
     lead += """
 | Path | Courses |

@@ -1,6 +1,6 @@
 """Connect concepts from my coursework with examples from across my portfolio."""
 
-from catalog import NEW
+from catalog import NEW, SUPPLEMENTS
 from topics import attach
 
 
@@ -252,6 +252,13 @@ PATHS = [
 
 COURSES = {c["id"]: c for p in PATHS for c in p["courses"]}
 attach(COURSES)
+for extra in SUPPLEMENTS:
+    c = COURSES[extra["course"]]
+    c["examples"][extra["id"]] = extra["summary"]
+    next(t for t in c["topics"] if t["id"] == extra["topic"])["examples"].append(
+        extra["id"]
+    )
+
 for project in NEW:
     c = COURSES[project["course"]]
     c["examples"][project["id"]] = "Public repository · " + ", ".join(

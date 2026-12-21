@@ -1,4 +1,10 @@
-import { mountDemo, hasDemo } from "./studio.js?v=sprout13";
+import { mountDemo, hasDemo } from "./studio.js?v=walkthrough1";
+import {
+  feature,
+  checkFeature,
+  registerFeatures,
+  explanation,
+} from "./walkthrough.js?v=walkthrough1";
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
 import { mountFigure } from "./figures.js?v=sprout13";
 import { grow, camera } from "./garden.js?v=sprout13";
@@ -36,6 +42,7 @@ const conceptsFor = (id) =>
 const projects = branches.flatMap((b) => b.items);
 const fields = new Map(branches.map((b) => [b.id, b]));
 const items = new Map(projects.map((i) => [i.id, i]));
+registerFeatures(items);
 const parent = new Map(branches.flatMap((b) => b.items.map((i) => [i.id, b])));
 const network = buildNetwork(branches);
 const skills = network.skills;
@@ -702,11 +709,14 @@ function reading(model) {
     : t
       ? c.examples[i.id] || t.idea
       : c.examples[i.id];
+  const guide = model.expanded.includes(i.id) && feature(i.id);
   const text =
-    "<b>" +
-    esc(t ? t.title : c.code + " · " + c.title) +
-    "</b> " +
-    esc(note || c.idea);
+    guide && !s
+      ? "<b>" + esc(i.short) + "</b> " + esc(guide.lead)
+      : "<b>" +
+        esc(t ? t.title : c.code + " · " + c.title) +
+        "</b> " +
+        esc(note || c.idea);
   return (
     '<div class="readerLine">' +
     favorite(i, true) +
@@ -722,7 +732,11 @@ function reading(model) {
     "</h3><small>" +
     esc(i.role) +
     (i.time ? " · " + esc(i.time) : "") +
-    "</small><p>" +
+    "</small>" +
+    (guide
+      ? '<div class="walkNotes"><div class="featureIntro"></div><div class="featureBody"></div></div>'
+      : "") +
+    "<p>" +
     esc(i.summary) +
     " " +
     esc(i.body) +
@@ -891,6 +905,7 @@ function trace(el) {
 // Models live in the same transformed garden as the course nodes. Reuse
 // existing branches to keep their input state and geometry across expansions.
 function syncModels(model) {
+  model.expanded.forEach(checkFeature);
   const ids = new Set(model.expanded.filter(hasDemo));
   for (const el of canvas.querySelectorAll(".modelBranch")) {
     if (!ids.has(el.dataset.model)) el.remove();
@@ -1022,6 +1037,12 @@ function showCourses(course) {
   if (tree.focus) {
     const btn = $(".openNotes"),
       content = $("#projectNotes");
+    if (content.querySelector(".walkNotes"))
+      explanation(
+        tree.focus.id,
+        content.querySelector(".featureIntro"),
+        content.querySelector(".featureBody"),
+      );
     btn.onclick = () => {
       content.hidden = !content.hidden;
       btn.setAttribute("aria-expanded", !content.hidden);
@@ -1417,6 +1438,40 @@ personal.addEventListener(
   },
   { passive: true },
 );
+function showExample(page, demo) {
+  const id = demo.dataset.experiment;
+  if (feature(id)) {
+    explanation(
+      id,
+      page.querySelector(".featureIntro"),
+      page.querySelector(".featureBody"),
+    );
+    const fallback = page.querySelector(".projectFallback");
+    if (fallback) fallback.hidden = true;
+  }
+  mountDemo(demo, id);
+  checkFeature(id);
+}
+function checkVisibleFeatures() {
+  if (document.hidden) return;
+  tree?.expanded.forEach(checkFeature);
+  const demo = views.get(current)?.querySelector("[data-experiment]");
+  if (demo) checkFeature(demo.dataset.experiment);
+}
+document.addEventListener("visibilitychange", checkVisibleFeatures);
+setInterval(checkVisibleFeatures, 120000);
+window.addEventListener("featurechange", ({ detail: id }) => {
+  const page = views.get("project-" + id);
+  if (page && !page.hidden)
+    showExample(page, page.querySelector("[data-experiment]"));
+  if (tree?.expanded.includes(id)) {
+    const opened = !$("#projectNotes")?.hidden;
+    for (const el of canvas.querySelectorAll(".modelBranch"))
+      if (el.dataset.model === id) el.remove();
+    showCourses(courses.get(current));
+    if (opened && $("#projectNotes")?.hidden) $(".openNotes").click();
+  }
+});
 function showWebsite(page) {
   $("#where").textContent = page.dataset.title;
   $(".systemBar .brand").textContent =
@@ -1439,7 +1494,7 @@ function showWebsite(page) {
   if (page.dataset.view === "projects") filterProjects();
   mountFigure(page);
   const demo = page.querySelector("[data-experiment]");
-  if (demo) mountDemo(demo, demo.dataset.experiment);
+  if (demo) showExample(page, demo);
   readingPosition = history.state?.pos ?? 0;
   personal.scrollTop = positions.get(readingPosition) || 0;
 }

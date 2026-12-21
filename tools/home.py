@@ -68,15 +68,21 @@ def project_detail(key, i):
             + links(i)
             + "</nav>"
         )
-    if i.get("example") and key != "club":
-        text += f'<p class="demoIntro">{e(i["summary"])}</p>'
+    feed = i.get("featureSource")
+    if feed or i.get("example") and key != "club":
+        if not i.get("auto") or i.get("supplement"):
+            text += f'<p class="demoIntro">{e(i["summary"])}</p>'
+        if feed:
+            text += '<div class="featureIntro" hidden></div>'
         text += f'<div class="projectDemo" data-experiment="{e(key,quote=True)}"></div>'
+        if feed:
+            text += '<div class="featureBody" hidden></div>'
     if i.get("example"):
         text += (
             f'<h3>{e(i["heading"])}</h3><p>{e(i["body"])}</p><p>{e(i["example"])}</p>'
         )
-    else:
-        text += f'<p>{e(i["summary"])}</p><p>{e(i["body"])}</p>'
+    elif not i.get("supplement"):
+        text += f'<div class="projectFallback"><p>{e(i["summary"])}</p><p>{e(i["body"])}</p></div>'
     if key in ESSAYS:
         text += '<p class="continue">' + a("#writeup-" + key, ESSAYS[key][0]) + "</p>"
     if i["related"]:

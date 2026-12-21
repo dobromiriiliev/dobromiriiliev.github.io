@@ -12,7 +12,9 @@ from catalog import ITEMS, NEW, WEB, PUBLIC_WORK
 def check():
     verify_pdf()
     profile = (docs / "github-profile.md").read_text()
-    assert all(WEB + "#" + key in profile for key in ITEMS)
+    assert all(
+        WEB + "#" + key in profile for key in ITEMS if not ITEMS[key].get("supplement")
+    )
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(docs)))
     Thread(target=server.serve_forever, daemon=True).start()
     errors = []
@@ -116,7 +118,9 @@ def check():
                     "id=>location.hash=id", course["id"] + "?topic=" + topic["id"]
                 )
                 p.locator(".example[data-project='" + item["id"] + "']").click()
-                assert not p.locator(".modelBranch").count()
+                assert p.locator(".modelBranch").count() == int(
+                    "guide" in item.get("featureSource", {})
+                )
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
             p.goto(
                 f"http://127.0.0.1:{server.server_port}/share/latest.html",
