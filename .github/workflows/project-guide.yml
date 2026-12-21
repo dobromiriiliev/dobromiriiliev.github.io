@@ -1,0 +1,84 @@
+name: Maintain an illustrated feature walkthrough
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feature-walkthrough-${{ github.repository_id }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: >-
+      github.repository_owner_id == '127112391' &&
+      github.event.repository.private == false &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      !endsWith(github.actor, '[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      generated: ${{ steps.probe.outputs.generated || steps.create.outputs.generated }}
+    steps:
+      - name: Check out the pinned documentation tools only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dobromiriiliev/dobromiriiliev.github.io
+          ref: 802f01cc94f280e6ee71062dccaa8652c393a434
+          persist-credentials: false
+          sparse-checkout: tools/illustrate
+      - name: Test preservation against the current README without publishing
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m unittest discover -b -s tools/illustrate
+          PROJECT_REFRESH=same-repository python3 tools/illustrate/audit.py
+      - name: Check changed source files and existing manual edits
+        if: github.event_name == 'push'
+        id: probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_REFRESH: same-repository
+        run: python3 tools/illustrate/generate.py probe
+      - name: Prepare a source-backed example
+        if: steps.probe.outputs.ready == 'true'
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_REFRESH: same-repository
+        run: bash tools/illustrate/model.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: steps.probe.outputs.generated == 'true' || steps.create.outputs.generated == 'true'
+        with:
+          name: feature-proposal
+          path: ${{ runner.temp }}/illustration/proposal.json
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && needs.draft.outputs.generated == 'true'
+    needs: draft
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Load the same pinned tools on a separate runner
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: dobromiriiliev/dobromiriiliev.github.io
+          ref: 802f01cc94f280e6ee71062dccaa8652c393a434
+          persist-credentials: false
+          sparse-checkout: tools/illustrate
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: feature-proposal
+          path: ${{ runner.temp }}/illustration/
+      - name: Recheck the branch, preserve manual edits, commit and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECT_REFRESH: same-repository
+        run: python3 tools/illustrate/publish.py
