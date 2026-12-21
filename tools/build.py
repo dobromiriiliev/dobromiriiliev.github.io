@@ -234,15 +234,8 @@ def profile(path=None):
 
     # Use the same work samples as the overview. The full public index
     # below stays in sync without promoting the most recent repository.
-    summaries = {
-        "qscope": "Built the simulation for our Georgia Tech Quantum Hackathon win.",
-        "atlasfs": "Implemented replica failover for interrupted reads.",
-        "zebrafish": "Co-authored a paper on neural control of a submersible.",
-        "soundings-math": "Built an interactive 3D math editor.",
-    }
     rows = []
     for key, title, stack, summary, action in selected_projects():
-        summary = summaries.get(key, summary)
         target = WEB + "#project-" + key
         source = dict(ITEMS[key]["links"]).get(action)
         if source:
@@ -253,9 +246,12 @@ def profile(path=None):
             proof = f"[3D demo]({target})"
         rows.append(f"| **[{title}]({target})** | {stack} | {summary} {proof} |")
     project_table = "\n".join(rows)
-    roles = f"""- **Georgia Tech Research Institute** · I [model molecular spectra]({WEB}#project-spectroscopy) and [test radar simulations]({WEB}#project-radar).
-- **[IBM]({WEB}#project-ibm)** · My document search pipeline parsed 4–6 PDFs per second.
-- **[Sandia National Laboratories]({WEB}#project-sandia)** · Automating six scientific workflows cut manual processing time by about 40%."""
+    roles = f"""- **Georgia Tech Research Institute** · Research assistant<br>
+  I [simulate molecular spectra]({WEB}#project-spectroscopy) with tensor networks and [test radar models]({WEB}#project-radar).
+- **[IBM Granite]({WEB}#project-ibm)** · Machine learning intern<br>
+  My document search pipeline parsed 4–6 PDFs per second.
+- **[Sandia National Laboratories]({WEB}#project-sandia)** · Software engineering intern<br>
+  I automated six workflows, cutting manual processing time by about 40%."""
 
     sources = " · ".join(
         f'[{item["short"]}]({GH}/{repo["name"]}#readme)'

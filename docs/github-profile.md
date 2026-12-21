@@ -8,18 +8,21 @@ I build scientific software and distributed systems.
 
 ## Experience
 
-- **Georgia Tech Research Institute** · I [model molecular spectra](https://dobromiriiliev.github.io/#project-spectroscopy) and [test radar simulations](https://dobromiriiliev.github.io/#project-radar).
-- **[IBM](https://dobromiriiliev.github.io/#project-ibm)** · My document search pipeline parsed 4–6 PDFs per second.
-- **[Sandia National Laboratories](https://dobromiriiliev.github.io/#project-sandia)** · Automating six scientific workflows cut manual processing time by about 40%.
+- **Georgia Tech Research Institute** · Research assistant<br>
+  I [simulate molecular spectra](https://dobromiriiliev.github.io/#project-spectroscopy) with tensor networks and [test radar models](https://dobromiriiliev.github.io/#project-radar).
+- **[IBM Granite](https://dobromiriiliev.github.io/#project-ibm)** · Machine learning intern<br>
+  My document search pipeline parsed 4–6 PDFs per second.
+- **[Sandia National Laboratories](https://dobromiriiliev.github.io/#project-sandia)** · Software engineering intern<br>
+  I automated six workflows, cutting manual processing time by about 40%.
 
 ## Selected projects
 
 | Project | Tools | My contribution |
 | --- | --- | --- |
-| **[Q-Scope](https://dobromiriiliev.github.io/#project-qscope)** | Python · Qiskit | Built the simulation for our Georgia Tech Quantum Hackathon win. [Repository](https://github.com/dobromiriiliev/qscope) |
-| **[AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs)** | C++ · Linux | Implemented replica failover for interrupted reads. [Demo](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) |
-| **[Zebrafish propulsion](https://dobromiriiliev.github.io/#project-zebrafish)** | MATLAB · ROS | Co-authored a paper on neural control of a submersible. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) |
-| **[Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math)** | C++ · JavaScript | Built an interactive 3D math editor. [3D demo](https://dobromiriiliev.github.io/#project-soundings-math) |
+| **[Q-Scope](https://dobromiriiliev.github.io/#project-qscope)** | Python · Qiskit | Our team won the Georgia Tech Quantum Hackathon with a four-qubit simulation I built. [Repository](https://github.com/dobromiriiliev/qscope) |
+| **[AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs)** | C++ · Linux | I built a distributed file system that retries a failed read on another server. [Demo](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) |
+| **[Zebrafish propulsion](https://dobromiriiliev.github.io/#project-zebrafish)** | MATLAB · ROS | I co-authored an IEEE paper on controlling a submersible with neural signals. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) |
+| **[Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math)** | C++ · JavaScript | I built a 3D editor for exploring surfaces, curves and waves. [3D demo](https://dobromiriiliev.github.io/#project-soundings-math) |
 | **[Dobi Atlas](https://dobromiriiliev.github.io/#project-repo-1505314524)** | JavaScript · IndexedDB | My Canvas extension links exam topics to lectures and practice problems. [Repository](https://github.com/dobromiriiliev/dobi-atlas) |
 
 [All projects](https://dobromiriiliev.github.io/#projects) · [Public repositories](https://dobromiriiliev.github.io/share/latest.html) · [3D skill tree](https://dobromiriiliev.github.io/#tree) · [Project network](https://dobromiriiliev.github.io/#network)

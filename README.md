@@ -1,8 +1,10 @@
 # Dobromir Iliev · Engineering portfolio
 
-[**Portfolio**](https://dobromiriiliev.github.io/) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Projects](https://dobromiriiliev.github.io/#projects) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+I study computer science at Georgia Tech and build scientific software and distributed systems. Explore my research at GTRI, my internships at IBM and Sandia, and the [projects](https://dobromiriiliev.github.io/#projects) behind my résumé.
 
-I study computer science at Georgia Tech and build scientific software and distributed systems. This repository powers my portfolio, 3D skill tree, GitHub profile and résumé from one public catalog.
+[**Open portfolio**](https://dobromiriiliev.github.io/) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
+
+I built a [Python generator](tools/build.py) that publishes the site, my [GitHub profile](https://github.com/dobromiriiliev) and a one-page résumé from a shared catalog. The [3D skill tree](https://dobromiriiliev.github.io/#tree) lets you trace a course concept to the code that uses it.
 
 [![Portfolio overview showing experience at GTRI, IBM and Sandia beside a list of projects](docs/preview.png)](https://dobromiriiliev.github.io/)
 
@@ -17,6 +19,14 @@ I study computer science at Georgia Tech and build scientific software and distr
 | [Dobi Atlas](https://dobromiriiliev.github.io/share/dobi-atlas.html) | Choose a third vector and check the rank of the set. | [Extension source](https://github.com/dobromiriiliev/dobi-atlas) |
 
 The Q-Scope replay uses [recorded results](https://github.com/dobromiriiliev/qscope). Other models use illustrative data. The [Lab](https://dobromiriiliev.github.io/#writeups) includes design notes and an interactive workbench.
+
+## How the portfolio works
+
+| Design goal | Implementation |
+| --- | --- |
+| Keep project details consistent | The [catalog](tools/catalog.py) supplies the website and résumé. The [overview and profile](tools/home.py) share the same experience and project lists. |
+| Compare two course paths | The [tree layout](docs/garden.js) keeps open branches in place and shows shared skills once. The [routing code](docs/routes.js) keeps connections readable. |
+| Make the demos accessible | The [browser tests](tools/test_portfolio.py) check keyboard controls and small screens. The [sync tests](tools/test_sync.py) cover projects that move or disappear. |
 
 ## Course paths
 
