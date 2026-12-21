@@ -26,16 +26,16 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: dobromiriiliev/dobromiriiliev.github.io
-          ref: 802f01cc94f280e6ee71062dccaa8652c393a434
+          ref: 8eb287ee8c163fd85238432eed4262a53dd69983
           persist-credentials: false
           sparse-checkout: tools/illustrate
+      - name: Check the six approved examples and manual edit safeguards
+        run: python3 -m unittest discover -b -s tools/illustrate
       - name: Test preservation against the current README without publishing
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 -m unittest discover -b -s tools/illustrate
-          PROJECT_REFRESH=same-repository python3 tools/illustrate/audit.py
+        run: PROJECT_REFRESH=same-repository python3 tools/illustrate/audit.py
       - name: Check changed source files and existing manual edits
         if: github.event_name == 'push'
         id: probe
@@ -70,7 +70,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: dobromiriiliev/dobromiriiliev.github.io
-          ref: 802f01cc94f280e6ee71062dccaa8652c393a434
+          ref: 8eb287ee8c163fd85238432eed4262a53dd69983
           persist-credentials: false
           sparse-checkout: tools/illustrate
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
