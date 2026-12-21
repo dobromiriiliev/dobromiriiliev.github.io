@@ -1,15 +1,15 @@
-import { mountDemo, hasDemo } from "./studio.js?v=atlas22";
+import { mountDemo, hasDemo } from "./studio.js?v=portfolio23";
 import {
   feature,
   checkFeature,
   registerFeatures,
   explanation,
-} from "./walkthrough.js?v=atlas22";
+} from "./walkthrough.js?v=portfolio23";
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=atlas22";
-import { grow, camera } from "./garden.js?v=atlas22";
-import { treeModel } from "./tree.js?v=atlas22";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=atlas22";
+import { mountFigure } from "./figures.js?v=portfolio23";
+import { grow, camera } from "./garden.js?v=portfolio23";
+import { treeModel } from "./tree.js?v=portfolio23";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=portfolio23";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -1055,8 +1055,6 @@ function showCourses(course) {
   info.innerHTML = active
     ? reading(tree)
     : '<div class="readerLine intro"><span id="treeHint"><b>Open a course</b> or start with a project.</span>' +
-      (items.has("repo-1505314524") ?
-        route(atlasPath("repo-1505314524"), "Dobi Atlas →", "readMore") : "") +
       route("cs1332?topic=cs1332-2&project=atlasfs&skill=skill-linux","AtlasFS →","readMore traceServer") +
       "</div>";
   syncModels(tree);
@@ -1386,7 +1384,6 @@ function showRows() {
     "</div>";
   mountFigure(demo);
 }
-switchTool(3);
 
 // Every index entry links to an existing page, concept or skill.
 const lookup = $("#quickSearch"),
@@ -1534,6 +1531,7 @@ function showWebsite(page) {
       ? "Software and research"
       : page.dataset.title);
   if (page.dataset.view === "projects") filterProjects();
+  if (page.dataset.view === "writeups" && !$("#demo").firstChild) switchTool(3);
   mountFigure(page);
   const demo = page.querySelector("[data-experiment]");
   if (demo) showExample(page, demo);

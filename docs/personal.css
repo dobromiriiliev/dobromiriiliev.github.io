@@ -340,7 +340,7 @@ body:has(#personal:not([hidden])) {
   padding: 4px 6px;
   color: white;
   font-size: 14px;
-  background: linear-gradient(90deg, #113996, #126bc0);
+  background: var(--desk-bar);
 }
 .benchTitle span {
   margin-left: auto;
@@ -360,8 +360,8 @@ body:has(#personal:not([hidden])) {
   box-shadow: inset -1px -1px #8798b2;
 }
 .benchTitle button {
-  width: 24px;
-  height: 23px;
+  width: var(--target);
+  height: var(--target);
 }
 .chooser {
   display: flex;
@@ -371,7 +371,7 @@ body:has(#personal:not([hidden])) {
 #personal .chooser button {
   flex: 1;
   padding: 5px 3px;
-  min-height: 33px;
+  min-height: var(--target);
   font-weight: bold;
 }
 #personal .chooser button:hover,
@@ -1994,171 +1994,6 @@ dialog .titlebar {
   }
 }
 
-/* Keep the title on an opaque surface. The illustration has its own column. */
-#personal .identity {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(210px, 34%);
-  align-items: center;
-  gap: clamp(18px, 2.4vw, 32px);
-  padding: 18px 4%;
-  background: #10213b;
-  border-bottom: 1px solid #3d5b80;
-}
-.identity .portrait {
-  display: block;
-  width: clamp(92px, 9.2vw, 120px);
-  height: auto;
-  aspect-ratio: 1;
-  border: 2px solid #bce9f1;
-  box-shadow: 4px 4px 0 #07132a;
-}
-#personal .identity h1 {
-  font:
-    750 clamp(40px, 4.3vw, 58px) / 1.09 DM,
-    Arial,
-    sans-serif;
-  color: #fafcff;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-#personal .nameplate p {
-  font-size: clamp(17px, 1.55vw, 22px);
-  font-weight: 600;
-  color: #c0e8fd;
-  line-height: 1.28;
-  margin: 9px 0 3px;
-}
-.nameplate small {
-  font-size: 15px;
-  color: #c3d4ec;
-}
-#personal .studioLink {
-  display: flex;
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  text-decoration: none;
-  line-height: 1.2;
-  color: #8cebe6;
-  font-size: 15px;
-  font-weight: 650;
-  min-height: 150px;
-}
-.studioLink img {
-  width: 100%;
-  height: clamp(104px, 9.25vw, 135px);
-  object-fit: contain;
-}
-#personal .studioLink:hover span {
-  color: #ffe39e;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-#personal .studioLink span {
-  margin-top: -4px;
-}
-#personal .folioDesk {
-  border-top: 0;
-}
-#personal .mast b {
-  font:
-    650 12px/1.3 DM,
-    sans-serif;
-  letter-spacing: 0.09em;
-  padding-inline: 14px;
-}
-#personal .systemBar {
-  background: #0c1a30;
-}
-@media (max-width: 760px) {
-  #personal .identity {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: 22px 18px 0;
-    gap: 18px;
-  }
-  .identity .portrait {
-    width: clamp(68px, 19vw, 98px);
-  }
-  #personal .identity h1 {
-    font-size: clamp(25px, 7.4vw, 42px);
-  }
-  #personal .nameplate p {
-    font-size: clamp(13px, 3.7vw, 18px);
-    margin-top: 6px;
-  }
-  .nameplate small {
-    font-size: 13px;
-  }
-  #personal .studioLink {
-    grid-column: 1/-1;
-    min-height: 42px;
-    flex-direction: row;
-    gap: 4px;
-    border-top: 1px solid #315074;
-    justify-content: start;
-    font-size: 14px;
-    padding: 5px 0;
-  }
-  #personal .studioLink img {
-    height: 40px;
-    width: 64px;
-  }
-  #personal .studioLink span {
-    margin: 0;
-  }
-}
-@media (max-width: 360px) {
-  #personal .identity {
-    padding-inline: 13px;
-    gap: 12px;
-  }
-  #personal .identity h1 {
-    font-size: 24px;
-  }
-  #personal .nameplate p {
-    font-size: 12.5px;
-  }
-}
-
-.studioLink .samplePair {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  overflow: hidden;
-}
-.studioLink .samplePair img {
-  flex: none;
-  width: 64%;
-  object-fit: cover;
-}
-.studioLink .samplePair img + img {
-  margin-left: -14%;
-}
-#personal .studioLink span {
-  margin-top: 1px;
-}
-#personal .studioLink span::before {
-  content: "Soundings Math · ";
-  font-weight: 500;
-  color: #cfdef4;
-}
-@media (max-width: 760px) {
-  .studioLink .samplePair {
-    width: 74px;
-    height: 40px;
-  }
-  #personal .studioLink .samplePair img {
-    width: 80%;
-    height: 38px;
-    object-fit: contain;
-  }
-  #personal .studioLink .samplePair img + img {
-    margin-left: -28%;
-  }
-}
-
 /* Shared project controls. The tree supplies its own camera and layout. */
 .liveTitle {
   display: flex;
@@ -2496,9 +2331,6 @@ dialog .titlebar {
   font-size: clamp(19px, 1.55vw, 23px);
   line-height: 1.3;
   overflow-wrap: anywhere;
-}
-#personal .buildList li:first-child h4 a {
-  color: var(--gold);
 }
 #personal .buildSkills {
   margin-top: 7px;

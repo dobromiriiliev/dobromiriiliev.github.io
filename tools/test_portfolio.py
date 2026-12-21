@@ -238,7 +238,8 @@ def verify_browser(url, preview=False):
             assert page.locator("#personal").evaluate(
                 "el=>el.scrollWidth<=el.clientWidth+1"
             )
-        click(".studioLink")
+        assert not page.locator(".atlasFeature, .atlasInstrument, .studioLink").count()
+        click('.projectShelf h4 a[href="#project-soundings-math"]')
         assert not page.locator('a[href="#studio"],[data-view="studio"]').count()
         assert page.url.endswith("#project-soundings-math")
         scenes = page.locator(".liveTools option").evaluate_all(
@@ -375,7 +376,7 @@ def verify_browser(url, preview=False):
         page.mouse.move(0, 0)
         frame()
         if preview:
-            go("cs1332?topic=cs1332-2&project=atlasfs")
+            go("home")
             page.screenshot(path=docs / "preview.png")
             go("tree")
         assert page.locator(".course").count() == len(COURSES)

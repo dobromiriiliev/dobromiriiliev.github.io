@@ -90,23 +90,22 @@ def test_sync():
             assert "Dobromir-Iliev-Resume.pdf" in visible
             if any(r["id"] == 1505314524 for r in data):
                 assert 'location.replace("../#dobi-atlas")' in read("share/dobi-atlas.html")
-                assert "assets/atlas-profile.png?v=" in visible
+                assert visible.index("## Experience") < visible.index("## Selected projects") < visible.index("Dobi Atlas")
                 assert visible.count("**[Dobi Atlas]") == 1
-                assert "#math1554?topic=math1554-2&project=repo-1505314524&core=1" in visible
+                assert "| **[Dobi Atlas]" in visible and "#project-repo-1505314524" in visible
             else:
                 assert "Dobi Atlas" not in read("share/dobi-atlas.html")
-                assert "assets/soundings-profile.png?v=" in visible
                 assert "Dobi Atlas" not in visible and "#dobi-atlas" not in visible
             assert "#network)" in visible and "#tree)" in visible
-            assert visible.count("![") == 1 and "preview.png" not in visible
+            assert "![" not in visible and "preview.png" not in visible
             assert visible.count("**[Q-Scope]") == 1
             assert all(
                 "#project-" + key in visible
                 for key in ("soundings-math", "qscope", "atlasfs")
             )
-            assert len(visible.split()) < 190
+            assert len(visible.replace("|", " ").replace("·", " ").split()) < 190
             assert profile.count("<details>") == profile.count("</details>") == 1
-            assert ("New on GitHub" in visible) == bool(data and "language" in data[0])
+            assert "New on GitHub" not in visible and "atlasInstrument" not in read("index.html")
             pdf = PdfReader(root / "docs" / "Dobromir-Iliev-Resume.pdf")
             assert len(pdf.pages) == 1
             links = [a.get_object()["/A"]["/URI"] for a in pdf.pages[0]["/Annots"]]
@@ -118,12 +117,14 @@ def test_sync():
             )
 
         html, md, pdf, links = build(result + current)
-        assert all(sample["name"] in t for t in (html, md, pdf))
+        assert all(sample["name"] in t for t in (html, md))
+        assert sample["name"] not in pdf and "Latest public project" not in pdf
         assert (
             "github.com/" + ACCOUNT + "/" + sample["name"]
-            in md.split("<details>", 1)[0]
+            in md.split("<details>", 1)[1]
         )
-        assert any(url.endswith("#repo-" + str(sample["id"])) for url in links)
+        assert any(url.endswith("#work") for url in links)
+        assert not any(url.endswith("#repo-" + str(sample["id"])) for url in links)
         assert '"course": "math3740"' in html
         assert not write(result + current, dest)
         new = snapshot(
@@ -132,7 +133,8 @@ def test_sync():
         draft = project_summary(new, prior)
         assert "renamed-" in draft and sample["name"] not in draft
         html, md, pdf, links = build(new + current)
-        assert all("renamed-" in t and sample["name"] not in t for t in (html, md, pdf))
+        assert all("renamed-" in t and sample["name"] not in t for t in (html, md))
+        assert "renamed-" not in pdf and sample["name"] not in pdf
         assert "repo-" + str(sample["id"]) in md
         html, md, pdf, links = build(current)
         assert not any("renamed-" in t or sample["name"] in t for t in (html, md, pdf))
@@ -142,7 +144,7 @@ def test_sync():
                        for r in current]
             html, md, _, _ = build(renamed)
             assert all(f"github.com/{ACCOUNT}/renamed-atlas" in doc for doc in (html, md))
-            assert "Dobi Atlas" in md and "atlasInstrument" in html
+            assert "Dobi Atlas" in md and "atlasInstrument" not in html
         html, md, pdf, links = build([])
         assert 'class="atlasInstrument"' not in html
         assert (

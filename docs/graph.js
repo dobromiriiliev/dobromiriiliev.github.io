@@ -571,8 +571,7 @@ export function makeGraph(network, { status }) {
         continue;
       candidates.push({ n, rank });
     }
-    candidates.sort((a, b) => b.rank - a.rank ||
-      Number(b.n.id === "repo-1505314524") - Number(a.n.id === "repo-1505314524"));
+    candidates.sort((a, b) => b.rank - a.rank);
     for (const { n, rank } of candidates) {
       const x = n.sx,
         y = n.sy,

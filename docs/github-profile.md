@@ -1,28 +1,28 @@
 # Dobromir Iliev
 
-I study computer science at **Georgia Tech**. At **GTRI**, I compare molecular spectra using tensor networks.
+**Georgia Tech** · B.S. in Computer Science · Expected May 2028
 
-My [IBM](https://dobromiriiliev.github.io/#project-ibm) search pipeline parsed 4–6 PDFs per second. At [Sandia](https://dobromiriiliev.github.io/#project-sandia), I compared CPU and GPU Monte Carlo results.
+I build scientific software and distributed systems.
 
-[**Portfolio**](https://dobromiriiliev.github.io/) · [**Résumé**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf "Download résumé (PDF)") · [**3D skill tree**](https://dobromiriiliev.github.io/#tree) · [**Project network**](https://dobromiriiliev.github.io/#network) · [**LinkedIn**](https://www.linkedin.com/in/dobiiliev/)
+[**Résumé**](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Portfolio](https://dobromiriiliev.github.io/) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/) · [Research](https://dobromiriiliev.github.io/#research)
 
-[![Dobi Atlas lesson on independent vectors](https://dobromiriiliev.github.io/assets/atlas-profile.png?v=4d906c799def)](https://dobromiriiliev.github.io/#math1554?topic=math1554-2&project=repo-1505314524&core=1)
+## Experience
 
-**New on GitHub** · **[Dobi Atlas](https://github.com/dobromiriiliev/dobi-atlas)** turns Canvas coursework into a study map. Pick an exam, trace a concept back to the lecture and try a practice problem.
-
-[Try the 3D lesson](https://dobromiriiliev.github.io/#math1554?topic=math1554-2&project=repo-1505314524&core=1) · [How it works](https://dobromiriiliev.github.io/#dobi-atlas) · [Chrome release](https://github.com/dobromiriiliev/dobi-atlas/releases/latest)
+- **Georgia Tech Research Institute** · I [model molecular spectra](https://dobromiriiliev.github.io/#project-spectroscopy) and [test radar simulations](https://dobromiriiliev.github.io/#project-radar).
+- **[IBM](https://dobromiriiliev.github.io/#project-ibm)** · My document search pipeline parsed 4–6 PDFs per second.
+- **[Sandia National Laboratories](https://dobromiriiliev.github.io/#project-sandia)** · Automating six scientific workflows cut manual processing time by about 40%.
 
 ## Selected projects
 
-**[Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math)** · Combine waves or rotate a Möbius strip in my 3D editor.
+| Project | Tools | My contribution |
+| --- | --- | --- |
+| **[Q-Scope](https://dobromiriiliev.github.io/#project-qscope)** | Python · Qiskit | Built the simulation for our Georgia Tech Quantum Hackathon win. [Repository](https://github.com/dobromiriiliev/qscope) |
+| **[AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs)** | C++ · Linux | Implemented replica failover for interrupted reads. [Demo](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) |
+| **[Zebrafish propulsion](https://dobromiriiliev.github.io/#project-zebrafish)** | MATLAB · ROS | Co-authored a paper on neural control of a submersible. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) |
+| **[Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math)** | C++ · JavaScript | Built an interactive 3D math editor. [3D demo](https://dobromiriiliev.github.io/#project-soundings-math) |
+| **[Dobi Atlas](https://dobromiriiliev.github.io/#project-repo-1505314524)** | JavaScript · IndexedDB | My Canvas extension links exam topics to lectures and practice problems. [Repository](https://github.com/dobromiriiliev/dobi-atlas) |
 
-**[Q-Scope](https://github.com/dobromiriiliev/qscope)** · My four-qubit simulation helped our team win the Georgia Tech Quantum Hackathon. [Replay the run](https://dobromiriiliev.github.io/#project-qscope)
-
-**[AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs)** · My C++ file system retries a failed read on another replica. [Simulate an outage](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
-
-**[Zebrafish propulsion](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish)** · Neural signals drive a submersible’s motor. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443)
-
-[Latest projects](https://dobromiriiliev.github.io/share/latest.html) · [Experience](https://dobromiriiliev.github.io/#experience) · [Research](https://dobromiriiliev.github.io/#research)
+[All projects](https://dobromiriiliev.github.io/#projects) · [Public repositories](https://dobromiriiliev.github.io/share/latest.html) · [3D skill tree](https://dobromiriiliev.github.io/#tree) · [Project network](https://dobromiriiliev.github.io/#network)
 
 <details>
 <summary>Project READMEs, portfolio index and Georgia Tech coursework</summary>

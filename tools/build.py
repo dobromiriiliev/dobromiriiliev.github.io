@@ -1,7 +1,6 @@
 """Build the public pages, résumé and GitHub profile together."""
 
 import argparse, json, html, re
-from hashlib import sha256
 from pathlib import Path
 from catalog import (
     BRANCHES,
@@ -22,7 +21,7 @@ from catalog import (
 )
 
 from curriculum import PATHS, COURSES
-from home import make_home, latest
+from home import EXPERIENCE, latest, make_home, selected_projects
 from fieldnotes import SKILLS
 
 TOOL = Path(__file__).resolve().parent
@@ -84,6 +83,10 @@ def page():
     def project_link(key):
         return f'<a href="#{key}">{html.escape(ITEMS[key]["short"])}</a>'
 
+    intro += "<h2>Experience</h2>" + "".join(
+        f'<p><a href="#{key}">{org}</a> · {summary}</p>'
+        for key, org, _, _, summary in EXPERIENCE
+    )
     intro += (
         '<section id="latest"><h2>Latest public projects</h2>'
         + latest(static=True)
@@ -229,31 +232,30 @@ def profile(path=None):
     def li(key, title=None):
         return f'[{title or ITEMS[key]["title"]}]({WEB}#{key})'
 
-    # Cache the artwork by content. Routine catalog updates should not invalidate it.
-    atlas = next((item for _, item in PUBLIC_WORK if item.get("atlas")), None)
-    art = "assets/atlas-profile.png" if atlas else "assets/soundings-profile.png"
-    version = sha256((DOCS / art).read_bytes()).hexdigest()[:12]
-
-    def source(key):
-        return dict(ITEMS[key]["links"]).get("Repository", WEB + "#project-" + key)
-
-    latest = ""
-    if PUBLIC_WORK:
-        repo, item = PUBLIC_WORK[0]
-        if item.get("auto") and item is not atlas:
-            latest = f"**New on GitHub** · [`{item['title']}`]({GH}/{repo['name']}) · [Project details]({WEB}#project-{item['id']})\n\n"
-
-    if atlas:
-        key = atlas["id"]
-        lesson = f"{WEB}#math1554?topic=math1554-2&project={key}&core=1"
-        prefix = "**New on GitHub** · " if PUBLIC_WORK[0][1] is atlas else ""
-        feature = f"""[![Dobi Atlas lesson on independent vectors]({WEB}{art}?v={version})]({lesson})
-
-{prefix}**[Dobi Atlas]({source(key)})** turns Canvas coursework into a study map. Pick an exam, trace a concept back to the lecture and try a practice problem.
-
-[Try the 3D lesson]({lesson}) · [How it works]({WEB}#dobi-atlas) · [Chrome release]({source(key)}/releases/latest)"""
-    else:
-        feature = f"[![Three scenes from Soundings Math showing a saddle surface, interfering waves and a Möbius strip]({WEB}{art}?v={version})]({WEB}#project-soundings-math)"
+    # Use the same work samples as the overview. The full public index
+    # below stays in sync without promoting the most recent repository.
+    summaries = {
+        "qscope": "Built the simulation for our Georgia Tech Quantum Hackathon win.",
+        "atlasfs": "Implemented replica failover for interrupted reads.",
+        "zebrafish": "Co-authored a paper on neural control of a submersible.",
+        "soundings-math": "Built an interactive 3D math editor.",
+    }
+    rows = []
+    for key, title, stack, summary, action in selected_projects():
+        summary = summaries.get(key, summary)
+        target = WEB + "#project-" + key
+        source = dict(ITEMS[key]["links"]).get(action)
+        if source:
+            proof = f"[{action}]({source})"
+        elif key == "atlasfs":
+            proof = f"[Demo]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)"
+        else:
+            proof = f"[3D demo]({target})"
+        rows.append(f"| **[{title}]({target})** | {stack} | {summary} {proof} |")
+    project_table = "\n".join(rows)
+    roles = f"""- **Georgia Tech Research Institute** · I [model molecular spectra]({WEB}#project-spectroscopy) and [test radar simulations]({WEB}#project-radar).
+- **[IBM]({WEB}#project-ibm)** · My document search pipeline parsed 4–6 PDFs per second.
+- **[Sandia National Laboratories]({WEB}#project-sandia)** · Automating six scientific workflows cut manual processing time by about 40%."""
 
     sources = " · ".join(
         f'[{item["short"]}]({GH}/{repo["name"]}#readme)'
@@ -263,25 +265,23 @@ def profile(path=None):
 
     lead = f"""# {NAME}
 
-I study computer science at **Georgia Tech**. At **GTRI**, I compare molecular spectra using tensor networks.
+**Georgia Tech** · B.S. in Computer Science · Expected May 2028
 
-My [IBM]({WEB}#project-ibm) search pipeline parsed 4–6 PDFs per second. At [Sandia]({WEB}#project-sandia), I compared CPU and GPU Monte Carlo results.
+I build scientific software and distributed systems.
 
-[**Portfolio**]({WEB}) · [**Résumé**]({WEB}{PDF} "Download résumé (PDF)") · [**3D skill tree**]({WEB}#tree) · [**Project network**]({WEB}#network) · [**LinkedIn**]({LINKEDIN})
+[**Résumé**]({WEB}{PDF}) · [Portfolio]({WEB}) · [LinkedIn]({LINKEDIN}) · [Research]({WEB}#research)
 
-{feature}
+## Experience
+
+{roles}
 
 ## Selected projects
 
-**[Soundings Math]({WEB}#project-soundings-math)** · Combine waves or rotate a Möbius strip in my 3D editor.
+| Project | Tools | My contribution |
+| --- | --- | --- |
+{project_table}
 
-**[Q-Scope]({source("qscope")})** · My four-qubit simulation helped our team win the Georgia Tech Quantum Hackathon. [Replay the run]({WEB}#project-qscope)
-
-**[AtlasFS]({WEB}#project-atlasfs)** · My C++ file system retries a failed read on another replica. [Simulate an outage]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)
-
-**[Zebrafish propulsion]({source("zebrafish")})** · Neural signals drive a submersible’s motor. [IEEE paper]({PAPER})
-
-{latest}[Latest projects]({WEB}share/latest.html) · [Experience]({WEB}#experience) · [Research]({WEB}#research)
+[All projects]({WEB}#projects) · [Public repositories]({WEB}share/latest.html) · [3D skill tree]({WEB}#tree) · [Project network]({WEB}#network)
 
 <details>
 <summary>Project READMEs, portfolio index and Georgia Tech coursework</summary>

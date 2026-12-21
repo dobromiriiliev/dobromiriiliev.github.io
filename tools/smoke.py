@@ -10,13 +10,17 @@ from catalog import ITEMS, NEW, WEB, PUBLIC_WORK
 
 
 def check_lesson(p, atlas):
-    """Follow the featured public lesson across the landing page and tree."""
+    """The lesson starts on the project page and retains its state in the tree."""
     p.emulate_media(reduced_motion="reduce")
-    demo = p.locator(".atlasInstrument")
+    assert not p.locator(".welcome .liveDemo, .atlasFeature").count()
+    p.locator(f'.projectShelf h4 a[href="#project-{atlas["id"]}"]').click()
+    demo = p.locator(".projectDemo:visible")
+    if demo.locator(".switchDemo").count():
+        demo.locator(".switchDemo").click()
     assert "Rank 2" in demo.locator(".liveReading").inner_text()
     demo.get_by_role("button", name="w", exact=True).click()
     assert "Rank 3" in demo.locator(".liveReading").inner_text()
-    p.locator('.atlasLinks a[href*="math1554"]').click()
+    p.locator('.folioPage:visible .trail a[href*="math1554-2&project=repo-1505314524&core=1"]').click()
     current = p.locator(".modelBranch[data-model='" + atlas["id"] + "']")
     current.wait_for()
     assert "Rank 3" in current.locator(".liveReading").inner_text()
@@ -36,10 +40,12 @@ def check_lesson(p, atlas):
     p.evaluate('location.hash = "dobi-atlas"')
     p.locator(".projectDemo:visible").wait_for()
     assert p.url.endswith("#project-" + atlas["id"])
-    p.evaluate('location.hash = "home"')
-    demo.wait_for()
+    if demo.locator(".switchDemo").count():
+        demo.locator(".switchDemo").click()
     demo.locator(".resetDemo").click()
     assert "Rank 2" in demo.locator(".liveReading").inner_text()
+    p.evaluate('location.hash = "home"')
+    p.locator(".welcome").wait_for()
 
 
 def check():
@@ -76,7 +82,11 @@ def check():
             atlas = next((i for i in NEW if i.get("atlas")), None)
             if atlas:
                 check_lesson(p, atlas)
-            p.locator(".studioLink").click()
+            p.mouse.move(0, 0)
+            p.evaluate("document.fonts.ready")
+            p.evaluate("document.querySelector('#personal').scrollTop=0")
+            p.screenshot(path=docs / "preview.png")
+            p.locator('.projectShelf h4 a[href="#project-soundings-math"]').click()
             assert p.locator(".liveTools option").count() == 12
             p.locator(".liveTools select").select_option("waves")
             assert (
@@ -85,6 +95,7 @@ def check():
             )
             assert not p.locator('a[href="#studio"]').count()
             p.locator(".systemBar .brand").click()
+            p.locator('.mast a[href="#writeups"]').click()
             assert p.locator("#demo .experiment svg").is_visible()
             p.locator("#nextTool").click()
             p.locator(".pivot").click()
@@ -111,7 +122,6 @@ def check():
             p.locator(".garden .modelBranch").wait_for()
             p.mouse.move(0, 0)
             p.evaluate("document.fonts.ready")
-            p.screenshot(path=docs / "preview.png")
             p.locator('#pathbar a[href="#tree"]').click()
             p.emulate_media(reduced_motion="no-preference")
             p.locator('.course[href="#cs1332"]').click()

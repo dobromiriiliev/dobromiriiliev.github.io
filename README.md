@@ -1,28 +1,26 @@
-# Dobromir Iliev · Interactive portfolio
+# Dobromir Iliev · Engineering portfolio
 
-I built a 3D skill tree to show where I use the ideas I study at Georgia Tech. Follow a concept into a project, change one of its inputs and watch the result on the same branch.
+[**Portfolio**](https://dobromiriiliev.github.io/) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Experience](https://dobromiriiliev.github.io/#experience) · [Projects](https://dobromiriiliev.github.io/#projects) · [Research](https://dobromiriiliev.github.io/#research) · [LinkedIn](https://www.linkedin.com/in/dobiiliev/)
 
-[**Explore the tree**](https://dobromiriiliev.github.io/#tree) · [Project network](https://dobromiriiliev.github.io/#network) · [All projects](https://dobromiriiliev.github.io/#projects) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Build locally](#building-the-site-and-résumé)
+I study computer science at Georgia Tech and build scientific software and distributed systems. This repository powers my portfolio, 3D skill tree, GitHub profile and résumé from one public catalog.
 
-[**Try Dobi Atlas**](https://dobromiriiliev.github.io/#math1554?topic=math1554-2&project=repo-1505314524&core=1) · Start with two vectors in a plane. Choose a third vector and watch what happens to the rank. The example uses a public illustration of a linear algebra problem. [Project page](https://dobromiriiliev.github.io/share/dobi-atlas.html) · [Extension source](https://github.com/dobromiriiliev/dobi-atlas)
+[![Portfolio overview showing experience at GTRI, IBM and Sandia beside a list of projects](docs/preview.png)](https://dobromiriiliev.github.io/)
 
-[![The AtlasFS branch connects keyed lookups to a running file system model, with replica A serving a read and two other copies available.](docs/preview.png)](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
+## Explore the work
 
-[**Try AtlasFS**](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) · Take replica A offline. The client retries the read on a machine that still has the chunk. Follow the C++ node to see where else I used the language.
+| Project | What to try | Evidence |
+| --- | --- | --- |
+| [Q-Scope](https://dobromiriiliev.github.io/#project-qscope) | Replay seven measurements in a four-qubit simulation. | [My contribution](https://github.com/dobromiriiliev/qscope/blob/main/TEAM.md) |
+| [AtlasFS](https://dobromiriiliev.github.io/#project-atlasfs) | Take a storage node offline and follow the retry. | [Replica model](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs) |
+| [Zebrafish propulsion](https://dobromiriiliev.github.io/#project-zebrafish) | Follow a neural signal to a motor command. | [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443) |
+| [Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math) | Rotate a saddle and compare its cross sections. | [Interactive lab](https://dobromiriiliev.github.io/#writeups) |
+| [Dobi Atlas](https://dobromiriiliev.github.io/share/dobi-atlas.html) | Choose a third vector and check the rank of the set. | [Extension source](https://github.com/dobromiriiliev/dobi-atlas) |
 
-## Try another model
-
-| Project | What to change |
-| --- | --- |
-| [Q-Scope](https://dobromiriiliev.github.io/#project-qscope) | Replay the seven measurements and watch the estimate of a drifting quantum coupling settle. |
-| [Soundings Math](https://dobromiriiliev.github.io/#project-soundings-math) | Rotate a saddle and compare the curves where two planes cut the surface. |
-| [Linear algebra](https://dobromiriiliev.github.io/#project-companion) | Change a row of a linear system and follow the solution geometrically. |
-
-The Q-Scope replay reads [recorded results](https://github.com/dobromiriiliev/qscope). Other models use small illustrative examples. The [project index](https://dobromiriiliev.github.io/#projects), [research](https://dobromiriiliev.github.io/#research) and [experience](https://dobromiriiliev.github.io/#experience) pages also work without navigating the tree.
+The Q-Scope replay uses [recorded results](https://github.com/dobromiriiliev/qscope). Other models use illustrative data. The [Lab](https://dobromiriiliev.github.io/#writeups) includes design notes and an interactive workbench.
 
 ## Course paths
 
-Open a course, select a concept and expand a project. Circles mark concepts, squares mark projects and diamonds mark skills. Expand a second branch to see shared projects and skills. The tree keeps one node for each shared item and leaves open branches in place. The URL saves the comparison.
+Open a course in the [3D skill tree](https://dobromiriiliev.github.io/#tree), select a concept and expand a project. Circles mark concepts, squares mark projects and diamonds mark skills. Expand a second branch to see shared projects and skills. The tree keeps one node for each shared item and leaves open branches in place. The URL saves the comparison.
 
 | Action | Mouse or trackpad | Keyboard |
 | --- | --- | --- |
@@ -70,14 +68,14 @@ The tests cover the PDF, navigation, search, keyboard controls, mobile views and
 
 ## Automatic publishing
 
-A public repository can appear in the project index, tree, résumé and [GitHub profile](https://github.com/dobromiriiliev) from one catalog entry. The [latest projects page](https://dobromiriiliev.github.io/share/latest.html) gives LinkedIn a stable link to the same work.
+A public repository can appear in the project index, tree and [GitHub profile](https://github.com/dobromiriiliev) from one catalog entry. The [latest projects page](https://dobromiriiliev.github.io/share/latest.html) gives LinkedIn a stable link to the same work.
 
 <details>
 <summary>Discovery rules, privacy and publishing schedules</summary>
 
-The [catalog workflow](.github/workflows/portfolio.yml) checks public repositories hourly at minute 13. It includes original, nonempty, active public projects owned by this account. It skips forks, the portfolio infrastructure and repositories with the `portfolio-hide` topic. Add that topic before making a repository public to exclude it from the first scan. Public names and links can persist in Git history even after removal from the current pages.
+The [catalog workflow](.github/workflows/portfolio.yml) checks public repositories every 15 minutes. It includes original, nonempty, active public projects owned by this account. It skips forks, the portfolio infrastructure and repositories with the `portfolio-hide` topic. Add that topic before making a repository public to exclude it from the first scan. Public names and links can persist in Git history even after removal from the current pages.
 
-The importer uses the repository number, public name, creation date, last push date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to MATH 3740 and `simulation` to CS 2740. Without a recognized topic a project goes into Software design. New discoveries update the homepage, course examples, full network, project and skill indexes, [profile source](docs/github-profile.md), preview and PDF. The one-page PDF highlights the latest automatically indexed project by creation date and links to the complete list. Handwritten accomplishments remain curated.
+The importer uses the repository number, public name, creation date, last push date, primary language and recognized topics. It never checks out project code or imports arbitrary prose. Topics in [discover.py](tools/discover.py) assign a concept. For example, `machine-learning` points to MATH 3740 and `simulation` to CS 2740. Without a recognized topic a project goes into Software design. New discoveries update the project index, course examples, full network and [profile index](docs/github-profile.md). The résumé links to the complete index. The overview and GitHub profile use the same curated project order, independent of the latest push.
 
 The page linked from [LinkedIn](https://www.linkedin.com/in/dobiiliev/) lists the eligible repositories by creation date and shows the date of the most recent push in UTC. Each project leads to its source, project page and skill tree. The GitHub Actions run summary includes draft fields for new or renamed projects. LinkedIn hosts the card itself. These jobs never log in to LinkedIn, post to the feed or rewrite the native Projects section.
 
@@ -88,7 +86,7 @@ The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/mai
 <details>
 <summary>Refresh the catalog and profile locally</summary>
 
-Edit the public GitHub landing page in `profile()` in [tools/build.py](tools/build.py). The profile workflow merges the generated [profile](docs/github-profile.md) with personal edits. The featured lesson links to the same course branch as the project picker. To revise its diagram, run `python tools/atlas_art.py` before building and commit the exported [image](docs/assets/atlas-profile.png). Public discovery matches the repository ID so a rename keeps the feature. If the project leaves the public list, the profile uses [Soundings Math](docs/assets/soundings-profile.png) and the share page opens the latest public projects.
+Edit the GitHub profile in `profile()` in [tools/build.py](tools/build.py). The profile workflow merges the [published Markdown](docs/github-profile.md) with manual changes. Update `selected_projects()` in [tools/home.py](tools/home.py) to change the work samples on both surfaces. The [design journal](design/PORTFOLIO.md) covers typography, navigation and reading order.
 
 For a local rebuild, run `python tools/discover.py` before `python tools/build.py` to refresh the public inventory. Use `python tools/test_sync.py` to check automatic addition, renames, removals and privacy rules in a temporary copy. The paths, concept explanations and examples live in [curriculum.py](tools/curriculum.py).
 

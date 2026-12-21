@@ -14,21 +14,49 @@ from catalog import (
     YEAR,
     DEGREE,
     SCHOOL,
-    NEW,
     PUBLIC_WORK,
 )
 from curriculum import PATHS, COURSES
 
 NAV = [
-    ("home", "Home"),
+    ("home", "Overview"),
     ("experience", "Experience"),
     ("projects", "Projects"),
     ("research", "Research"),
-    ("tree", "Skill tree"),
-    ("writeups", "Writeups"),
-    ("notes", "Notes"),
     ("tags", "Skills"),
+    ("tree", "Skill tree"),
+    ("writeups", "Lab"),
+    ("notes", "Notes"),
 ]
+
+# Shared by the site and README. Order follows the work, not release dates.
+EXPERIENCE = [
+    ("spectroscopy", "Georgia Tech Research Institute", "Research assistant", ITEMS["radar"]["time"],
+     "I model molecular spectra with tensor networks and test radar simulations in GitLab CI."),
+    ("ibm", "IBM Granite", "Machine learning intern", ITEMS["ibm"]["time"],
+     "I built a document search pipeline that parsed 4–6 PDFs per second and compared FAISS with Qdrant."),
+    ("sandia", "Sandia National Laboratories", "Software engineering intern", ITEMS["sandia"]["time"],
+     "I automated six workflows with Python and Bash, cutting manual processing time by about 40%."),
+]
+
+
+def selected_projects():
+    entries = [
+        ("qscope", "Q-Scope", "Python · Qiskit",
+         "Our team won the Georgia Tech Quantum Hackathon with a four-qubit simulation I built.", "Repository"),
+        ("atlasfs", "AtlasFS", "C++ · Linux",
+         "I built a distributed file system that retries a failed read on another server.", "Demo"),
+        ("zebrafish", "Zebrafish propulsion", "MATLAB · ROS",
+         "I co-authored an IEEE paper on controlling a submersible with neural signals.", "IEEE paper"),
+        ("soundings-math", "Soundings Math", "C++ · JavaScript",
+         "I built a 3D editor for exploring surfaces, curves and waves.", "Demo"),
+    ]
+    for _, item in PUBLIC_WORK:
+        if item.get("atlas"):
+            entries.append((item["id"], item["title"], "JavaScript · IndexedDB",
+                            "My Canvas extension links exam topics to lectures and practice problems.", "Repository"))
+    return entries
+
 
 from fieldnotes import ESSAYS, SKILLS
 
@@ -123,6 +151,8 @@ def project_detail(key, i):
         )
         + "</p>"
     )
+    if i.get("atlas"):
+        text += "<p>" + map_link(key, label="Try the basis lesson →") + "</p>"
     for c in COURSES.values():
         ts = [t for t in c["topics"] if key in t["examples"]]
         if ts:
@@ -178,7 +208,7 @@ def card(key):
         "spectroscopy": "GTRI · Quantum spectroscopy",
         "radar": "GTRI · Radar simulation",
     }.get(key)
-    return f'<li><h4>{work(key,title)}</h4><small>{e(role)}</small><p>{e(i["summary"])}</p></li>'
+    return f'<li><div class="itemTitle"><h4>{work(key,title)}</h4><small>{e(role)}</small></div><p>{e(i["summary"])}</p></li>'
 
 
 def latest(static=False):
@@ -222,73 +252,41 @@ def latest(static=False):
 
 
 def intro():
-    featured = [
-        (
-            "qscope",
-            "Q-Scope",
-            "My team won the Georgia Tech Quantum Hackathon. I ranked 98 possible experiments by how much each could tell us about a change in a four-qubit system.",
-            ("My contribution", "Repository"),
-        ),
-        (
-            "atlasfs",
-            "AtlasFS",
-            "I built a distributed file system in C++. When a server stops responding mid-read, the client finds another copy of the chunk and retries.",
-            (),
-        ),
-        (
-            "zebrafish",
-            "Zebrafish propulsion",
-            "We built a submersible that translates zebrafish swimming patterns into motor commands. I co-authored the paper for IEEE Underwater Technology.",
-            ("IEEE paper", "Repository"),
-        ),
-    ]
-    selected = ""
-    for key, title, summary, actions in featured:
-        refs = dict(ITEMS[key]["links"])
-        shortcuts = [a(refs[label], label) for label in actions if label in refs]
-        if not shortcuts:
-            shortcuts = [work(key, "Try the 3D demo")]
-        selected += (
-            f"<li><div><h4>{work(key,title)}</h4><p>{e(summary)}</p></div>"
-            + '<div class="evidence">'
-            + "".join(shortcuts)
-            + "</div></li>"
+    roles = []
+    for key, org, title, date, summary in EXPERIENCE:
+        details = (
+            work("spectroscopy", "Spectroscopy") + " · " + work("radar", "Radar testing")
+            if key == "spectroscopy" else work(key, "Document retrieval →" if key == "ibm" else "CPU and GPU testing →")
         )
-    atlas = next((i for i in NEW if i.get("atlas")), None)
-    recent = [i for i in NEW if not i.get("atlas")]
-    feature = ""
-    if atlas:
-        key = atlas["id"]
-        feature = f"""
-<section class="atlasFeature" aria-label="Featured project">
-<div class="atlasStory"><small>FEATURED PROJECT</small>
-<h3>{work(key, "Dobi Atlas")}</h3>
-<p>I built a study map for Canvas. Pick an exam, follow a concept back to the lecture and try a problem before your next review.</p>
-<p class="atlasQuestion">Start with <i>u</i> and <i>v</i>. Which third vector gives you a basis for 3D space?</p>
-<div class="atlasLinks">{work(key,"Project →")}{a("#math1554?topic=math1554-2&project="+key+"&core=1","Skill tree")}{a(dict(atlas["links"])["Repository"],"GitHub")}</div></div>
-<div class="atlasInstrument" data-experiment="{key}"></div>
-</section>"""
-    newest = (
-        '<h3>New public projects</h3><ul class="booklist">'
-        + "".join(card(i["id"]) for i in recent[:4])
-        + "</ul>"
-        if recent
-        else ""
-    )
+        roles.append(f"""<li>
+<div class="jobHeader"><h4>{e(org)}</h4><small>{e(date)}</small></div>
+<div class="jobRole">{e(title)}</div><p>{e(summary)}</p>
+<div class="jobLinks">{details}</div></li>""")
+    rows = []
+    for key, title, stack, summary, action in selected_projects():
+        link = dict(ITEMS[key]["links"]).get(action, "#project-" + key)
+        rows.append(f"""<li><div class="projectHeader"><h4>{work(key,title)}</h4>
+<span>{e(stack)}</span></div><p>{e(summary)}</p>
+<a class="proof" href="{e(link,quote=True)}" aria-label="{e(title)} · {action}">{'Code' if action == 'Repository' else action} →</a></li>""")
     return f"""
 <div class="welcome">
-<div class="hello">
-<p>I simulate molecular spectra and test radar software at the {a("#experience","Georgia Tech Research Institute")}. I previously built a document search pipeline at {work("ibm","IBM")} and automated six scientific workflows at {work("sandia","Sandia National Laboratories")}.</p>
-<div class="introLinks">
-<a class="openCV" href="{PDF}" target="_blank" rel="noopener">Résumé <small>PDF</small></a>
-<a href="{GH}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a>
-<a href="#tree">Skill tree</a><a href="study/">Sample course</a></div>
+<section class="career">
+<div class="sectionHead"><h3>Experience</h3>{a("#experience", "All roles →")}</div>
+<ol class="jobList">{"".join(roles)}</ol>
+</section>
+<section class="projectShelf">
+<div class="sectionHead"><h3>Selected projects</h3>{a("#projects", "All projects →")}</div>
+<ul class="selectedWork">{"".join(rows)}</ul>
+</section>
 </div>
-</div>
-{feature}
-<div class="deskTitle"><h3>Selected projects</h3>{a("#projects","All projects →")}</div>
-<ul class="selectedWork">{selected}</ul>{newest}
-<div class="deskTitle"><h3>Interactive demos</h3>{a("#writeups","All writeups →")}</div>
+<div class="mapStrip"><h3>Skills in practice</h3>
+<p>Follow a course concept into a project, or see which projects share a skill.</p>
+<nav aria-label="Interactive views">{a("#tree","3D skill tree →")}{a("#network","Project network →")}</nav></div>
+"""
+
+
+def lab():
+    return f"""
 <div class="lab">
 <div class="demoNotes" aria-live="polite">
 <div hidden data-demo="0">
@@ -332,7 +330,7 @@ def make_home():
             previous = {
                 "projects": "Projects",
                 "notes": "Course notes",
-                "writeups": "Writeups",
+                "writeups": "Lab",
             }[category]
             crumb = (
                 '<nav class="backlink">' + a("#" + category, "← " + previous) + "</nav>"
@@ -343,14 +341,14 @@ def make_home():
             f'<section hidden class="folioPage" data-view="{slug}" data-section="{category or slug}" data-title="{e(heading,quote=True)}"><div class="folioBox">{crumb}<h2 tabindex="-1">{e(heading)}</h2>{body}</div></section>'
         )
 
-    section("home", "About me", intro())
-    section("latest", "Latest public projects", latest(), "projects")
+    section("home", "Overview", intro())
+    section("latest", "Public repositories", latest(), "projects")
     citation = f"<p>A. Goyal, D. Iliev and R. Guardado. {a(PAPER,PAPER_TITLE)}. <em>IEEE Underwater Technology</em>, 2025.</p>"
     section(
         "research",
         "Research",
         "<p>I use simulations to study physical systems, from radar signals and molecular spectra at GTRI to the swimming motion of zebrafish.</p><h3>Publication</h3>"
-        + citation
+        + '<div class="publication">' + citation + '</div>'
         + "<p>"
         + a("#writeup-zebrafish", "How we went from a signal to a motor command →")
         + "</p>"
@@ -387,9 +385,9 @@ def make_home():
                         "spectroscopy",
                         "radar",
                         "ibm",
-                        "sandia",
-                        "emory",
                         "makerspace",
+                        "emory",
+                        "sandia",
                         "rahnev",
                     ],
                 ),
@@ -401,7 +399,7 @@ def make_home():
         "projects",
         "Projects",
         '<p class="latestEntry">'
-        + a("#latest", "Latest public projects →")
+        + a("#latest", "Public repositories →") + " · " + a("#network", "Explore the network →")
         + "</p>"
         + '<label class="filterSite">Find a project or skill <input type="search" id="lookup" placeholder="e.g. simulation"></label><nav class="folderTabs" aria-label="Filter projects by field"><button data-area="" aria-pressed="true">All</button>'
         + "".join(
@@ -428,8 +426,8 @@ def make_home():
         section("project-" + key, i["title"], project_detail(key, i), "projects")
     section(
         "writeups",
-        "Writeups",
-        '<ul class="booklist">'
+        "Interactive lab",
+        lab() + '<h3>Engineering writeups</h3><ul class="booklist">'
         + "".join(
             f'<li><h4>{a("#writeup-"+key,title)}</h4><p>{e(parts[0][1])}</p></li>'
             for key, (title, parts) in ESSAYS.items()
@@ -506,25 +504,20 @@ def make_home():
 <div class="systemBar">
 <a href="#home" class="brand" aria-label="Dobromir Iliev, home">Dobromir Iliev</a>
 <span class="location" id="where">Home</span>
-<a href="{PDF}" class="mobileCV" target="_blank" rel="noopener" title="Open résumé (PDF)">Résumé</a>
+<nav class="actionsBar" aria-label="Contact and résumé">{a(GH,"GitHub")}{a(LINKEDIN,"LinkedIn")}<a href="{PDF}" class="mobileCV" target="_blank" rel="noopener" title="Open résumé (PDF)">Résumé <small>PDF</small></a></nav>
 <div class="quick"><label><input id="quickSearch" autocomplete="off" type="search" aria-label="Search the website" placeholder="Search"><kbd>/</kbd></label><div id="matches" hidden></div></div>
 </div>
 <header class="identity">
-<img class="portrait" width="132" height="132" src="assets/channel.webp" alt="Illustrated portrait of Dobromir Iliev from Dobi Games">
+<img class="portrait" width="96" height="96" src="assets/channel.webp" alt="Illustrated portrait of Dobromir Iliev">
 <div class="nameplate"><h1>Dobromir Iliev</h1>
-<p>Computer Science at Georgia Tech</p><small>B.S. · {YEAR}</small></div>
-<a class="studioLink" href="#project-soundings-math"><div class="samplePair" aria-hidden="true"><img src="assets/saddle.webp" width="320" height="180" alt=""><img src="assets/waves.webp" width="320" height="180" alt=""></div><span>Try it in 3D →</span></a>
+<p>Software engineering &amp; scientific computing</p>
+<small>Georgia Tech · B.S. in Computer Science · {YEAR}</small></div>
+<div class="headerPlot" aria-hidden="true"></div>
 </header>
 <div class="folioDesk">
-<nav class="mast" aria-label="Personal website">
-<b>Explore</b>{menu}
-<b>Links</b>
-<a href="{GH}">GitHub</a>
-<a href="{LINKEDIN}">LinkedIn</a>
-<a href="{CHANNEL}">Dobi Games</a>
-</nav>
+<nav class="mast" aria-label="Portfolio sections">{menu}</nav>
 <div role="main" id="chapters">{"".join(pages)}</div>
 </div>
-<div class="mobileLinks">{a(GH,"GitHub")} · {a(LINKEDIN,"LinkedIn")} · {a(CHANNEL,"Dobi Games")}</div>
-<div class="signoff"><span>© Dobromir Iliev</span><span>Atlanta, GA</span>{a(GH+"/dobromiriiliev.github.io","Source code")}</div>
+
+<div class="signoff"><span>© Dobromir Iliev</span><span>Atlanta, GA</span>{a(CHANNEL, "Dobi Games")}{a(GH+"/dobromiriiliev.github.io","Source code")}</div>
 </div></div>"""
