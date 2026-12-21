@@ -11,6 +11,7 @@ import subprocess
 from urllib.parse import quote
 from dataclasses import dataclass
 from visuals import plain, render, require
+from portable import pack, payload
 
 USER = "dobromiriiliev"
 OWNER_ID = 127112391
@@ -346,6 +347,7 @@ def make_files(p, files, oldpath, old, spec):
     owned = managed(files, old)
     newline = "\r\n" if "\r\n" in old else "\n"
     inner = (newline * 2) + (newline * 2).join(block) + (newline * 2)
+    figure = pack(figure, payload(p.number, oldpath, inner, spec))
     svg_id = git_blob_id(figure)
     checksum = stamp(oldpath, p.head, inner, svg_id)
     part = f"{MARKER}{p.head} {checksum} -->" + inner + END
