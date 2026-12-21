@@ -132,6 +132,9 @@
         "hash",
         "storage"
       ],
+      "5bc2f5646230cc993f74a62659498e7d20cbff51": [
+        "lang-py"
+      ],
       "700e26fca9c5b63ca8d98329bc456166f98e87bb": [
         "lang-js"
       ],
@@ -164,9 +167,6 @@
         "hash",
         "events",
         "three"
-      ],
-      "fe90c61274a9813ba26abc2c464eb2d318013b0a": [
-        "lang-py"
       ],
       "fffe5f59ab80d0066ae7fa369f72b6f1f80949a6": [
         "lang-py"
