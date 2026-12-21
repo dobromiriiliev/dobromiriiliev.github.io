@@ -86,6 +86,10 @@
           {
             "id": "companion",
             "title": "1554 Visuals"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       },
@@ -106,6 +110,10 @@
           {
             "id": "prep-kit",
             "title": "Data Prep Kit"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       },
@@ -150,6 +158,10 @@
           {
             "id": "soundings",
             "title": "Soundings"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       }
@@ -194,6 +206,10 @@
           {
             "id": "companion",
             "title": "1554 Visuals"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       },
@@ -282,6 +298,10 @@
           {
             "id": "atlasfs",
             "title": "AtlasFS"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       },
@@ -1242,6 +1262,10 @@
           {
             "id": "zebrafish",
             "title": "Zebrafish"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "dobi-atlas"
           }
         ]
       }

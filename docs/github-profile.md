@@ -18,12 +18,14 @@ My document search pipeline at [IBM](https://dobromiriiliev.github.io/#project-i
 
 **[Zebrafish propulsion](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish)** · We used zebrafish neural signals to control the motor of a submersible. [IEEE paper](https://doi.org/10.1109/UT61067.2025.10947443)
 
+**New on GitHub** · [`dobi-atlas`](https://github.com/dobromiriiliev/dobi-atlas) · [Project details](https://dobromiriiliev.github.io/#project-repo-1505314524)
+
 [Latest projects](https://dobromiriiliev.github.io/share/latest.html) · [Experience](https://dobromiriiliev.github.io/#experience) · [Research](https://dobromiriiliev.github.io/#research)
 
 <details>
 <summary>Project READMEs, portfolio index and Georgia Tech coursework</summary>
 
-**Project READMEs** · [Q-Scope](https://github.com/dobromiriiliev/qscope#readme) · [1554 Visuals](https://github.com/dobromiriiliev/1554-Visual-Companion#readme) · [Protein folding](https://github.com/dobromiriiliev/Combinatorial-Analysis-of-Folding-Pathways#readme) · [Zebrafish](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish#readme)
+**Project READMEs** · [dobi-atlas](https://github.com/dobromiriiliev/dobi-atlas#readme) · [Q-Scope](https://github.com/dobromiriiliev/qscope#readme) · [1554 Visuals](https://github.com/dobromiriiliev/1554-Visual-Companion#readme) · [Protein folding](https://github.com/dobromiriiliev/Combinatorial-Analysis-of-Folding-Pathways#readme) · [Zebrafish](https://github.com/dobromiriiliev/An-Innovative-Energy-Efficient-Biomimetic-Propulsion-System-for-Submersibles-Derived-from-Zebrafish#readme)
 
 [All projects](https://dobromiriiliev.github.io/#projects) · [Skills](https://dobromiriiliev.github.io/#tags) · [Writeups](https://dobromiriiliev.github.io/#writeups) · [Course notes](https://dobromiriiliev.github.io/#notes) · [Portfolio source](https://github.com/dobromiriiliev/dobromiriiliev.github.io)
 
@@ -32,7 +34,7 @@ My document search pipeline at [IBM](https://dobromiriiliev.github.io/#project-i
 | [Scientific computing](https://dobromiriiliev.github.io/#physics) | [Q-Scope](https://dobromiriiliev.github.io/#qscope) · [Spectroscopy](https://dobromiriiliev.github.io/#spectroscopy) · [Radar simulation](https://dobromiriiliev.github.io/#radar) · [Zebrafish](https://dobromiriiliev.github.io/#zebrafish) |
 | [Systems](https://dobromiriiliev.github.io/#systems) | [Helix](https://dobromiriiliev.github.io/#helix) · [AtlasFS](https://dobromiriiliev.github.io/#atlasfs) · [RelayIPC](https://dobromiriiliev.github.io/#relayipc) · [AI Makerspace](https://dobromiriiliev.github.io/#makerspace) |
 | [Machine learning](https://dobromiriiliev.github.io/#learning) | [IBM Granite](https://dobromiriiliev.github.io/#ibm) · [Pathology](https://dobromiriiliev.github.io/#emory) · [Rahnev Lab](https://dobromiriiliev.github.io/#rahnev) · [Soundings](https://dobromiriiliev.github.io/#soundings) |
-| [Developer tools](https://dobromiriiliev.github.io/#tools) | [Relay](https://dobromiriiliev.github.io/#relay) · [Token Lens](https://dobromiriiliev.github.io/#lens) · [Screen Pilot](https://dobromiriiliev.github.io/#pilot) · [Dual Capture](https://dobromiriiliev.github.io/#capture) · [Dobi Central](https://dobromiriiliev.github.io/#central) |
+| [Developer tools](https://dobromiriiliev.github.io/#tools) | [Relay](https://dobromiriiliev.github.io/#relay) · [Token Lens](https://dobromiriiliev.github.io/#lens) · [Screen Pilot](https://dobromiriiliev.github.io/#pilot) · [Dual Capture](https://dobromiriiliev.github.io/#capture) · [Dobi Central](https://dobromiriiliev.github.io/#central) · [dobi-atlas](https://dobromiriiliev.github.io/#repo-1505314524) |
 | [Teaching & media](https://dobromiriiliev.github.io/#teaching) | [1554 Visuals](https://dobromiriiliev.github.io/#companion) · [Physics labs](https://dobromiriiliev.github.io/#physics-ta) · [Developer Club](https://dobromiriiliev.github.io/#club) · [Dobi Games](https://dobromiriiliev.github.io/#dobi) · [Soundings Math](https://dobromiriiliev.github.io/#soundings-math) |
 | [Applied math](https://dobromiriiliev.github.io/#math) | [Protein folding](https://dobromiriiliev.github.io/#folding) · [Sandia](https://dobromiriiliev.github.io/#sandia) · [Shadowboxing](https://dobromiriiliev.github.io/#shadowboxing) · [Bloomberg](https://dobromiriiliev.github.io/#bloomberg) |
 
