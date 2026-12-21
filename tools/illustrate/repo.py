@@ -1,6 +1,7 @@
 """Public, pinned-revision GitHub reads and constrained file generation."""
 
 import base64
+import hashlib
 import json
 import os
 import posixpath
@@ -13,7 +14,7 @@ from visuals import plain, render, require
 
 USER = "dobromiriiliev"
 OWNER_ID = 127112391
-# Captured before activation. Renaming any of these must never opt them in.
+# Keep the App path and same-repository Actions path disjoint, even after renames.
 BASELINE = {
     1406328174,
     773537220,
@@ -23,8 +24,14 @@ BASELINE = {
     789205747,
     1412567522,
 }
-MARKER = "<!-- dobi-readme:v1 -->"
-ART = "docs/visuals/project-overview.svg"
+PROFILE = 776886159
+LOCAL_PROJECTS = BASELINE - {PROFILE}
+MARKER = "<!-- dobi-readme:v2 "
+END = "<!-- /dobi-readme -->"
+ART = "docs/visuals/feature-guide.svg"
+BLOCK = re.compile(
+    re.escape(MARKER) + r"([0-9a-f]{40}) ([0-9a-f]{64}) -->(.*?)" + re.escape(END), re.S
+)
 DENY = {"portfolio-hide", "readme-skip"}
 SKIP = {
     "node_modules",
@@ -82,17 +89,22 @@ def api(route, payload=None):
     return result
 
 
-def eligible(r):
+def eligible(r, local=False):
     return (
         type(r.get("id")) is int
-        and r["id"] not in BASELINE
+        and (r["id"] in LOCAL_PROJECTS if local else r["id"] not in BASELINE)
         and r.get("owner", {}).get("id") == OWNER_ID
         and r["owner"].get("login") == USER
         and r.get("private") is False
         and r.get("visibility") == "public"
-        and all(r.get(k) is False for k in ("fork", "archived", "disabled"))
+        and all(r.get(k) is False for k in ("archived", "disabled"))
+        and (r.get("fork") is False or (local and r["id"] == 1017368757))
         and not (set(r.get("topics", ())) & DENY)
-        and r.get("name", "").lower() not in {USER, USER + ".github.io", ".", ".."}
+        and r.get("name", "").lower() not in {USER, ".", ".."}
+        and (
+            r.get("name", "").lower() != USER + ".github.io"
+            or (local and r["id"] == 789205747)
+        )
         and re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", r.get("name", "")) is not None
     )
 
@@ -107,9 +119,38 @@ class Project:
 
 
 def tree(p):
-    data = api(f"repos/{USER}/{p.name}/git/trees/{p.head}?recursive=1")
-    require(data["truncated"] is False, "Large repository needs manual path review")
-    return {row["path"]: row for row in data["tree"]}
+    """Never use a partial recursive response as proof of an empty destination."""
+    base = f"repos/{USER}/{p.name}/git/trees/"
+
+    def visit(oid, prefix="", split=False):
+        if not split:
+            full = api(base + oid + "?recursive=1")
+            if full["truncated"] is False:
+                for row in full["tree"]:
+                    key = prefix + row["path"]
+                    yield key, {**row, "path": key}
+                return
+        level = api(base + oid)
+        require(
+            level["truncated"] is False,
+            "A single directory is too large for safe publication",
+        )
+        for row in level["tree"]:
+            name = row["path"]
+            key = prefix + name
+            yield key, {**row, "path": key}
+            if (
+                row["type"] != "tree"
+                or name.lower() in SKIP
+                or (name.startswith(".") and key != ".github")
+            ):
+                continue
+            # Tens of thousands of raw profiles. The source and examples live elsewhere.
+            if p.number == 789190640 and key == "FreeEnergyProfiles":
+                continue
+            yield from visit(row["sha"], key + "/")
+
+    return dict(visit(p.head, split=p.number == 789190640))
 
 
 def regular(row):
@@ -187,15 +228,56 @@ def original(p, files):
     return name, blob(p, files[name], 240000) if name in files else ""
 
 
+def git_blob_id(text):
+    data = text.encode("utf-8")
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+def stamp(path, revision, body, svg_id):
+    # A content checksum is an edit detector. It never authorizes a push.
+    return hashlib.sha256(
+        json.dumps([path, revision, body, ART, svg_id], ensure_ascii=False).encode()
+    ).hexdigest()
+
+
+def managed(files, old):
+    """Return the owned range, or None for an entirely unmarked README. Fail closed."""
+    lower = old.casefold()
+    if "dobi-readme" not in lower and not any(k.lower() == ART for k in files):
+        return None
+    match = BLOCK.search(old)
+    if (
+        not match
+        or lower.count("dobi-readme") != 2
+        or ART not in files
+        or not regular(files[ART])
+        or files[ART]["mode"] != "100644"
+        or sum(k.lower() == ART for k in files) != 1
+    ):
+        raise ValueError(
+            "Unowned diagram or missing, edited or repeated README markers"
+        )
+    revision, expected, body = match.groups()
+    require(
+        stamp(readme_path(files), revision, body, files[ART]["sha"]) == expected,
+        "Manual edit within the feature guide or its diagram",
+    )
+    return match
+
+
 def ready(files, old):
-    if MARKER in old or ART in files:
+    try:
+        managed(files, old)
+    except (ValueError, KeyError):
+        print(
+            "::warning::Preserved manual README or artwork changes. Feature guide paused for this repository."
+        )
         return False
     for target in ("docs", "docs/visuals"):
         require(
             target not in files or files[target]["type"] == "tree",
             "Destination path blocked",
         )
-    require(not any(t.lower() == ART for t in files), "Figure path occupied")
     return bool(candidates(files))
 
 
@@ -214,9 +296,10 @@ def make_files(p, files, oldpath, old, spec):
         spec["head"] == p.head and spec["id"] == p.number,
         "Draft refers to another revision",
     )
+    require(oldpath == readme_path(files), "Unexpected README path")
     require(
-        not old.startswith(("---\n", "---\r\n", "+++")),
-        "README front matter needs manual review",
+        oldpath not in files or files[oldpath]["mode"] == "100644",
+        "Unsupported README file mode",
     )
     root = posixpath.dirname(oldpath) or "."
 
@@ -244,7 +327,7 @@ def make_files(p, files, oldpath, old, spec):
     alt = esc(spec["alt"], 320)
     figure = render(spec["figure"], spec["alt"])
     block = [
-        MARKER,
+        "## Feature walkthrough",
         esc(spec["lead"], 440),
         links + " · [Portfolio](https://dobromiriiliev.github.io/)",
         f"[![{alt}]({href(ART)})]({href(evidence[0][1])})",
@@ -255,22 +338,32 @@ def make_files(p, files, oldpath, old, spec):
         isinstance(details, list) and 1 <= len(details) <= 4,
         "Explain the working example",
     )
-    block += ["## " + esc(spec.get("section", "How it works"), 70)]
+    block += ["### " + esc(spec.get("section", "How it works"), 70)]
     for name, text in details:
         block.append(f"**{esc(name, 56)}** · {esc(text, 600)}")
     if spec.get("try"):
-        block += ["## Try the example", esc(spec["try"], 500)]
-    block.append("<!-- /dobi-readme -->")
-    part = "\n\n".join(block)
-    if old.strip():
-        h = re.match(r"\A(?:\ufeff)?# [^\r\n]+(?:\r?\n|$)", old)
-        if h:
-            head, rest = old[: h.end()], old[h.end() :]
-            body = (
-                head + ("\n" if head.endswith("\n") else "\n\n") + part + "\n\n" + rest
-            )
-        else:
-            body = "# " + title + "\n\n" + part + "\n\n" + old
+        block += ["### Try the example", esc(spec["try"], 500)]
+    owned = managed(files, old)
+    newline = "\r\n" if "\r\n" in old else "\n"
+    inner = (newline * 2) + (newline * 2).join(block) + (newline * 2)
+    svg_id = git_blob_id(figure)
+    checksum = stamp(oldpath, p.head, inner, svg_id)
+    part = f"{MARKER}{p.head} {checksum} -->" + inner + END
+    if owned:
+        if inner == owned[3] and files[ART]["sha"] == svg_id:
+            return {}
+        # Never trim, reflow, re-encode newlines, or replace text outside these offsets.
+        body = old[: owned.start()] + part + old[owned.end() :]
+    elif old:
+        padding = (
+            ""
+            if old.endswith(newline * 2)
+            else newline if old.endswith(newline) else newline * 2
+        )
+        body = old + padding + part + newline
     else:
-        body = "# " + title + "\n\n" + part + "\n"
+        body = "# " + title + newline * 2 + part + newline
+    require(
+        len(body.encode()) <= 240000, "Updated README would exceed the readback limit"
+    )
     return {oldpath: body, ART: figure}

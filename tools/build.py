@@ -253,7 +253,23 @@ My document search pipeline at [IBM]({WEB}#project-ibm) parsed 4–6 PDFs per se
     if path is None:
         return
     assert path.is_dir() and path.name in ("profile", ACCOUNT)
-    (path / "README.md").write_text(lead)
+    # Use the same three-way merge as the profile workflow. Never replace a
+    # customized README on an ambiguous or conflicting local build.
+    import subprocess
+    readme = path / "README.md"
+    base = path / ".github/profile-source.md"
+    if readme.is_symlink() or base.is_symlink() or base.parent.is_symlink():
+        raise ValueError("Unexpected profile destination")
+    if readme.exists() or base.exists():
+        merged = subprocess.run(["git", "merge-file", "-p", str(readme), str(base), str(DOCS / "github-profile.md")], capture_output=True)
+        if merged.returncode:
+            raise ValueError("Profile edits overlap an update or the sync baseline is missing. Left the profile unchanged.")
+        profile_bytes = merged.stdout
+    else:
+        profile_bytes = lead.encode()
+    base.parent.mkdir(exist_ok=True)
+    readme.write_bytes(profile_bytes)
+    base.write_bytes(lead.encode())
     d = path / "docs"
     d.mkdir(exist_ok=True)
     (d / ".nojekyll").touch()

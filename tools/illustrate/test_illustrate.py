@@ -118,8 +118,10 @@ class Safety(unittest.TestCase):
     def test_existing_readme_and_scoped_commit(self):
         spec = generate.assemble(PROJ, RECORD, SRC, [])
         old = "# Original title\n\nManual introduction and credits.\n"
-        changes = repo.make_files(PROJ, FILES, "readme.md", old, spec)
-        self.assertTrue(changes["readme.md"].endswith(old.split("\n", 1)[1]))
+        changes = repo.make_files(
+            PROJ, {**FILES, "readme.md": FILES["main.py"]}, "readme.md", old, spec
+        )
+        self.assertTrue(changes["readme.md"].startswith(old))
         data = publish.commit_body(PROJ, changes)
         self.assertEqual(data["expectedHeadOid"], HEAD)
         self.assertEqual(data["branch"], {"id": "node-812"})

@@ -7,7 +7,7 @@ import os
 import time
 import urllib.request
 import urllib.error
-from generate import target, context, assemble, WORK, FIXTURE
+from generate import target, context, assemble, WORK, FIXTURE, native
 from repo import ART, WRITE, api, tree, blob, require, make_files
 
 BROKER = "https://dobromir-readme-hook.dobromiriiliev.workers.dev/issue"
@@ -59,7 +59,7 @@ def commit_body(p, changes):
     return {
         "branch": {"id": p.ref_id},
         "expectedHeadOid": p.head,
-        "message": {"headline": "Document the project with an illustrated example"},
+        "message": {"headline": "Refresh the illustrated feature walkthrough"},
         "fileChanges": {
             "additions": [
                 {"path": k, "contents": base64.b64encode(v.encode()).decode()}
@@ -71,7 +71,8 @@ def commit_body(p, changes):
 
 def main():
     require(
-        os.environ["GITHUB_EVENT_NAME"] == "repository_dispatch",
+        os.environ["GITHUB_EVENT_NAME"]
+        == ("push" if native() else "repository_dispatch"),
         "Preview cannot publish",
     )
     p = target()
@@ -88,12 +89,14 @@ def main():
     spec = assemble(p, draft["record"], sources, series)
     # Ignore all proposed Markdown, links, file paths and SVG content. Rebuild locally.
     result = make_files(p, files, name, old, spec)
-    if p != target():
+    if not result or p != target():
         return
-    token = get_access(p)
-    if token is None:
-        return
-    os.environ["GH_TOKEN"] = token
+    token = None
+    if not native():
+        token = get_access(p)
+        if token is None:
+            return
+        os.environ["GH_TOKEN"] = token
     try:
         if p != target():
             return
@@ -110,7 +113,8 @@ def main():
         print("Verified the README and diagram at " + oid)
     finally:
         try:
-            api_revoke(token)
+            if token:
+                api_revoke(token)
         except OSError:
             print("Installation token will expire automatically")
 

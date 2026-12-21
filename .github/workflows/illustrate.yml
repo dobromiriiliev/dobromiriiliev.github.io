@@ -1,4 +1,4 @@
-name: Illustrate new public projects
+name: Illustrate public projects
 on:
   repository_dispatch:
     types: [illustrate-public-project, illustration-preview]
@@ -33,7 +33,7 @@ jobs:
           sparse-checkout: tools/illustrate
       - name: Check ownership rules, calculations and publication safeguards
         if: github.event_name == 'workflow_dispatch'
-        run: python3 -m unittest discover -s tools/illustrate
+        run: python3 -m unittest discover -b -s tools/illustrate
       - name: Check public ownership, branch and evidence
         id: probe
         env:
