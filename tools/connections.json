@@ -74,35 +74,40 @@
       "events": "docs/ui.js",
       "hash": "docs/ui.js",
       "lang-js": "docs/ui.js",
-      "lang-py": "tools/build.py",
+      "lang-py": "tools/plot.py",
       "storage": "docs/study/store.js",
       "tests": "tools/atlas_art.py",
       "three": "docs/ui.js",
       "web": "tools/discover.py"
     },
     "blobs": {
+      "08ee288a337fb6f161a9792ac8273c84cf4571a4": [
+        "lang-py"
+      ],
       "147aca2cc003e77f51d9c767323c2946d0b98bef": [
         "lang-py",
         "web"
+      ],
+      "15c94e087daaf16a8bdcaf73d360e3daa7408872": [
+        "lang-py"
       ],
       "1d0e7c28531f0cf9deb45ca2ea8d2585792aa965": [
         "lang-py",
         "tests"
       ],
+      "23337e63d815dce3bba3e5352830ac316d217018": [
+        "lang-js",
+        "hash",
+        "three"
+      ],
       "260a3fa2ea327079ca782bd0ad06ff6904fc652a": [
         "lang-js",
         "three"
-      ],
-      "2cb5a76496000c70b0134b97626491be6d0350ac": [
-        "lang-py"
       ],
       "309f9440836f3fe42b897df003854c7fe45ea562": [
         "lang-js",
         "hash",
         "web"
-      ],
-      "3419a5f6185af13399b2f0986bac574f1a64c7b1": [
-        "lang-py"
       ],
       "43f5e12ccf3150f492bd1b3d9c380425e0db3c7c": [
         "lang-js"
@@ -111,11 +116,6 @@
         "lang-js",
         "hash",
         "events",
-        "three"
-      ],
-      "4848ab5748bb15501176fb37f4a4188cc4d203a3": [
-        "lang-js",
-        "hash",
         "three"
       ],
       "4ee8f3f31a679d45da943f1c69a5c93fac013eeb": [
@@ -139,13 +139,7 @@
         "lang-js",
         "hash"
       ],
-      "85d5e036182e6271c4e300db345b8b51ddbc26a0": [
-        "lang-js",
-        "hash",
-        "events",
-        "three"
-      ],
-      "879956feab199b09498964985ce94047cb0e51e3": [
+      "7f3ec70680f593e099bb94ae3f4b90693e93c1b9": [
         "lang-js",
         "hash",
         "events",
@@ -164,6 +158,15 @@
       ],
       "f8014adda15cb69947018494eb46e131825e9e7e": [
         "lang-js"
+      ],
+      "f866d9d84d967c28fed40a83b4de469afb28fc79": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
+      "fe90c61274a9813ba26abc2c464eb2d318013b0a": [
+        "lang-py"
       ],
       "fffe5f59ab80d0066ae7fa369f72b6f1f80949a6": [
         "lang-py"
