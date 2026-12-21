@@ -435,7 +435,7 @@ def verify_browser(url, preview=False):
             assert page.locator(".term").count() == len(COURSES["cs1332"]["topics"])
             assert not page.locator(".example").count()
             click('.term[data-point="cs1332-2"]')
-            assert page.locator(".example").count() == 1
+            assert page.locator(".example").count() == len(COURSES["cs1332"]["topics"][1]["examples"])
             assert (
                 page.locator(
                     '.wires g[data-start="cs1332-2"][data-end="p-atlasfs"]'

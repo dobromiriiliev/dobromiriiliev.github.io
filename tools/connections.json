@@ -1,0 +1,379 @@
+{
+  "zebrafish": {
+    "id": 773537220,
+    "version": "a45d670f79da",
+    "links": {
+      "field": "analysis/TopologicalModel.py",
+      "lang-ipynb": "analysis/SynapticModel.ipynb",
+      "lang-py": "analysis/ROS.py",
+      "numpy": "analysis/data.py",
+      "paired": "analysis/test.py",
+      "plot": "analysis/data.py",
+      "ros": "analysis/ROS.py",
+      "scipy": "analysis/data.py",
+      "variance": "analysis/test.py"
+    },
+    "blobs": {
+      "2a72ef8f04590bde0e0d90af087c898682db63d7": [
+        "lang-py",
+        "numpy",
+        "field"
+      ],
+      "39e5d3297054f93f160b93cfd03ff35a3e424340": [
+        "lang-py",
+        "numpy",
+        "plot",
+        "scipy"
+      ],
+      "3a973609704ed0675277a99bf0392d83f76898bd": [
+        "lang-py",
+        "numpy",
+        "plot",
+        "scipy",
+        "paired",
+        "variance"
+      ],
+      "3e74ba82ff5c7fb01b1527e03345a382bcb0da12": [
+        "lang-py",
+        "ros"
+      ],
+      "ee7b1aa05b977bf3da08d859a1ec197c98dbb4b5": [
+        "lang-ipynb",
+        "numpy",
+        "scipy",
+        "variance"
+      ]
+    }
+  },
+  "folding": {
+    "id": 789190640,
+    "version": "a45d670f79da",
+    "links": {
+      "data": "Visulaization.py",
+      "lang-ipynb": "ProteinNetwork.ipynb",
+      "lang-py": "Visulaization.py"
+    },
+    "blobs": {
+      "2a1023b10e401059621954b945207497f27d6f7f": [
+        "lang-py"
+      ],
+      "771bbd6e55c9d246f7f245b645c44f173fe591ae": [
+        "lang-ipynb",
+        "data"
+      ],
+      "d7bdc10d096e45ca23ac3f7d3aa64bb10f6ab2dd": [
+        "lang-py",
+        "data"
+      ]
+    }
+  },
+  "portfolio": {
+    "id": 789205747,
+    "version": "a45d670f79da",
+    "links": {
+      "events": "docs/ui.js",
+      "hash": "docs/ui.js",
+      "lang-js": "docs/ui.js",
+      "lang-py": "tools/build.py",
+      "three": "docs/ui.js",
+      "web": "tools/discover.py"
+    },
+    "blobs": {
+      "05d458dfdba7e26c2b2992aec0e0ca5d90b700eb": [
+        "lang-js",
+        "hash",
+        "three"
+      ],
+      "147aca2cc003e77f51d9c767323c2946d0b98bef": [
+        "lang-py",
+        "web"
+      ],
+      "260a3fa2ea327079ca782bd0ad06ff6904fc652a": [
+        "lang-js",
+        "three"
+      ],
+      "2cb5a76496000c70b0134b97626491be6d0350ac": [
+        "lang-py"
+      ],
+      "309f9440836f3fe42b897df003854c7fe45ea562": [
+        "lang-js",
+        "hash",
+        "web"
+      ],
+      "3f9755aa75bacc0952aee1e7df8a079fec92f12f": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
+      "43f5e12ccf3150f492bd1b3d9c380425e0db3c7c": [
+        "lang-js"
+      ],
+      "4ee8f3f31a679d45da943f1c69a5c93fac013eeb": [
+        "lang-py"
+      ],
+      "5824b29b7e0c425dc2dce285fa0673b65b63aadc": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
+      "7acb7e536d9e0bcdb5969464af8fc4d516fc9fec": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
+      "8852da7439ee6576fb7e76649677b91c2902004f": [
+        "lang-py"
+      ],
+      "a791575ccd085c521f13138f8c75d1c695abbdc9": [
+        "lang-js"
+      ],
+      "c3571b98bb2fa9aa268991d2a575e4656d8d6c55": [
+        "lang-js"
+      ]
+    }
+  },
+  "prep-kit": {
+    "id": 1017368757,
+    "version": "a45d670f79da",
+    "links": {
+      "dedup": "examples/pdf-processing-1/pdf_processing_1_ray.ipynb",
+      "lang-ipynb": "examples/pdf-processing-1/pdf_processing_1_ray.ipynb"
+    },
+    "blobs": {
+      "1371fd40e271aa15c0333bc6fb82034822e8d1e4": [
+        "lang-ipynb",
+        "dedup"
+      ],
+      "479f7d898436fbb6fea18363544473a3f63b2e30": [
+        "lang-ipynb",
+        "dedup"
+      ]
+    }
+  },
+  "companion": {
+    "id": 1406328174,
+    "version": "a45d670f79da",
+    "links": {
+      "events": "docs/shear.js",
+      "lang-js": "docs/shear.js",
+      "lang-py": "scripts/doctor.py",
+      "linear": "src/math1554_visuals/chapter01/section_01_08_linear_transformations/scenes.py",
+      "manim": "examples/minimal_scene.py",
+      "surface": "src/math1554_visuals/chapter01/section_01_01_systems_of_linear_equations/scenes.py",
+      "tree": "scripts/validate_repository.py"
+    },
+    "blobs": {
+      "041dc67da8db0a07dff864278d5b50fef4b21457": [
+        "lang-py",
+        "tree"
+      ],
+      "0e4efc3b1957d23d3cb09a3481a87a75f2ef78bd": [
+        "lang-py"
+      ],
+      "15c600e1bfb78f5fe9890a723c2fc17f8701c22d": [
+        "lang-py",
+        "manim"
+      ],
+      "229e0a2788a32cbb20d216cf3e647a444b6b366a": [
+        "lang-py"
+      ],
+      "2a2bbbaf9faea7a25562d63ee5ada958fe19bc2c": [
+        "lang-py"
+      ],
+      "3e10bd8a9fcb3007ac6ed9a2e32a636a278d0cab": [
+        "lang-py",
+        "surface",
+        "manim"
+      ],
+      "629084326f2ef5a105ef8064f278ff0b26175fa2": [
+        "lang-py"
+      ],
+      "62b816d3a75b58a54836939dc34d1db02dedb4c3": [
+        "lang-py"
+      ],
+      "7a21e22fbe22179b55c8d44e82bbf3c8757d7bed": [
+        "lang-py",
+        "manim"
+      ],
+      "7bb7d0f8fd90264f8c0ed677dbb3e6436bc98c4c": [
+        "lang-py",
+        "manim"
+      ],
+      "7c23a40daaf6bb4d0f92b9f73b4713802f32c84f": [
+        "lang-py"
+      ],
+      "7f94394dae0911c993c9826c312ce10a82c9c921": [
+        "lang-py"
+      ],
+      "9492980ef312a9441084f13a351c6036671087f4": [
+        "lang-py"
+      ],
+      "a269d93f1f0e89bfd396d32ef06bcf167de0da84": [
+        "lang-py"
+      ],
+      "a4675f484b9c49a1b5b13b040e2a2d281c3b16b5": [
+        "lang-py",
+        "manim"
+      ],
+      "abc1059dfad8f147458582cfe05c169eab7e3abe": [
+        "lang-py",
+        "manim"
+      ],
+      "c47d1118edc995d19292b8604a7e9a78f507c5ac": [
+        "lang-py"
+      ],
+      "c50c3ecbe64fd45a5df3fd9b31dc86c1c508b125": [
+        "lang-py",
+        "manim"
+      ],
+      "d484fcb4efb30c90494e6405fa68d989718a740d": [
+        "lang-py"
+      ],
+      "d6f0329a9c6d214540bc41be617b896868a1407a": [
+        "lang-py",
+        "manim"
+      ],
+      "d71792edf31fe932d9f97934f9e356f0fc79b7cf": [
+        "lang-py"
+      ],
+      "dace592f11dae8ca8f7814509971d7bccfecab26": [
+        "lang-py",
+        "manim"
+      ],
+      "e8208c102586f7dc2e9cd6ea2e63a2f860dc8e1f": [
+        "lang-js",
+        "events"
+      ],
+      "f49baab68679f133778523610289a88e4b8b9ff5": [
+        "lang-py"
+      ],
+      "f61c3a3d2fd78d169d9fff39ca74e2b81a247bd7": [
+        "lang-py",
+        "linear",
+        "manim"
+      ],
+      "f6544a0ac3d785c76e9209972e87d23541a658bd": [
+        "lang-py",
+        "tree"
+      ],
+      "f90ed5de65b4cdc10eed6f0fffdbb95855514027": [
+        "lang-py",
+        "manim"
+      ],
+      "ff6dc7e75322156b080d5d0cc1c88c159ae3d4f2": [
+        "lang-py"
+      ]
+    }
+  },
+  "qscope": {
+    "id": 1412567522,
+    "version": "a45d670f79da",
+    "links": {
+      "bayes": "src/qscope/diagnosis.py",
+      "lang-ipynb": "notebooks/qollab_demo.ipynb",
+      "lang-py": "main.py",
+      "manim": "visuals/thumbnail_manim.py",
+      "numpy": "main.py",
+      "plot": "main.py",
+      "quantum": "main.py",
+      "scipy": "main.py",
+      "variance": "main.py"
+    },
+    "blobs": {
+      "016f2454960c6fdd07c46b92f7baa539923de1b2": [
+        "lang-py"
+      ],
+      "01f21f412a966cf32fcb4a6f81cb67e7d3915eae": [
+        "lang-py"
+      ],
+      "0477ef36e796aa79767c9f0ecd47c6de26c74086": [
+        "lang-py",
+        "numpy"
+      ],
+      "04d0e90c67a24915c5bf3b90fb9ab34605a7e553": [
+        "lang-py"
+      ],
+      "346e2907eb5eb9f87bec8ef3f541c21e04ac2ca2": [
+        "lang-py",
+        "quantum"
+      ],
+      "3e003afb05865ad8565c5b87ec283845c512f58a": [
+        "lang-py"
+      ],
+      "3e39165a37c5431eb969da87787e13e8c98ae75c": [
+        "lang-py",
+        "plot"
+      ],
+      "4063482d1e8979cac17ba11dab3b5842f17dc781": [
+        "lang-ipynb"
+      ],
+      "43a6f87d0d00e9f6ac0fc5addd10f734c01bd6f6": [
+        "lang-py",
+        "numpy",
+        "plot",
+        "scipy",
+        "variance",
+        "quantum"
+      ],
+      "54f9488866c332baa8f1e81a3a0c9b2a2f9ee09f": [
+        "lang-py"
+      ],
+      "5db0cb40448f437313832054038cee7248a9a42e": [
+        "lang-py",
+        "numpy"
+      ],
+      "71322f7a797bae2ebb52b9cf0e539b23f29ca864": [
+        "lang-py",
+        "numpy",
+        "scipy",
+        "bayes"
+      ],
+      "737962e7f3249d7ecb4299e233a782eb4df48346": [
+        "lang-py",
+        "numpy"
+      ],
+      "746177b64ee6a8873d4348537fb60f6b48470be6": [
+        "lang-py"
+      ],
+      "910b544e1b396415fdb701019849bfd008467d00": [
+        "lang-py",
+        "numpy",
+        "manim"
+      ],
+      "918110f4e9c0eb63fbac3c5666fedab993e522ad": [
+        "lang-py",
+        "numpy",
+        "bayes"
+      ],
+      "92729f141cbd4fea4410d0d95140d30eb0b47a2d": [
+        "lang-py"
+      ],
+      "9bf8cae40540e453217bb399d757590e7cec311a": [
+        "lang-py",
+        "numpy",
+        "scipy"
+      ],
+      "c5c552b352a93117ac5f8591aa19145f1cfef1fc": [
+        "lang-py",
+        "manim"
+      ],
+      "c7dd3307248ce1581ac1427f6d6a424868f14436": [
+        "lang-py",
+        "numpy",
+        "quantum"
+      ],
+      "cdb01fdb0fb3154ee8a4bd0ec665e85c1c4207f2": [
+        "lang-py"
+      ],
+      "cf52ee9cb3a93c83a04520a439899adfaed33150": [
+        "lang-py"
+      ],
+      "dcb9e110849ec59f608777fc4afb6a255e3f8e59": [
+        "lang-py"
+      ]
+    }
+  }
+}

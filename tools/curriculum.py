@@ -1,6 +1,8 @@
 """Connect concepts from my coursework with examples from across my portfolio."""
 
-from catalog import NEW, SUPPLEMENTS
+from catalog import NEW, SUPPLEMENTS, PUBLIC_WORK, FEED, ITEMS
+from connections import apply
+from fieldnotes import SKILLS
 from topics import attach
 
 
@@ -276,3 +278,9 @@ for project in NEW:
         )
         c["topics"].append(topic)
     topic["examples"].append(project["id"])
+
+
+# Add evidence after the hand-written curriculum is built. Manual edges win.
+sources = {project["id"]: row for row, project in PUBLIC_WORK}
+sources.update({project["id"]: FEED[project["id"]] for project in SUPPLEMENTS})
+apply(ITEMS, COURSES, SKILLS, sources)

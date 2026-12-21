@@ -83,6 +83,29 @@ def project_detail(key, i):
         )
     elif not i.get("supplement"):
         text += f'<div class="projectFallback"><p>{e(i["summary"])}</p><p>{e(i["body"])}</p></div>'
+    if i.get("detected"):
+        text += '<details class="evidenceMap"><summary>Skills found in the code</summary><ul>'
+        for mark in i["detected"]:
+            sid = mark["skill"]
+            info = e(sid) + " · " + a(mark["url"], "Source")
+            if mark["topic"]:
+                c = COURSES[mark["topic"].split("-")[0]]
+                t = next(t for t in c["topics"] if t["id"] == mark["topic"])
+                info += " · " + trace(c, t, key, c["code"] + " / " + t["title"])
+            peers = [p for p in ITEMS.values() if p["id"] != key and sid in p["skills"]]
+            if peers and sid not in {
+                "JavaScript",
+                "Python",
+                "C",
+                "C++",
+                "Java",
+                "TypeScript",
+            }:
+                info += "<br>Also in " + ", ".join(
+                    work(p["id"], p["short"]) for p in peers[:4]
+                )
+            text += "<li>" + info + "</li>"
+        text += "</ul></details>"
     if key in ESSAYS:
         text += '<p class="continue">' + a("#writeup-" + key, ESSAYS[key][0]) + "</p>"
     if i["related"]:
@@ -243,7 +266,7 @@ def intro():
 <div class="introLinks">
 <a class="openCV" href="{PDF}" target="_blank" rel="noopener">Résumé <small>PDF</small></a>
 <a href="{GH}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a>
-<a href="#tree">Skill tree</a></div>
+<a href="#tree">Skill tree</a><a href="study/">Course Atlas</a></div>
 </div>
 </div>
 <div class="deskTitle"><h3>Selected projects</h3>{a("#projects","All projects →")}</div>
@@ -409,6 +432,7 @@ def make_home():
         section("writeup-" + key, title, text, "writeups")
     count = sum(len(c["topics"]) for c in COURSES.values())
     index = f'<p>These notes connect {count} ideas from {len(COURSES)} courses I’ve taken with examples from my work, including projects outside class. Select a course to read its notes or {a("#tree","explore the tree")}.</p>'
+    index += ' <p><a href="study/">Open Course Atlas or import a class →</a></p>'
     for path in PATHS:
         index += f'<h3>{e(path["title"])}</h3><ul class="booklist">'
         for c in path["courses"]:
@@ -421,7 +445,9 @@ def make_home():
             )
             text = (
                 "<p>"
-                + a("#" + c["id"], "Open this course on the tree →")
+                + a("study/#" + c["id"], "Study this course in 3D →")
+                + " · "
+                + a("#" + c["id"], "See the project connections")
                 + "</p><p>"
                 + e(c["idea"])
                 + "</p>"

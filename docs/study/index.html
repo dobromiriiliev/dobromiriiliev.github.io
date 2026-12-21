@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <link rel="icon" href="data:," />
+    <title>Course Atlas · Dobromir Iliev</title>
+    <link rel="stylesheet" href="atlas.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <header class="row">
+        <span class="mark" aria-hidden="true"></span
+        ><a class="brand" href="./">Course Atlas</a>
+        <span class="word">Study journal</span><span class="fill"></span>
+        <a class="return action ghost" href="../#notes">Portfolio</a>
+        <button id="picker" aria-expanded="false" aria-controls="shelf">
+          Classes
+        </button>
+        <button id="add" class="import">+ Import</button>
+      </header>
+      <main id="workspace">
+        <aside id="shelf" aria-label="Course library">
+          <label class="search"
+            ><span class="micro">Course library</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Find a class or topic"
+          /></label>
+          <nav id="courses" aria-label="Classes" class="fill"></nav>
+          <footer class="stack">
+            <button id="data">My data</button
+            ><small>Study history stays in this browser.</small>
+          </footer>
+        </aside>
+        <section id="chart" aria-label="Interactive course map">
+          <div id="chartTop" class="stack"></div>
+          <div
+            id="plane"
+            tabindex="0"
+            role="group"
+            aria-label="3D course map. Arrow keys rotate, Shift and arrows pan, plus and minus zoom. Home resets."
+          >
+            <svg id="paths" aria-hidden="true"></svg>
+            <div id="nodes"></div>
+          </div>
+          <div id="tools" class="row">
+            <button id="dragMode" aria-pressed="false">Pan</button>
+            <button class="icon" id="out" aria-label="Zoom out">−</button>
+            <output id="scale">100%</output>
+            <button class="icon" id="in" aria-label="Zoom in">+</button>
+            <button id="fit">Reset</button>
+            <span class="subtle fill">Drag to orbit · Shift to pan</span>
+            <button id="outline">Outline</button>
+          </div>
+        </section>
+        <aside class="paper" id="journal" aria-label="Study journal">
+          <nav class="strip" aria-label="Journal pages">
+            <button data-tab="read">Lesson</button
+            ><button data-tab="practice">Review</button
+            ><button data-tab="stats">Progress</button>
+          </nav>
+          <div id="page" class="stack"><p>Opening the course library…</p></div>
+        </aside>
+      </main>
+    </div>
+    <dialog id="dialog" class="paper" aria-labelledby="dialogTitle"></dialog>
+    <output role="status" id="status"></output>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

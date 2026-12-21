@@ -1,0 +1,1370 @@
+[
+  {
+    "id": "cs1331",
+    "title": "Objects",
+    "code": "CS 1331",
+    "idea": "Give each part of a program its own state and behavior.",
+    "topics": [
+      {
+        "id": "cs1331-1",
+        "title": "Objects and state",
+        "text": "A browser control can hold a label, a role and the action available in the current view.",
+        "example": "For example, a button can keep the same label and become disabled after a click. I need the current state of that particular button in order to know if I can use it again.",
+        "projects": [
+          {
+            "id": "pilot",
+            "title": "Screen Pilot"
+          }
+        ]
+      },
+      {
+        "id": "cs1331-2",
+        "title": "Encapsulation",
+        "text": "A recording pair can keep track of its own two inputs so the importer can handle it as a unit.",
+        "example": "I can ask a recording pair for its two source files without having to repeat the logic for matching the recordings every time I create an edit.",
+        "projects": [
+          {
+            "id": "capture",
+            "title": "Dual Capture"
+          }
+        ]
+      },
+      {
+        "id": "cs1331-3",
+        "title": "Interfaces",
+        "text": "Different controls can expose the same operation, even when the browser handles each click differently.",
+        "example": "A checkbox and a push button can both provide an action called click. The part of the program requesting the click can use the same interface for either control.",
+        "projects": [
+          {
+            "id": "pilot",
+            "title": "Screen Pilot"
+          }
+        ]
+      },
+      {
+        "id": "cs1331-4",
+        "title": "Polymorphism",
+        "text": "An expression can be a literal or a composite operation. A compiler can visit both through a common abstraction.",
+        "example": "A literal can return its value immediately. An addition has to evaluate its two operands first. I can ask either expression to evaluate itself and let its type determine how.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          }
+        ]
+      },
+      {
+        "id": "cs1331-5",
+        "title": "Composition",
+        "text": "A syntax tree builds larger expressions by nesting smaller expressions.",
+        "example": "In (2 + 3) × 4, the left operand of the multiplication is itself an expression. I can represent a much larger expression by repeating that relationship.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs1332",
+    "title": "Data structures",
+    "code": "CS 1332",
+    "idea": "Choose how to store information based on the operations it needs.",
+    "topics": [
+      {
+        "id": "cs1332-1",
+        "title": "Syntax trees",
+        "text": "The parent of two operands records the operation that combines them. Tree traversal recovers the order of evaluation.",
+        "example": "In 2 + 3 × 4, addition is at the root. Its right child is the multiplication. Putting multiplication at the root instead gives (2 + 3) × 4, which changes the result from 14 to 20.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          },
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "cs1332-2",
+        "title": "Keyed lookups",
+        "text": "A chunk identifier leads the coordinator to a list of machines that hold a replica.",
+        "example": "Suppose chunk 12 is on machines A and C. Looking up 12 returns both locations. If A stops responding, the coordinator already knows where to retry the read.",
+        "projects": [
+          {
+            "id": "atlasfs",
+            "title": "AtlasFS"
+          },
+          {
+            "id": "portfolio",
+            "title": "Portfolio"
+          },
+          {
+            "id": "prep-kit",
+            "title": "Data Prep Kit"
+          }
+        ]
+      },
+      {
+        "id": "cs1332-3",
+        "title": "Graph adjacency",
+        "text": "Neighbors of a question are the prompts connected to it by meaning.",
+        "example": "If I connect questions A and B, and then B and C, the neighbors of B are A and C. A and C are two steps apart unless I explicitly add another connection.",
+        "projects": [
+          {
+            "id": "soundings",
+            "title": "Soundings"
+          },
+          {
+            "id": "portfolio",
+            "title": "Portfolio"
+          }
+        ]
+      },
+      {
+        "id": "cs1332-4",
+        "title": "Text indexing",
+        "text": "Keeping a match tied to its line number makes it possible to return to the surrounding source.",
+        "example": "If the same message occurs on lines 12 and 912, returning just the message loses a distinction I may need. Each occurrence needs its own position in the source.",
+        "projects": [
+          {
+            "id": "lens",
+            "title": "Token Lens"
+          }
+        ]
+      },
+      {
+        "id": "cs1332-5",
+        "title": "Traversal",
+        "text": "Visiting a tree or following a path through related questions both require deciding which link to visit next.",
+        "example": "I can evaluate an expression tree by visiting the children before the parent. In a graph of questions I also have to account for cycles, since following a link could take me back to a question I have already visited.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          },
+          {
+            "id": "soundings",
+            "title": "Soundings"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs2340",
+    "title": "Software design",
+    "code": "CS 2340",
+    "idea": "Separate responsibilities so each part can change independently.",
+    "topics": [
+      {
+        "id": "cs2340-1",
+        "title": "Separation of concerns",
+        "text": "Preparing a patch and granting it permission to change files are distinct operations.",
+        "example": "A patch can be generated, inspected and tested while the original file stays unchanged. Applying the patch is a separate operation with a different effect on the project.",
+        "projects": [
+          {
+            "id": "relay",
+            "title": "Relay"
+          }
+        ]
+      },
+      {
+        "id": "cs2340-2",
+        "title": "Event handling",
+        "text": "A search result becomes an action when the user selects an item in the launcher.",
+        "example": "Typing changes the list of results in my launcher. Pressing Return opens the selected result. Separating the two events lets me refine a search without opening every partial match.",
+        "projects": [
+          {
+            "id": "central",
+            "title": "Dobi Central"
+          },
+          {
+            "id": "pilot",
+            "title": "Screen Pilot"
+          },
+          {
+            "id": "portfolio",
+            "title": "Portfolio"
+          },
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "cs2340-3",
+        "title": "Adapters",
+        "text": "An importer translates a pair of media files into a representation the editor understands.",
+        "example": "A recording has properties such as its file location and duration. An adapter can express those properties as a source reference and a time range that an editing program understands.",
+        "projects": [
+          {
+            "id": "capture",
+            "title": "Dual Capture"
+          }
+        ]
+      },
+      {
+        "id": "cs2340-4",
+        "title": "Feedback loops",
+        "text": "A fresh view after a browser action lets the next decision use the updated state.",
+        "example": "Opening a menu is an action whose result changes the set of possible actions. I read the updated page before deciding which control to use next.",
+        "projects": [
+          {
+            "id": "pilot",
+            "title": "Screen Pilot"
+          }
+        ]
+      },
+      {
+        "id": "cs2340-5",
+        "title": "Workflow design",
+        "text": "Keeping audience measurements close to editing decisions makes the next cut easier to evaluate.",
+        "example": "I need to be able to go from a point on a retention curve to the corresponding point in the edit. That requires keeping the version of the video associated with its data.",
+        "projects": [
+          {
+            "id": "dobi",
+            "title": "Dobi Games"
+          },
+          {
+            "id": "capture",
+            "title": "Dual Capture"
+          },
+          {
+            "id": "prep-kit",
+            "title": "Data Prep Kit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs2110",
+    "title": "Architecture",
+    "code": "CS 2110",
+    "idea": "Trace what happens between a program and the hardware that runs it.",
+    "topics": [
+      {
+        "id": "cs2110-1",
+        "title": "Instruction selection",
+        "text": "A compiler turns a simplified representation into instructions that can execute.",
+        "example": "The expression x + 1 specifies an operation. Depending on the target processor, the constant can sometimes be included in the instruction itself. The target determines which representation is legal.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          }
+        ]
+      },
+      {
+        "id": "cs2110-2",
+        "title": "Shared memory",
+        "text": "Two processes can exchange data through a region they both map into their address spaces.",
+        "example": "If a writer is halfway through a buffer when a reader starts, the reader can see a combination of old and new data. Both processes need an agreement about when the buffer is complete.",
+        "projects": [
+          {
+            "id": "relayipc",
+            "title": "RelayIPC"
+          }
+        ]
+      },
+      {
+        "id": "cs2110-3",
+        "title": "Synchronization",
+        "text": "A reader–writer lock allows concurrent reads while giving a writer exclusive access to one chunk.",
+        "example": "Two readers can hold the lock for chunk A simultaneously. A writer to A has to wait for both readers. A writer to chunk B can acquire a different lock.",
+        "projects": [
+          {
+            "id": "atlasfs",
+            "title": "AtlasFS"
+          }
+        ]
+      },
+      {
+        "id": "cs2110-4",
+        "title": "Processor parallelism",
+        "text": "The same batch job can have very different resource needs on a CPU and a GPU.",
+        "example": "A calculation on a large collection of independent inputs can expose a great deal of parallel work. A sequence in which every step needs the previous result has a different scheduling problem.",
+        "projects": [
+          {
+            "id": "makerspace",
+            "title": "AI Makerspace"
+          }
+        ]
+      },
+      {
+        "id": "cs2110-5",
+        "title": "Data movement",
+        "text": "Pipes and shared buffers differ in how the bytes get from the sender to the receiver.",
+        "example": "A pipe gives me a stream to read. A shared buffer gives me a location to read from. With the buffer I also have to communicate which part of the region currently contains valid data.",
+        "projects": [
+          {
+            "id": "relayipc",
+            "title": "RelayIPC"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math2106",
+    "title": "Proofs",
+    "code": "MATH 2106",
+    "idea": "Explain why a step is valid for every case under consideration.",
+    "topics": [
+      {
+        "id": "math2106-1",
+        "title": "Invariants",
+        "text": "An elementary row operation changes the equations while preserving the set of solutions.",
+        "example": "If (2, 1) solves both equations in a system, it also satisfies their sum. To show that the solution set stays fixed, I still have to check that I have introduced no additional solutions.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "math2106-2",
+        "title": "Contradiction",
+        "text": "A partial placement can be discarded as soon as it would force a clue to be false.",
+        "example": "Suppose a clue requires three occupied cells. If an assumed placement leaves only two available, any completion would require three cells in two positions. The assumed placement is impossible.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      },
+      {
+        "id": "math2106-3",
+        "title": "Equivalence",
+        "text": "Reversing a row operation explains why neither system can gain or lose solutions.",
+        "example": "Replace R₁ with R₁ + 2R₂. Subtracting 2R₂ undoes the operation. The inverse gives me the second direction of the proof.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "math2106-4",
+        "title": "Case analysis",
+        "text": "Splitting the remaining possibilities into cases can reveal which choices violate a rule.",
+        "example": "For a cell that can be occupied or empty, I can assume each state in turn. If both states lead to a contradiction, the earlier choices already made the puzzle impossible.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs2051",
+    "title": "Discrete math",
+    "code": "CS 2051",
+    "idea": "Use logic and graphs to express relationships among finite choices.",
+    "topics": [
+      {
+        "id": "cs2051-1",
+        "title": "Propositions",
+        "text": "A statement about a grid cell becomes a condition that a solver must satisfy.",
+        "example": "Let P mean that a particular cell is occupied. A clue that excludes that cell can then be written as ¬P. Larger rules can use the same proposition several times.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      },
+      {
+        "id": "cs2051-2",
+        "title": "Conjunction",
+        "text": "The solution must satisfy every clue at once. Passing each clue in isolation is insufficient.",
+        "example": "One placement might satisfy the row clue and a different placement the column clue. I need a single placement in the intersection of those two sets.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      },
+      {
+        "id": "cs2051-3",
+        "title": "Graph paths",
+        "text": "A sequence of legal moves becomes a walk through a graph of protein configurations.",
+        "example": "If configurations A and C differ by two legal moves, I can represent one possible path as A → B → C. The intermediate configuration B matters when comparing pathways.",
+        "projects": [
+          {
+            "id": "folding",
+            "title": "Protein folding"
+          }
+        ]
+      },
+      {
+        "id": "cs2051-4",
+        "title": "Reachability",
+        "text": "Two configurations are connected if some sequence of allowed steps leads from one to the other.",
+        "example": "A low-energy configuration may be present in the model but inaccessible from the chosen starting point under the moves I allow. I need to check connectivity before interpreting a path.",
+        "projects": [
+          {
+            "id": "folding",
+            "title": "Protein folding"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math3012",
+    "title": "Combinatorics",
+    "code": "MATH 3012",
+    "idea": "Analyze the ways a set of objects can be arranged.",
+    "topics": [
+      {
+        "id": "math3012-1",
+        "title": "Enumeration",
+        "text": "Listing the legal placements on a lattice makes it possible to compare the energies of different configurations.",
+        "example": "On a square lattice I can start with four possible directions. After the first step, at least the direction leading immediately back is unavailable if I disallow repeated positions.",
+        "projects": [
+          {
+            "id": "folding",
+            "title": "Protein folding"
+          }
+        ]
+      },
+      {
+        "id": "math3012-2",
+        "title": "Counting paths",
+        "text": "Two distinct sequences of moves can reach the same final shape. Counting paths and counting shapes answer different questions.",
+        "example": "I can reach the opposite corner of a unit square by moving right then up or up then right. There are two shortest paths and only one destination.",
+        "projects": [
+          {
+            "id": "folding",
+            "title": "Protein folding"
+          }
+        ]
+      },
+      {
+        "id": "math3012-3",
+        "title": "Restricted arrangements",
+        "text": "A placement that consumes a cell limits which placements can coexist with it.",
+        "example": "If a piece can start in four positions before a neighboring piece is placed, the number of remaining choices depends on which of those positions the neighbor covers.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      },
+      {
+        "id": "math3012-4",
+        "title": "Search space",
+        "text": "With hundreds of cells, even a few choices per cell produce more combinations than direct trial can handle.",
+        "example": "Even 30 independent binary choices give 2³⁰ possible assignments. A rule that excludes a partial assignment saves every completion of that assignment.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          },
+          {
+            "id": "folding",
+            "title": "Protein folding"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs3510",
+    "title": "Algorithm design",
+    "code": "CS 3510",
+    "idea": "Choose which possibilities to examine and which to discard.",
+    "topics": [
+      {
+        "id": "cs3510-1",
+        "title": "Information gain",
+        "text": "Rank measurements by the expected reduction in uncertainty about the unknown parameter.",
+        "example": "If all three candidate fault locations predict the same distribution of outcomes, an observation cannot change their relative probabilities. I look for an experiment that separates their predictions.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      },
+      {
+        "id": "cs3510-2",
+        "title": "Nearest neighbors",
+        "text": "Find document vectors close to the query, then compare the returned results across search backends.",
+        "example": "If I request the five closest passages, I can compare their identities and their order for the same query. To isolate the search method, I have to keep the document representations fixed.",
+        "projects": [
+          {
+            "id": "ibm",
+            "title": "IBM Granite"
+          }
+        ]
+      },
+      {
+        "id": "cs3510-3",
+        "title": "Pruning",
+        "text": "Rule out an entire family of placements when a partial assignment already contradicts a clue.",
+        "example": "Suppose a row requires five occupied cells and a partial solution already contains six. No assignment to the remaining cells can reduce that count, so I discard the entire branch.",
+        "projects": [
+          {
+            "id": "shadowboxing",
+            "title": "Shadowboxing"
+          }
+        ]
+      },
+      {
+        "id": "cs3510-4",
+        "title": "Ranking",
+        "text": "Return the most relevant passages first when only a limited amount of text will fit.",
+        "example": "A reference to a function can appear in dozens of files. When I am trying to understand its implementation, the definition is usually a more useful first result than a call site.",
+        "projects": [
+          {
+            "id": "lens",
+            "title": "Token Lens"
+          }
+        ]
+      },
+      {
+        "id": "cs3510-5",
+        "title": "Cost and quality",
+        "text": "A retrieval benchmark compares the useful results returned for the work spent searching.",
+        "example": "Retrieving ten times as much text might include the line I need simply because it includes most of the file. I compare what was recovered with how much material I had to read.",
+        "projects": [
+          {
+            "id": "ibm",
+            "title": "IBM Granite"
+          },
+          {
+            "id": "lens",
+            "title": "Token Lens"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "engl1102",
+    "title": "Writing",
+    "code": "ENGL 1102",
+    "idea": "Develop an explanation around a question and the evidence for it.",
+    "topics": [
+      {
+        "id": "engl1102-1",
+        "title": "Technical argument",
+        "text": "Connect a claim about a swimming mechanism to the observations, model and prototype that support it.",
+        "example": "A flow simulation supports a claim about the modeled hull under specified conditions. A claim about the power used by the physical submersible needs measurements from that prototype.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "engl1102-2",
+        "title": "Visual explanation",
+        "text": "Showing one row operation at a time lets the reader follow what changed and what stayed fixed.",
+        "example": "If both equations and both lines change at the same time, it is difficult to follow a row operation. Keeping one line fixed gives the viewer a reference for the other one.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          },
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          },
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      },
+      {
+        "id": "engl1102-3",
+        "title": "Sequence",
+        "text": "The order of shots determines when the viewer has enough information to understand the result.",
+        "example": "Showing the original attempt before the corrected one lets the viewer identify the exact change. Reversing the order would answer a different question about how the result was obtained.",
+        "projects": [
+          {
+            "id": "dobi",
+            "title": "Dobi Games"
+          }
+        ]
+      },
+      {
+        "id": "engl1102-4",
+        "title": "Audience",
+        "text": "A diagram can introduce a mathematical idea before the notation needed to describe it precisely.",
+        "example": "For someone encountering span for the first time, I can start by moving two vectors and showing which points their sum can reach. The notation then describes something the viewer has seen.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          },
+          {
+            "id": "dobi",
+            "title": "Dobi Games"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ling2100",
+    "title": "Linguistics",
+    "code": "LING 2100",
+    "idea": "Distinguish the structure of a sentence from its meaning.",
+    "topics": [
+      {
+        "id": "ling2100-1",
+        "title": "Syntax",
+        "text": "A grammar describes which combinations of tokens constitute a valid expression.",
+        "example": "The tokens 2, + and 3 can form 2 + 3. Reversing the last two tokens produces 2 3 +, which would require a different grammar.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          }
+        ]
+      },
+      {
+        "id": "ling2100-2",
+        "title": "Semantics",
+        "text": "A syntactically valid expression can still have an invalid meaning, which calls for a separate check.",
+        "example": "A function call may have correctly balanced parentheses and still supply a value of the wrong type. Parsing the call and checking whether it makes sense are separate operations.",
+        "projects": [
+          {
+            "id": "helix",
+            "title": "Helix"
+          }
+        ]
+      },
+      {
+        "id": "ling2100-3",
+        "title": "Paraphrase",
+        "text": "Questions with different wording can ask for the same information. Their relation becomes an edge in the study graph.",
+        "example": "“Can this system be solved?” and “Is the target in the column space?” can refer to precisely the same linear algebra problem even though the wording differs.",
+        "projects": [
+          {
+            "id": "soundings",
+            "title": "Soundings"
+          }
+        ]
+      },
+      {
+        "id": "ling2100-4",
+        "title": "Ambiguity",
+        "text": "Shared vocabulary alone can connect unrelated prompts. Their surrounding context helps distinguish the intended meaning.",
+        "example": "A question about a kernel could concern a linear transformation or an operating system. The surrounding words determine which group of questions I would want to study with it.",
+        "projects": [
+          {
+            "id": "soundings",
+            "title": "Soundings"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ml2500",
+    "title": "Culture",
+    "code": "ML 2500",
+    "idea": "Consider how audiences with different backgrounds interpret an idea.",
+    "topics": [
+      {
+        "id": "ml2500-1",
+        "title": "Perspective",
+        "text": "A first-time participant and a professional developer can leave the same discussion with different questions.",
+        "example": "A student may be trying to determine what to learn first. A developer answering the same question may assume familiarity with the tools their team already uses.",
+        "projects": [
+          {
+            "id": "club",
+            "title": "Developer Club"
+          }
+        ]
+      },
+      {
+        "id": "ml2500-2",
+        "title": "Shared vocabulary",
+        "text": "A lab explanation starts with the physical observation students can all see before introducing specialist terms.",
+        "example": "Before using the term displacement, I can ask a student to mark the initial and final positions. That gives us the same two points to refer to in the explanation.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      },
+      {
+        "id": "ml2500-3",
+        "title": "Community norms",
+        "text": "A student event gives newcomers a place to learn how developers discuss and contribute to projects.",
+        "example": "An experienced contributor may know where to ask about an issue and what information to include. For a student making a first contribution, those steps are part of the material to explain.",
+        "projects": [
+          {
+            "id": "club",
+            "title": "Developer Club"
+          }
+        ]
+      },
+      {
+        "id": "ml2500-4",
+        "title": "Communication across groups",
+        "text": "Asking someone to describe an experiment in their own words can uncover assumptions that were implicit in the instructions.",
+        "example": "If I ask two students how they measured a time interval, one may have started the timer at release and the other at the first visible motion. Defining the start event resolves the discrepancy.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math1554",
+    "title": "Linear algebra",
+    "code": "MATH 1554",
+    "idea": "Represent data and transformations with vectors and matrices.",
+    "topics": [
+      {
+        "id": "math1554-1",
+        "title": "Row reduction",
+        "text": "Elementary operations simplify a system of equations without changing its solutions.",
+        "example": "For x + y = 3 and x − y = 1, adding the equations gives 2x = 4. Substituting x = 2 back into the unchanged equation gives y = 1.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "math1554-2",
+        "title": "Span and basis",
+        "text": "The columns of a matrix describe which outputs can be reached by varying the inputs.",
+        "example": "The vectors (1, 0) and (2, 0) span the horizontal axis. The second vector adds no new direction. Replacing it with (0, 1) gives a basis for the plane.",
+        "projects": [
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "math1554-3",
+        "title": "Vector similarity",
+        "text": "Turning a query and a document into vectors makes their relative distance useful for search.",
+        "example": "For unit vectors, the dot product equals the cosine of the angle between them. This gives me one way of comparing how closely a passage vector points in the direction of a query.",
+        "projects": [
+          {
+            "id": "ibm",
+            "title": "IBM Granite"
+          }
+        ]
+      },
+      {
+        "id": "math1554-4",
+        "title": "Tensor contraction",
+        "text": "Summing over a shared index connects two factors in a tensor network. Matrix multiplication is a familiar example.",
+        "example": "In Cᵢⱼ = Σₖ AᵢₖBₖⱼ, k is shared and summed out. The remaining indices i and j identify the entries of the result. A tensor network repeats this operation across its connections.",
+        "projects": [
+          {
+            "id": "spectroscopy",
+            "title": "Spectroscopy"
+          }
+        ]
+      },
+      {
+        "id": "math1554-5",
+        "title": "Feature spaces",
+        "text": "Measurements from different regions of the brain can become coordinates of a model input.",
+        "example": "If I represent one observation by three measurements, it becomes a point in a three-dimensional space. Comparing observations requires the same measurement in the same coordinate each time.",
+        "projects": [
+          {
+            "id": "rahnev",
+            "title": "Rahnev Lab"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cs2740",
+    "title": "Computation",
+    "code": "CS 2740",
+    "idea": "Turn mathematical descriptions into calculations a computer can perform.",
+    "topics": [
+      {
+        "id": "cs2740-1",
+        "title": "Representation",
+        "text": "Express a change in a physical system as a finite set of candidate parameters that a program can compare.",
+        "example": "Three possible locations and twenty nonzero changes at each location give 60 candidates. A physical change between two grid values still has to be inferred from this discrete set.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          },
+          {
+            "id": "portfolio",
+            "title": "Portfolio"
+          }
+        ]
+      },
+      {
+        "id": "cs2740-2",
+        "title": "Model evaluation",
+        "text": "Run the model for each candidate to predict what an experiment might measure.",
+        "example": "For a fixed experiment I can hold the preparation and measurement constant and change only the candidate model. I can then see which observations would separate the candidates.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          },
+          {
+            "id": "spectroscopy",
+            "title": "Spectroscopy"
+          }
+        ]
+      },
+      {
+        "id": "cs2740-3",
+        "title": "Numerical reproducibility",
+        "text": "Fix the inputs and random seed to make differences between hardware runs easier to isolate.",
+        "example": "If two runs disagree despite matching inputs and seeds, I can check the generated sequence before examining later numerical operations. This narrows down where the runs diverge.",
+        "projects": [
+          {
+            "id": "sandia",
+            "title": "Sandia"
+          }
+        ]
+      },
+      {
+        "id": "cs2740-4",
+        "title": "Factorization",
+        "text": "A tensor network represents a large object through a collection of smaller connected factors.",
+        "example": "An m by n matrix represented as an m by r matrix times an r by n matrix uses r(m + n) entries. This saves space only when the chosen rank is small enough.",
+        "projects": [
+          {
+            "id": "spectroscopy",
+            "title": "Spectroscopy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math2551",
+    "title": "Multivariable",
+    "code": "MATH 2551",
+    "idea": "Describe surfaces and quantities that vary across space.",
+    "topics": [
+      {
+        "id": "math2551-1",
+        "title": "Parametric curves",
+        "text": "A moving point traces a curve as one parameter varies. Its velocity gives the tangent direction.",
+        "example": "For r(t) = (cos t, sin t), differentiating gives (−sin t, cos t). At t = 0 the point is (1, 0) and its velocity points straight up.",
+        "projects": [
+          {
+            "id": "soundings-math",
+            "title": "Soundings Math"
+          }
+        ]
+      },
+      {
+        "id": "math2551-2",
+        "title": "Surfaces",
+        "text": "A pair of input coordinates determines a position on an animated surface.",
+        "example": "Setting y = 0 in z = x² − y² leaves a parabola in the xz-plane. Repeating this for different values of y gives a family of sections through the surface.",
+        "projects": [
+          {
+            "id": "soundings-math",
+            "title": "Soundings Math"
+          },
+          {
+            "id": "companion",
+            "title": "1554 Visuals"
+          }
+        ]
+      },
+      {
+        "id": "math2551-3",
+        "title": "Directional change",
+        "text": "A saddle point can rise along one direction and fall along another. Two moving traces make the contrast visible.",
+        "example": "Along y = x the saddle has height zero everywhere. Looking only along that diagonal would miss both the rise along the x-axis and the fall along the y-axis.",
+        "projects": [
+          {
+            "id": "soundings-math",
+            "title": "Soundings Math"
+          }
+        ]
+      },
+      {
+        "id": "math2551-4",
+        "title": "Vector fields",
+        "text": "Assigning a velocity vector to each location describes how water moves around a hull.",
+        "example": "At one instant, a point beside the hull has a local water velocity. A collection of those vectors describes the flow at that instant. Following a moving parcel of water is a separate calculation.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math2552",
+    "title": "Diff. equations",
+    "code": "MATH 2552",
+    "idea": "Use rates of change to model how a system evolves.",
+    "topics": [
+      {
+        "id": "math2552-1",
+        "title": "Initial conditions",
+        "text": "Position and velocity at the start of an experiment help determine its later trajectory.",
+        "example": "For constant acceleration, x(t) = x₀ + v₀t + at²/2. Changing x₀ shifts the entire trajectory. Changing v₀ produces a difference that increases with time.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      },
+      {
+        "id": "math2552-2",
+        "title": "Rate equations",
+        "text": "Acceleration describes how quickly velocity changes as forces act on an object.",
+        "example": "With a constant net force F on mass m, dv/dt = F/m. Once I know the starting velocity I can integrate this equation to predict the velocity later on.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      },
+      {
+        "id": "math2552-3",
+        "title": "Coupled dynamics",
+        "text": "Motion of a body changes the surrounding water, which in turn applies forces to the body.",
+        "example": "In a simple model the thrust changes the velocity of the submersible. Its velocity relative to the water changes the drag, which then changes the net force for the next step.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "math2552-4",
+        "title": "Numerical time steps",
+        "text": "Repeatedly advancing a model by a small time interval approximates a continuous motion.",
+        "example": "For example, I can approximate the new position by adding vΔt to the current position. Repeating the calculation with a smaller Δt lets me check how strongly the result depends on the step size.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phys2211",
+    "title": "Mechanics",
+    "code": "PHYS 2211",
+    "idea": "Relate forces and motion to measurements in a physical system.",
+    "topics": [
+      {
+        "id": "phys2211-1",
+        "title": "Kinematics",
+        "text": "A position trace over time gives an experimental way to estimate velocity and acceleration.",
+        "example": "A displacement of 0.4 m in 0.2 s gives an average velocity of 2 m/s along that axis. To estimate how velocity changes I need another interval.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      },
+      {
+        "id": "phys2211-2",
+        "title": "Force balance",
+        "text": "The net force determines the acceleration. A physical prototype makes the effect of water resistance visible.",
+        "example": "If a submersible moves at constant velocity, the net force is zero. Its motors can still be producing thrust to balance the drag exerted by the water.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          },
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      },
+      {
+        "id": "phys2211-3",
+        "title": "Momentum",
+        "text": "Pushing water in one direction transfers momentum and can move a swimming robot in the other direction.",
+        "example": "The direction of the momentum transferred to the water helps explain the direction of the force on the submersible. A force applied over time produces an impulse.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "phys2211-4",
+        "title": "Experimental error",
+        "text": "A measured trajectory and a predicted one can differ because of uncertainty in the starting conditions.",
+        "example": "An initial velocity off by 0.02 m/s gives a position difference of 0.1 m after five seconds if the accelerations agree. A small initial error can explain a visible discrepancy later.",
+        "projects": [
+          {
+            "id": "physics-ta",
+            "title": "Physics labs"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "apph1040",
+    "title": "Health science",
+    "code": "APPH 1040",
+    "idea": "Consider what a measurement can tell us about the body.",
+    "topics": [
+      {
+        "id": "apph1040-1",
+        "title": "Tissue structure",
+        "text": "A digital tissue image contains regions with different structures that can be identified before classification.",
+        "example": "Changing a region boundary changes which pixels enter the classifier. I can inspect the boundary on the original image before trying to interpret the output label.",
+        "projects": [
+          {
+            "id": "emory",
+            "title": "Pathology"
+          }
+        ]
+      },
+      {
+        "id": "apph1040-2",
+        "title": "Physiological signals",
+        "text": "Functional MRI measures changes associated with blood oxygenation, providing an indirect view of brain activity.",
+        "example": "The values in an fMRI volume depend on where and when the signal was sampled. I need that spatial and temporal context before comparing observations.",
+        "projects": [
+          {
+            "id": "rahnev",
+            "title": "Rahnev Lab"
+          }
+        ]
+      },
+      {
+        "id": "apph1040-3",
+        "title": "Measurement limits",
+        "text": "An image or scan captures only some properties of the underlying biological system. The interpretation depends on the measurement.",
+        "example": "A region outlined in an image represents the tissue visible in that section. Features outside the section are absent from the model input and cannot be inspected in that image.",
+        "projects": [
+          {
+            "id": "emory",
+            "title": "Pathology"
+          },
+          {
+            "id": "rahnev",
+            "title": "Rahnev Lab"
+          }
+        ]
+      },
+      {
+        "id": "apph1040-4",
+        "title": "Classification",
+        "text": "Assigning labels to regions of tissue is a separate task from locating their boundaries.",
+        "example": "Suppose two candidate regions overlap. I first need to decide which pixels belong to each region. Only once a region is specified can I ask what class the model assigns to it.",
+        "projects": [
+          {
+            "id": "emory",
+            "title": "Pathology"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "math3740",
+    "title": "Probability",
+    "code": "MATH 3740",
+    "idea": "Quantify uncertainty when measurements vary between runs.",
+    "topics": [
+      {
+        "id": "math3740-1",
+        "title": "Bayesian updating",
+        "text": "Multiply each hypothesis weight by the likelihood of an observation, then normalize the weights.",
+        "example": "Starting with equally likely candidates, an observation three times as likely under A as under B gives posterior odds of 3 to 1. With only those two candidates, the updated probability of A is 0.75.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      },
+      {
+        "id": "math3740-2",
+        "title": "Random sampling",
+        "text": "The seed controls the random sequence. Reusing it makes a simulation comparison repeatable.",
+        "example": "Repeating the same sequence is useful for debugging. To study the variation across independent runs, I also need runs that do not reuse that same sequence.",
+        "projects": [
+          {
+            "id": "sandia",
+            "title": "Sandia"
+          }
+        ]
+      },
+      {
+        "id": "math3740-3",
+        "title": "Run-to-run variance",
+        "text": "Measure ordinary variation before treating a change in radar output as a regression.",
+        "example": "If two versions differ by one unit on average, I need to know whether repetitions normally differ by a tenth of a unit or by ten units. The size of the change alone gives me little information.",
+        "projects": [
+          {
+            "id": "radar",
+            "title": "Radar simulation"
+          },
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          },
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      },
+      {
+        "id": "math3740-4",
+        "title": "Backtesting",
+        "text": "Evaluate a strategy against historical option prices and keep track of which dates contributed to the result.",
+        "example": "At each historical date, a decision has to use only the information available at that point. Using a later price to choose the contract would give the test information unavailable at the time.",
+        "projects": [
+          {
+            "id": "bloomberg",
+            "title": "Bloomberg"
+          }
+        ]
+      },
+      {
+        "id": "math3740-5",
+        "title": "Prediction uncertainty",
+        "text": "A model score and a predicted label carry different amounts of information about a tissue region.",
+        "example": "Two regions can receive the same class label while the model assigns very different scores. A score alone does not establish how often a prediction with that score is correct.",
+        "projects": [
+          {
+            "id": "emory",
+            "title": "Pathology"
+          }
+        ]
+      },
+      {
+        "id": "math3740-6",
+        "title": "Conditional rates",
+        "text": "Retention at one moment and the fraction who remain from that moment to the next use different denominators.",
+        "example": "In a hypothetical single cohort, 80 of 100 viewers remain at one point and 60 of those 80 remain at the next. The second count is 60% of the original group and 75% of the group at the first point.",
+        "projects": [
+          {
+            "id": "dobi",
+            "title": "Dobi Games"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ece1100",
+    "title": "Prototyping",
+    "code": "ECE 1100",
+    "idea": "Test an engineering idea by connecting hardware and software.",
+    "topics": [
+      {
+        "id": "ece1100-1",
+        "title": "Actuation",
+        "text": "A motor command is the link between a control program and the physical movement of the robot.",
+        "example": "A change in the event count has to become a motor command before it can affect motion. The response of the motor and the resistance of the water determine the resulting movement.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "ece1100-2",
+        "title": "Rapid prototyping",
+        "text": "A printed hull gives the team a physical geometry to compare with the simulated one.",
+        "example": "A physical print lets me check whether the parts fit inside the proposed geometry. A favorable flow calculation by itself cannot answer that assembly question.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "ece1100-3",
+        "title": "Hardware selection",
+        "text": "Parallel workloads can require different processor and memory resources than serial jobs.",
+        "example": "A program that needs more memory than one device provides may need a different job configuration even when that device has enough computing capacity.",
+        "projects": [
+          {
+            "id": "makerspace",
+            "title": "AI Makerspace"
+          }
+        ]
+      },
+      {
+        "id": "ece1100-4",
+        "title": "Integration testing",
+        "text": "Test how the controller, motors and hull work together after checking the components individually.",
+        "example": "I can check that a controller sends a command and that a motor turns in isolation. I still need to test the assembled system to see how the command affects the motion of the hull.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pubp1142",
+    "title": "Teamwork",
+    "code": "PUBP 1142",
+    "idea": "Coordinate roles and share results across a team.",
+    "topics": [
+      {
+        "id": "pubp1142-1",
+        "title": "Division of labor",
+        "text": "A hackathon team can separate simulation from inference by agreeing on the predictions one side supplies to the other.",
+        "example": "For Q-Scope I worked on the simulation and inference loop. An explicit list of candidate changes and experiments gives the rest of the team a common reference for interpreting a run.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      },
+      {
+        "id": "pubp1142-2",
+        "title": "Coordination",
+        "text": "Organizing an event requires matching what invited engineers can offer with what the students want to learn.",
+        "example": "A discussion of open-source contributions can start with a student’s first issue or with the process of reviewing a pull request. Agreeing on that starting point changes how the event is organized.",
+        "projects": [
+          {
+            "id": "club",
+            "title": "Developer Club"
+          }
+        ]
+      },
+      {
+        "id": "pubp1142-3",
+        "title": "Shared models",
+        "text": "A common picture of the hull connects the water simulation with the manufacturing decisions.",
+        "example": "A dimension in the hull model affects both the shape used in the flow calculation and the space available for the components. A revision needs to reach both parts of the project.",
+        "projects": [
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      },
+      {
+        "id": "pubp1142-4",
+        "title": "Handoffs",
+        "text": "A prediction table gives teammates an explicit way to pass simulation results into a decision rule.",
+        "example": "A table entry has to identify the experiment, the candidate Hamiltonian and which outcome the probability refers to. A number without those labels is easy to interpret incorrectly.",
+        "projects": [
+          {
+            "id": "qscope",
+            "title": "Q-Scope"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vip2601",
+    "title": "Project teams",
+    "code": "VIP 2601",
+    "idea": "Make experiments repeatable for others using shared infrastructure.",
+    "topics": [
+      {
+        "id": "vip2601-1",
+        "title": "Resource planning",
+        "text": "A batch job specifies the compute resources that a shared scheduler must reserve.",
+        "example": "A job that requests more devices than it can use can sit in the queue longer and reserve hardware another job could use. The request needs to match the work performed by the program.",
+        "projects": [
+          {
+            "id": "makerspace",
+            "title": "AI Makerspace"
+          }
+        ]
+      },
+      {
+        "id": "vip2601-2",
+        "title": "Repeatable workflows",
+        "text": "Scripts encode the sequence of steps needed to rerun a scientific calculation.",
+        "example": "A fixed random seed only reproduces one part of a calculation. I also need to keep track of the input, the order of the processing steps and which version of the program ran.",
+        "projects": [
+          {
+            "id": "sandia",
+            "title": "Sandia"
+          }
+        ]
+      },
+      {
+        "id": "vip2601-3",
+        "title": "Continuous integration",
+        "text": "A numerical check in a build pipeline gives the team a consistent signal when results change.",
+        "example": "A test tied to a build lets me connect a change in output to a specific revision of the program. For a stochastic simulation, the comparison also has to account for ordinary variation.",
+        "projects": [
+          {
+            "id": "radar",
+            "title": "Radar simulation"
+          }
+        ]
+      },
+      {
+        "id": "vip2601-4",
+        "title": "Experimental controls",
+        "text": "Keeping job inputs and run settings comparable makes results useful to other members of a team.",
+        "example": "If I change the processor and the input size at the same time, I cannot tell which change accounts for a difference in runtime. I can isolate one factor by keeping the other fixed.",
+        "projects": [
+          {
+            "id": "makerspace",
+            "title": "AI Makerspace"
+          },
+          {
+            "id": "radar",
+            "title": "Radar simulation"
+          },
+          {
+            "id": "zebrafish",
+            "title": "Zebrafish"
+          }
+        ]
+      }
+    ]
+  }
+]

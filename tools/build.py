@@ -40,9 +40,10 @@ def verify():
         + list(COURSES)
     )
     assert len(ids) == len(set(ids))
-    assert {s for i in ITEMS.values() if not i.get("auto") for s in i["skills"]} == set(
-        SKILLS
-    )
+    assert {
+        s for i in ITEMS.values() if not i.get("auto") for s in i["skills"]
+    } <= SKILLS.keys()
+    assert set(SKILLS) <= {s for i in ITEMS.values() for s in i["skills"]}
     examples = {k for c in COURSES.values() for k in c["examples"]}
     assert examples == set(ITEMS)
     assert sum(len(p["courses"]) for p in PATHS) == len(COURSES)
@@ -128,6 +129,37 @@ def page():
         )
     )
     (DOCS / "index.html").write_text(markup)
+    # Portable study catalog. No uploaded course material ever enters this build.
+    from topics import NOTES
+
+    study = DOCS / "study"
+    study.mkdir(exist_ok=True)
+    courses = [
+        dict(
+            id=c["id"],
+            title=c["title"],
+            code=c["code"],
+            idea=c["idea"],
+            topics=[
+                dict(
+                    id=t["id"],
+                    title=t["title"],
+                    text=t["idea"],
+                    example=t["worked"],
+                    projects=[
+                        dict(id=k, title=ITEMS[k]["short"]) for k in t["examples"]
+                    ],
+                )
+                for t in c["topics"]
+                if t.get("worked")
+            ],
+        )
+        for c in COURSES.values()
+    ]
+    assert {c["id"] for c in courses} == NOTES.keys()
+    (study / "courses.json").write_text(
+        json.dumps(courses, ensure_ascii=False, indent=2) + "\n"
+    )
     (DOCS / ".nojekyll").touch()
     share_pages()
 
