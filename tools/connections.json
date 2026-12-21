@@ -75,6 +75,7 @@
       "hash": "docs/ui.js",
       "lang-js": "docs/ui.js",
       "lang-py": "tools/build.py",
+      "storage": "docs/study/store.js",
       "three": "docs/ui.js",
       "web": "tools/discover.py"
     },
@@ -100,6 +101,9 @@
         "hash",
         "web"
       ],
+      "36248dfa63cfa293d710f935d9de001e303801d2": [
+        "lang-py"
+      ],
       "3f9755aa75bacc0952aee1e7df8a079fec92f12f": [
         "lang-js",
         "hash",
@@ -112,11 +116,26 @@
       "4ee8f3f31a679d45da943f1c69a5c93fac013eeb": [
         "lang-py"
       ],
+      "571dc2a390572c4751a48a9035bf635dd0f153b2": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
       "5824b29b7e0c425dc2dce285fa0673b65b63aadc": [
         "lang-js",
         "hash",
         "events",
         "three"
+      ],
+      "58468c87ecd037e34a73c0a3ed1dcd75601e39aa": [
+        "lang-js",
+        "hash",
+        "storage"
+      ],
+      "7374affe79a44bb638ecd3b824c011d437c9251e": [
+        "lang-js",
+        "hash"
       ],
       "7acb7e536d9e0bcdb5969464af8fc4d516fc9fec": [
         "lang-js",
@@ -124,14 +143,25 @@
         "events",
         "three"
       ],
-      "8852da7439ee6576fb7e76649677b91c2902004f": [
-        "lang-py"
-      ],
       "a791575ccd085c521f13138f8c75d1c695abbdc9": [
         "lang-js"
       ],
       "c3571b98bb2fa9aa268991d2a575e4656d8d6c55": [
         "lang-js"
+      ],
+      "db7d87f30c1cd3ce26fb2d854ef07610b3868f82": [
+        "lang-js",
+        "events",
+        "web"
+      ],
+      "df20f3f388e7a3d4830d06404b772ed90c2550e1": [
+        "lang-js"
+      ],
+      "f8014adda15cb69947018494eb46e131825e9e7e": [
+        "lang-js"
+      ],
+      "fffe5f59ab80d0066ae7fa369f72b6f1f80949a6": [
+        "lang-py"
       ]
     }
   },
