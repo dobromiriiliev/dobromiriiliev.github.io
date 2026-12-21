@@ -1,15 +1,15 @@
-import { mountDemo, hasDemo } from "./studio.js?v=walkthrough1";
+import { mountDemo, hasDemo } from "./studio.js?v=atlas22";
 import {
   feature,
   checkFeature,
   registerFeatures,
   explanation,
-} from "./walkthrough.js?v=walkthrough1";
+} from "./walkthrough.js?v=atlas22";
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
-import { mountFigure } from "./figures.js?v=sprout13";
-import { grow, camera } from "./garden.js?v=sprout13";
-import { treeModel } from "./tree.js?v=sprout13";
-import { makeGraph, buildNetwork, skillID } from "./graph.js?v=sprout13";
+import { mountFigure } from "./figures.js?v=atlas22";
+import { grow, camera } from "./garden.js?v=atlas22";
+import { treeModel } from "./tree.js?v=atlas22";
+import { makeGraph, buildNetwork, skillID } from "./graph.js?v=atlas22";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const app = $("#app"),
@@ -254,7 +254,7 @@ function showItem(i, b) {
       (hasDemo(i.id) && conceptLinks
         ? "<p>" +
           route(
-            conceptsFor(i.id)[0].id + "?project=" + i.id,
+            i.atlas ? atlasPath(i.id) : conceptsFor(i.id)[0].id + "?project=" + i.id,
             "Open model on the tree →",
           ) +
           "</p>"
@@ -522,6 +522,37 @@ function bead(key, parentKey, href, cls, text, hint, style = "", extra = "") {
   );
 }
 
+// Each option opens one verifiable course → concept → project path.
+// Prefer a short route. Visitors can still open other paths alongside it.
+const atlasPath = (id) => "math1554?topic=math1554-2&project=" + id + "&core=1";
+function jumpMenu() {
+  const menu = document.createElement("select");
+  menu.id = "projectJump";
+  menu.setAttribute("aria-label", "Trace a project on the skill tree");
+  menu.add(new Option("Find a project…", ""));
+  const options = [...items.values()].sort((a,b) => a.short.localeCompare(b.short));
+  for (const item of options) {
+    const topics = allTopics.filter(t => t.examples.includes(item.id));
+    const topic = topics.find(t => item.id === "atlasfs" && t.id === "cs1332-2") ||
+      topics.sort((a,b) => a.examples.length - b.examples.length)[0];
+    if (!topic) continue;
+    const url = item.atlas ? "#" + atlasPath(item.id) :
+      "#" + topic.course.id + "?topic=" + topic.id + "&project=" + item.id +
+      (item.skills.length > 6 ? "&core=1" : "");
+    menu.add(new Option(item.title, url));
+  }
+  menu.onchange = () => {
+    const url = menu.value;
+    menu.selectedIndex = 0;
+    if (url) {
+      clickedNode = null;
+      go(url);
+      road.querySelector(".treeView")?.focus({preventScroll:true});
+    }
+  };
+  return menu;
+}
+
 function overview() {
   const root = bead(
     "root",
@@ -585,7 +616,7 @@ function overview() {
               c.id,
               "course",
               esc(c.title) + "<small>" + c.code + "</small>",
-              c.code + " · " + c.idea,
+              c.code + " · " + c.topics.length + " concepts · " + Object.keys(c.examples).length + " projects · " + c.idea,
               "",
               position(x, h) +
                 ' data-fork="' +
@@ -621,7 +652,7 @@ function drawBranches(model) {
       model.chooseTopic(t),
       "term" + (model.opened.has(t.id) ? " chosen" : ""),
       esc(t.title),
-      t.course.code + " · " + t.idea,
+      t.course.code + " · " + t.idea + " → " + t.examples.map(id => items.get(id).short).join(", "),
       "--tone:" + t.course.path.color,
       'aria-expanded="' +
         model.opened.has(t.id) +
@@ -1023,15 +1054,26 @@ function showCourses(course) {
   const info = road.querySelector(".reading");
   info.innerHTML = active
     ? reading(tree)
-    : '<div class="readerLine intro"><span id="treeHint"><b>Choose a course</b> to see where I used it.</span>' +
-      route(
-        "cs1332?topic=cs1332-2&project=atlasfs&skill=skill-linux",
-        "Trace AtlasFS →",
-        "readMore",
-      ) +
+    : '<div class="readerLine intro"><span id="treeHint"><b>Open a course</b> or start with a project.</span>' +
+      (items.has("repo-1505314524") ?
+        route(atlasPath("repo-1505314524"), "Dobi Atlas →", "readMore") : "") +
+      route("cs1332?topic=cs1332-2&project=atlasfs&skill=skill-linux","AtlasFS →","readMore traceServer") +
       "</div>";
   syncModels(tree);
   info.scrollTop = 0;
+  if (!active) info.querySelector(".readerLine").append(jumpMenu());
+  const project = tree.focus;
+  if (project?.skills.length > 6 && tree.expanded.includes(project.id)) {
+    const toggle = document.createElement("a");
+    toggle.className = "readMore scope";
+    const params = new URLSearchParams(location.hash.split("?")[1]);
+    const compact = params.get("core") === "1";
+    if (compact) params.delete("core");
+    else params.set("core", "1");
+    toggle.href = location.hash.split("?")[0] + "?" + params;
+    toggle.textContent = compact ? "All " + project.skills.length + " skills" : "Key skills";
+    info.querySelector(".readerLine").insertBefore(toggle, info.querySelector(".readMore"));
+  }
   const original = $("#treeHint");
   original.dataset.original = original.innerHTML;
   if (tree.focus) {
@@ -1440,7 +1482,7 @@ personal.addEventListener(
 );
 function showExample(page, demo) {
   const id = demo.dataset.experiment;
-  if (feature(id)) {
+  if (feature(id) && page.querySelector(".featureIntro")) {
     explanation(
       id,
       page.querySelector(".featureIntro"),
@@ -1514,6 +1556,8 @@ function render(searching = false) {
   // Old portfolio and profile links now lead to the editor project.
   if (location.hash.split("?")[0] === "#studio")
     history.replaceState(history.state, "", "#project-soundings-math");
+  if (location.hash === "#dobi-atlas" && items.has("repo-1505314524"))
+    history.replaceState(history.state, "", "#project-repo-1505314524");
   const [slug, params = ""] = location.hash.slice(1).split("?");
   const website = views.get(slug || "home");
   app.hidden = !!website;

@@ -76,11 +76,14 @@ const anchors = {
   zebrafish: [879, 44],
   spectroscopy: [937, 153],
   qscope: [788, 219],
-  tools: [150, 346],
+  tools: [151, 355],
+  "repo-1505314524": [44, 254],
+  portfolio: [280, 300],
+  "prep-kit": [828, 470],
   central: [61, 428],
   relay: [190, 253],
   pilot: [262, 355],
-  lens: [47, 315],
+  lens: [41, 362],
   capture: [190, 434],
   teaching: [455, 354],
   companion: [590, 325],
@@ -260,6 +263,7 @@ export function makeGraph(network, { status }) {
     w = viewport.clientWidth;
     h = viewport.clientHeight;
     if (!w || !h) return;
+    viewport.classList.toggle("overview", !focus);
     const keys = new Set();
     center = focus;
     if (focus?.kind === "skill" && focus.projects.length === 1)
@@ -299,9 +303,9 @@ export function makeGraph(network, { status }) {
       else n.el.removeAttribute("aria-current");
       const base =
         n.kind === "field"
-          ? 32
+          ? 29
           : n.kind === "project"
-            ? 22
+            ? 19
             : n.projects.length > 6
               ? 16
               : shared(n)
@@ -324,10 +328,8 @@ export function makeGraph(network, { status }) {
       measure.font =
         (n.kind === "field" || important || shared(n) ? "bold " : "") +
         n.font +
-        (n.kind === "field"
-          ? "px Trebuchet MS,Tahoma,sans-serif"
-          : "px Tahoma,Arial,sans-serif");
-      n.labelWidth = Math.ceil(measure.measureText(n.name).width) + 12;
+        "px DM,Arial,sans-serif";
+      n.labelWidth = Math.ceil(measure.measureText(n.name).width) + 16;
     }
     lines = [];
     for (const e of edges) {
@@ -424,7 +426,7 @@ export function makeGraph(network, { status }) {
       );
     }
     $("#hint").textContent = orbit
-      ? "Drag to turn · Field → Project → Skill"
+      ? "Turn by dragging · Zoom for skill names"
       : focus
         ? "Select a connection to follow it"
         : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";
@@ -556,6 +558,8 @@ export function makeGraph(network, { status }) {
                       ? 4
                       : 1;
       if (hover && rank < 8) continue;
+      // Reveal names of secondary techniques on focus or closer inspection.
+      if (!center && rank < 5 && cam.zoom < 1.12) continue;
       if (!center && rank === 1 && cam.zoom < 1.45) continue;
       if (
         !center &&
@@ -567,7 +571,8 @@ export function makeGraph(network, { status }) {
         continue;
       candidates.push({ n, rank });
     }
-    candidates.sort((a, b) => b.rank - a.rank);
+    candidates.sort((a, b) => b.rank - a.rank ||
+      Number(b.n.id === "repo-1505314524") - Number(a.n.id === "repo-1505314524"));
     for (const { n, rank } of candidates) {
       const x = n.sx,
         y = n.sy,
@@ -640,7 +645,7 @@ export function makeGraph(network, { status }) {
     cam.yaw = on ? 0.24 : 0;
     cam.pitch = on ? -0.2 : 0;
     $("#hint").textContent = on
-      ? "Drag to turn · Field → Project → Skill"
+      ? "Turn by dragging · Zoom for skill names"
       : focus
         ? "Select a connection to follow it"
         : "Hover to trace links  ·  Drag to move  ·  Scroll to zoom";

@@ -2,7 +2,9 @@
 
 I built a 3D skill tree to show where I use the ideas I study at Georgia Tech. Follow a concept into a project, change one of its inputs and watch the result on the same branch.
 
-[**Explore the tree**](https://dobromiriiliev.github.io/#tree) · [All projects](https://dobromiriiliev.github.io/#projects) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Build locally](#building-the-site-and-résumé)
+[**Explore the tree**](https://dobromiriiliev.github.io/#tree) · [Project network](https://dobromiriiliev.github.io/#network) · [All projects](https://dobromiriiliev.github.io/#projects) · [Résumé](https://dobromiriiliev.github.io/Dobromir-Iliev-Resume.pdf) · [Build locally](#building-the-site-and-résumé)
+
+[**Try Dobi Atlas**](https://dobromiriiliev.github.io/#math1554?topic=math1554-2&project=repo-1505314524&core=1) · Start with two vectors in a plane. Choose a third vector and watch what happens to the rank. The example uses a public illustration of a linear algebra problem. [Project page](https://dobromiriiliev.github.io/share/dobi-atlas.html) · [Extension source](https://github.com/dobromiriiliev/dobi-atlas)
 
 [![The AtlasFS branch connects keyed lookups to a running file system model, with replica A serving a read and two other copies available.](docs/preview.png)](https://dobromiriiliev.github.io/#cs1332?topic=cs1332-2&project=atlasfs)
 
@@ -86,7 +88,7 @@ The [profile workflow](https://github.com/dobromiriiliev/dobromiriiliev/blob/mai
 <details>
 <summary>Refresh the catalog and profile locally</summary>
 
-Edit the public GitHub landing page in `profile()` in [tools/build.py](tools/build.py). The profile workflow replaces the account README with the generated [profile](docs/github-profile.md). Its banner uses the saddle, wave interference and Möbius scenes from Soundings Math. To update it after changing those scenes, run `python tools/profile_art.py` before building and commit the exported [graphic](docs/assets/soundings-profile.png) alongside the generated profile.
+Edit the public GitHub landing page in `profile()` in [tools/build.py](tools/build.py). The profile workflow merges the generated [profile](docs/github-profile.md) with personal edits. The featured lesson links to the same course branch as the project picker. To revise its diagram, run `python tools/atlas_art.py` before building and commit the exported [image](docs/assets/atlas-profile.png). Public discovery matches the repository ID so a rename keeps the feature. If the project leaves the public list, the profile uses [Soundings Math](docs/assets/soundings-profile.png) and the share page opens the latest public projects.
 
 For a local rebuild, run `python tools/discover.py` before `python tools/build.py` to refresh the public inventory. Use `python tools/test_sync.py` to check automatic addition, renames, removals and privacy rules in a temporary copy. The paths, concept explanations and examples live in [curriculum.py](tools/curriculum.py).
 

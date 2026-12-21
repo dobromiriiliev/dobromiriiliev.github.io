@@ -275,7 +275,7 @@ def verify_browser(url, preview=False):
         for key, item in ITEMS.items():
             go("project-" + key)
             if key == "club" or (
-                item.get("auto") and not item.get("featureSource", {}).get("guide")
+                item.get("auto") and not item.get("atlas") and not item.get("featureSource", {}).get("guide")
             ):
                 assert not viewer.count()
                 continue

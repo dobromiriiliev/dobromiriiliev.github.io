@@ -88,7 +88,16 @@ def test_sync():
                 assert f'https://github.com/{ACCOUNT}/{row["name"]}#readme)' in index
             assert visible.startswith("# Dobromir Iliev\n")
             assert "Dobromir-Iliev-Resume.pdf" in visible
-            assert "assets/soundings-profile.png?v=" in visible
+            if any(r["id"] == 1505314524 for r in data):
+                assert 'location.replace("../#dobi-atlas")' in read("share/dobi-atlas.html")
+                assert "assets/atlas-profile.png?v=" in visible
+                assert visible.count("**[Dobi Atlas]") == 1
+                assert "#math1554?topic=math1554-2&project=repo-1505314524&core=1" in visible
+            else:
+                assert "Dobi Atlas" not in read("share/dobi-atlas.html")
+                assert "assets/soundings-profile.png?v=" in visible
+                assert "Dobi Atlas" not in visible and "#dobi-atlas" not in visible
+            assert "#network)" in visible and "#tree)" in visible
             assert visible.count("![") == 1 and "preview.png" not in visible
             assert visible.count("**[Q-Scope]") == 1
             assert all(
@@ -128,7 +137,14 @@ def test_sync():
         html, md, pdf, links = build(current)
         assert not any("renamed-" in t or sample["name"] in t for t in (html, md, pdf))
         assert not any(url.endswith("#repo-" + str(sample["id"])) for url in links)
+        if any(r["id"] == 1505314524 for r in current):
+            renamed = [{**r, "name": "renamed-atlas"} if r["id"] == 1505314524 else r
+                       for r in current]
+            html, md, _, _ = build(renamed)
+            assert all(f"github.com/{ACCOUNT}/renamed-atlas" in doc for doc in (html, md))
+            assert "Dobi Atlas" in md and "atlasInstrument" in html
         html, md, pdf, links = build([])
+        assert 'class="atlasInstrument"' not in html
         assert (
             "Latest public project ·" not in md
             and "Latest public project   " not in pdf

@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from "./assets/three.core.min.js";
 
-import { diagram, examples } from "./experiments.js?v=sprout13";
+import { diagram, examples } from "./experiments.js?v=atlas22";
 
 // The home page uses native Soundings Math renders. Sample the same
 // parametric surfaces here so a visitor can turn them without a GPU.
@@ -692,7 +692,7 @@ function paint(canvas, scene, yaw, pitch, branch) {
   }
 }
 
-import { feature, walkthrough } from "./walkthrough.js?v=walkthrough1";
+import { feature, walkthrough } from "./walkthrough.js?v=atlas22";
 
 const saved = new Map();
 const originalDemo = (id) =>
@@ -712,7 +712,12 @@ export function mountDemo(host, id, branch = false) {
   const math = id === "soundings-math";
   const guide = feature(id);
   const portable = guide && walkthrough(id);
-  let latest = !!guide;
+  // The featured lesson has its own question and controls. A new repository
+  // walkthrough remains available on the project page without replacing it.
+  const lesson = host.classList.contains("atlasInstrument") ||
+    (branch && id === "repo-1505314524" &&
+      new URLSearchParams(location.hash.split("?")[1]).get("topic") === "math1554-2");
+  let latest = !!guide && !lesson;
   function settings() {
     const key = latest ? id + "@" + guide.svg : id;
     if (!saved.has(key)) saved.set(key, { model: "saddle" });
@@ -842,7 +847,7 @@ export function mountDemo(host, id, branch = false) {
     update(reset ? spec.start : (state.value ?? spec.start), reset);
   }
   let mode;
-  if (guide && originalDemo(id)) {
+  if (guide && originalDemo(id) && !lesson) {
     mode = document.createElement("button");
     mode.type = "button";
     mode.className = "switchDemo";

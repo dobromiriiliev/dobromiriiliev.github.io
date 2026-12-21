@@ -9,6 +9,39 @@ from curriculum import COURSES
 from catalog import ITEMS, NEW, WEB, PUBLIC_WORK
 
 
+def check_lesson(p, atlas):
+    """Follow the featured public lesson across the landing page and tree."""
+    p.emulate_media(reduced_motion="reduce")
+    demo = p.locator(".atlasInstrument")
+    assert "Rank 2" in demo.locator(".liveReading").inner_text()
+    demo.get_by_role("button", name="w", exact=True).click()
+    assert "Rank 3" in demo.locator(".liveReading").inner_text()
+    p.locator('.atlasLinks a[href*="math1554"]').click()
+    current = p.locator(".modelBranch[data-model='" + atlas["id"] + "']")
+    current.wait_for()
+    assert "Rank 3" in current.locator(".liveReading").inner_text()
+    current.get_by_role("button", name="2u", exact=True).click()
+    assert "Rank 2" in current.locator(".liveReading").inner_text()
+    if len(atlas["skills"]) > 6:
+        assert p.locator(".garden .tech").count() == 4
+        p.locator(".readerLine .scope").click()
+        p.wait_for_function("n => document.querySelectorAll('.garden .tech').length === n",
+                            arg=len(atlas["skills"]))
+        p.locator(".readerLine .scope").click()
+        p.wait_for_function("document.querySelectorAll('.garden .tech').length === 4")
+    p.evaluate('location.hash = "tree"')
+    p.locator("#projectJump").select_option(label=atlas["title"])
+    current.wait_for()
+    assert "topic=math1554-2" in p.url
+    p.evaluate('location.hash = "dobi-atlas"')
+    p.locator(".projectDemo:visible").wait_for()
+    assert p.url.endswith("#project-" + atlas["id"])
+    p.evaluate('location.hash = "home"')
+    demo.wait_for()
+    demo.locator(".resetDemo").click()
+    assert "Rank 2" in demo.locator(".liveReading").inner_text()
+
+
 def check():
     verify_pdf()
     profile = (docs / "github-profile.md").read_text()
@@ -40,6 +73,9 @@ def check():
                 p.locator('.folioPage[data-section="projects"]').count()
                 == len(ITEMS) + 2
             )
+            atlas = next((i for i in NEW if i.get("atlas")), None)
+            if atlas:
+                check_lesson(p, atlas)
             p.locator(".studioLink").click()
             assert p.locator(".liveTools option").count() == 12
             p.locator(".liveTools select").select_option("waves")
@@ -119,7 +155,7 @@ def check():
                 )
                 p.locator(".example[data-project='" + item["id"] + "']").click()
                 assert p.locator(".modelBranch").count() == int(
-                    "guide" in item.get("featureSource", {})
+                    item.get("atlas", False) or "guide" in item.get("featureSource", {})
                 )
                 assert p.locator("#projectNotes h3").inner_text() == item["title"]
             p.goto(

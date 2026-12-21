@@ -1,0 +1,176 @@
+/* Shared drawing desk. All spatial labels stay in the DOM for hit testing. */
+:root {
+  --desk-space: #081a2e;
+  --desk-night: #071426;
+  --desk-shadow: #020b18;
+  --desk-panel: #102942;
+  --desk-bar: #163c57;
+  --desk-hover: #285374;
+  --desk-line: #45607b;
+  --desk-edge: #728da5;
+  --desk-bevel: #314b65;
+  --desk-type: #eff6ff;
+  --desk-muted: #a9c3d6;
+  --desk-sky: #8aeeec;
+  --desk-teal-shadow: #499c9c;
+  --desk-skill: #c0b4f7;
+  --desk-skill-shadow: #7e6cae;
+  --desk-focus: #ffcf72;
+  --desk-selected: #ffdc92;
+  --desk-amber-shadow: #c08e40;
+  --desk-paper: #fbf6e7;
+  --desk-ink: #162b40;
+  --desk-pencil: #405468;
+  --desk-rule: #a6b2b5;
+  --desk-link: #0c5269;
+  --desk-highlight: #d7ebec;
+  --desk-ochre: #805307;
+  --desk-tint: #07152650;
+  --desk-code: 700 12px/1.45 "SFMono-Regular", Consolas, monospace;
+  --desk-read: 17px/1.48 Georgia, serif;
+}
+#personal, #app {background:var(--desk-night)}
+#personal .folioWrap, #applet {box-shadow:4px 4px 0 var(--desk-shadow);border-color:var(--desk-line)}
+#personal .systemBar, #app #bar {background:var(--desk-panel);border-bottom:1px solid var(--desk-line)}
+#personal .identity {background:var(--desk-panel);padding-block:16px}
+#personal .studioLink {min-height:124px}
+#personal .identity h1 {letter-spacing:-.035em; color:var(--desk-paper)}
+#personal .identity .portrait {border:1px solid var(--desk-sky)}
+#personal .folioDesk, #personal .folioPage, #app #nav, #personal .mast {background:var(--desk-space)}
+#personal .mast a[aria-current="page"], #app #nav .nav.sel {
+  color:var(--desk-paper);background:var(--desk-bar);border-left:3px solid var(--desk-focus);
+}
+#personal .mast b, #app #nav summary {font:var(--desk-code);letter-spacing:.08em;color:var(--desk-muted)}
+#personal .folioPage[data-view="home"] .folioBox {padding-block:0 24px}
+#personal .folioPage[data-view="home"] h2 {font-size:24px;line-height:1.25;margin-bottom:8px}
+#personal .welcome {margin:0;padding:0 0 20px;border:0}
+#personal .hello p {font-size:16px;line-height:1.55;max-width:82ch}
+#personal .introLinks {margin-top:12px;gap:16px}
+#personal .introLinks .openCV, #app #pathbar .command, #app #controls .command, .liveTools button {
+  border:1px solid var(--desk-edge);border-color:var(--desk-edge) var(--desk-bevel) var(--desk-bevel) var(--desk-edge);
+  background:var(--desk-bar);color:var(--desk-type);border-radius:2px;box-shadow:none;
+}
+#personal .introLinks .openCV:hover, #app #pathbar .command:hover, .liveTools button:hover {background:var(--desk-hover)}
+#app #pathbar .command[aria-pressed="true"], #personal .liveTools button[aria-pressed="true"], .modelBranch .liveTools button[aria-pressed="true"] {
+  color:var(--desk-ink);background:var(--desk-focus);border-color:var(--desk-amber-shadow) var(--desk-selected) var(--desk-selected) var(--desk-amber-shadow);
+}
+#personal a:focus-visible,#app a:focus-visible,#app button:focus-visible,#projectJump:focus-visible {outline:3px solid var(--desk-focus);outline-offset:2px}
+#personal .atlasFeature {
+  display:grid;grid-template-columns:minmax(252px, .85fr) minmax(0,1.15fr);
+  background:var(--desk-paper);border:1px solid var(--desk-edge);margin:0 0 24px;
+  box-shadow:4px 4px 0 var(--desk-shadow);align-items:stretch;
+}
+#personal .atlasStory {padding:24px;align-self:center;min-width:0;color:var(--desk-ink)}
+#personal .atlasStory small {font:var(--desk-code);color:var(--desk-pencil);letter-spacing:.1em}
+#personal .atlasStory h3 {font:750 36px/1.1 DM,sans-serif;letter-spacing:-.04em;margin:8px 0 12px}
+#personal .atlasStory h3 a {color:var(--desk-ink);border:0;text-decoration:none}
+#personal .atlasStory p {font:var(--desk-read);color:var(--desk-ink);max-width:44ch}
+#personal .atlasStory .atlasQuestion {padding-top:12px;margin-top:12px;border-top:1px solid var(--desk-rule)}
+#personal .atlasLinks {display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:12px}
+#personal .atlasLinks a {font:700 15px/1.45 DM,sans-serif;color:var(--desk-link);border:0;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:36px}
+#personal .atlasStory a:hover {text-decoration:underline}
+#personal .atlasStory a:focus-visible {outline-color:var(--desk-link)}
+.atlasInstrument {min-width:0;display:grid;container-type:inline-size;background:var(--desk-space)}
+.atlasInstrument .liveDemo {display:flex;flex-direction:column;border:0;min-width:0}
+.atlasInstrument .livePlot {flex:1;min-height:164px;max-height:220px;display:grid;align-items:center}
+.atlasInstrument .livePlot canvas {width:100%;max-height:220px;object-fit:contain}
+#personal .atlasInstrument .liveReading {font-size:16px;line-height:1.45;min-height:88px;padding:12px 16px}
+#personal .atlasInstrument .liveReading b {display:block;color:var(--desk-focus)}
+#personal .liveDemo {background:var(--desk-space)}
+#personal .liveTitle {background:var(--desk-bar);border-bottom-color:var(--desk-line)}
+#personal .liveTools {background:var(--desk-panel);gap:8px}
+#personal .liveTools button {min-height:36px}
+#personal .story .chapter > p:not(.demoIntro) {font:18px/1.56 Georgia,serif;color:var(--desk-paper);max-width:66ch}
+#personal .story .chapter > .demoIntro {color:var(--desk-type)}
+#personal .deskTitle h3 {color:var(--desk-paper);font-size:22px}
+#personal .folioPage h2 {color:var(--desk-paper)}
+/* Course map. Colored edges carry lineage. Shape carries the node type. */
+#app #road, #app #road:has(.spatial), #app #plot {background:var(--desk-space)}
+#app #applet>.titlebar {background:var(--desk-bar);border-bottom:1px solid var(--desk-line);min-height:40px}
+#app .garden .wires .bridge {stroke:var(--desk-space)}
+#app .garden .wires .strand {opacity:.92;stroke-width:2.2}
+#app .garden .wires .glow .strand, #app .garden .wires .glowHover .strand {stroke-width:3.5}
+#app .garden .beadName {text-shadow:0 1px 2px var(--desk-shadow);letter-spacing:0}
+#app .garden .beadName small {font:700 15px/1.24 "SFMono-Regular",Consolas,monospace;letter-spacing:.03em}
+#app .garden .arm .coin {border-radius:2px;transform:rotate(45deg);background:var(--desk-panel);border:2px solid var(--tone);box-shadow:3px 3px 0 var(--desk-shadow)}
+#app .garden .arm .coin::after {border-radius:1px;background:var(--tone);width:50%;height:50%}
+#app .garden .arm .beadName {top:calc(100% + 12px);font-size:21px}
+#app .garden .course .coin {background:var(--desk-panel);border-color:var(--tone);box-shadow:0 3px 0 var(--desk-shadow),inset 0 -3px 0 var(--desk-shadow)}
+#app .garden .course.chosen .coin {background:var(--desk-focus);color:var(--desk-ink)}
+#app .garden .term .coin {background:var(--desk-sky);box-shadow:inset 0 -3px 0 var(--desk-teal-shadow),0 2px 0 var(--desk-shadow)}
+#app .garden .example .coin {background:var(--desk-focus);border-radius:2px;box-shadow:inset 0 -4px 0 var(--desk-amber-shadow),0 3px 0 var(--desk-shadow)}
+#app .garden .tech .coin {background:var(--desk-skill);box-shadow:inset -3px -3px 0 var(--desk-skill-shadow)}
+#app .garden .chosen .beadName {background:var(--desk-selected);color:var(--desk-ink);text-shadow:none}
+#app .garden .chosen .beadName :is(small,em) {color:var(--desk-ink)}
+#app .garden .chosen .coin {outline:2px solid var(--desk-focus)}
+#app .garden .root .coin {box-shadow:0 0 0 4px var(--desk-panel);outline:1px solid var(--desk-focus);outline-offset:6px}
+#app .garden .root .coin::after {border-radius:2px;transform:rotate(45deg)}
+#app .reading {background:var(--desk-paper);color:var(--desk-ink);border-top-color:var(--desk-rule)}
+#app .reading :is(button,a,.openNotes,.readMore){color:var(--desk-link)}
+#app .reading b, #app .reading h3 {color:var(--desk-ink)}
+#app .reading :is(button,a):hover {background:var(--desk-highlight);color:var(--desk-ink)}
+#app .reading :focus-visible {outline-color:var(--desk-link)}
+#app .reading article {color:var(--desk-ink);background:var(--desk-paper);font:var(--desk-read)}
+#app .reading article :is(p,small) {color:var(--desk-ink)}
+#app #pathbar {background:var(--desk-panel)}
+#projectJump {min-width:0;width:min(200px,24vw);min-height:36px;padding:4px 8px;font:600 14px DM,sans-serif;color:var(--desk-ink);background:var(--desk-paper);border:1px solid var(--desk-line);border-radius:2px}
+#app .intro:has(#projectJump) {gap:16px}
+#app .readerLine:has(#projectJump) .readMore {flex-shrink:0}
+@media(max-width:995px){
+  #personal .atlasFeature {grid-template-columns:1fr}
+  #personal .atlasStory {padding:16px}
+  #personal .atlasStory p {max-width:64ch}
+  #personal .atlasStory h3 {font-size:30px}
+}
+@media(max-width:740px){
+  #personal .studioLink {min-height:0}
+  #personal .folioPage[data-view="home"] .folioBox {padding-block:0 16px}
+  #app .readerLine:has(#projectJump) #treeHint {display:none}
+  #app .intro:has(#projectJump) {justify-content:space-between;gap:8px}
+  #projectJump {width:46%;font-size:14px}
+  #app .intro:has(#projectJump) .readMore {max-width:51%;white-space:normal}
+}
+@media(pointer:coarse){
+  #personal .liveTools button, #personal .atlasLinks a, #projectJump {min-height:44px}
+}
+#app .readerLine .scope {white-space:nowrap;flex-shrink:0}
+#app .readerLine button.favorite {color:var(--desk-pencil);text-shadow:none}
+#plot .node .caption {font-family:DM,Arial,sans-serif;color:var(--desk-type);background:var(--desk-space);text-shadow:none}
+#plot .field .caption {color:var(--color);font-weight:700}
+#plot .shared .caption {color:var(--desk-focus)}
+#plot.overview:not(.tracing) #connections .skill {opacity:.28}
+#plot.overview:not(.tracing) #connections .related {opacity:.27}
+#plot.overview:not(.tracing) .skill:not(.shared) .gem {opacity:.6}
+#plot.overview:not(.tracing) .node.project .gem {background:var(--color);box-shadow:inset 0 -3px 0 var(--desk-tint)}
+#plot.overview:not(.tracing) .node.shared .gem {background:var(--desk-focus);box-shadow:none}
+#plot .node.hot .caption {color:var(--desk-ink);background:var(--desk-focus)}
+#personal #chapters {background:var(--desk-space)}
+#personal .atlasInstrument .liveDemo {justify-content:center}
+@media(max-width:740px){
+ #app .readerLine .scope {max-width:84px;white-space:normal}
+ #app .readerLine.intro:has(#projectJump) a.traceServer {display:none}
+ #app .readerLine:has(.scope)>span {flex:1 0 100%}
+ #app .readerLine:has(.scope) {column-gap:8px}
+}
+
+/* Use the same reading surface when following a link in All connections. */
+#app #inspector.classic {background:var(--desk-paper);border-color:var(--desk-line)}
+#app #inspector .titlebar {background:var(--desk-bar)}
+#app #inspector .paper {
+  --type:var(--desk-ink);
+  --highlight:var(--desk-ochre);
+  --link:var(--desk-link);
+  --subtype:var(--desk-pencil);
+  --rule:var(--desk-rule);
+  background:var(--desk-paper);color:var(--desk-ink);padding:16px;
+}
+#app #inspector .paper p {font:var(--desk-read);color:var(--desk-ink)}
+#app #inspector .paper p:has(a) {font:600 15px/1.4 DM,sans-serif}
+#app #inspector .paper a:focus-visible {outline-color:var(--desk-link)}
+#app #inspector .paper .file:hover {background:var(--desk-highlight)}
+#app #inspector .paper .actions .command {background:var(--desk-bar);color:var(--desk-paper);border-color:var(--desk-line)}
+#app #inspector .paper .actions .command:hover {background:var(--desk-hover)}
+#app #inspector .paper .actions .primary {color:var(--desk-ink);background:var(--desk-selected);border-color:var(--desk-amber-shadow)}
+@media(pointer:coarse) {
+  #app #inspector .actions .command {min-height:44px}
+}

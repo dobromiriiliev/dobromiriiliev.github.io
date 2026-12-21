@@ -422,6 +422,29 @@ for repo in PUBLIC:
     )
     project["course"] = concept
     project["auto"] = True
+    # Stay inside public discovery. A rename follows the ID, while removal
+    # or a visibility change drops the feature and its edges on rebuild.
+    if repo["id"] == 1505314524:
+        root = GH + "/" + name
+        project.update(
+            short="Dobi Atlas", title="Dobi Atlas", atlas=True,
+            role="Canvas study maps · Chrome extension and Mac reader",
+            time="2026",
+            skills=["JavaScript", "IndexedDB", "Tree traversal", "Event handling"],
+            summary="I built Dobi Atlas to turn my Canvas materials into a map of what I need to practice before an exam.",
+            heading="How I check whether I understand a concept",
+            body="I kept opening the same slides, problem sets and syllabus to figure out what I had missed. In Atlas I start with an exam, pick a concept and follow the link back to the page that introduced it. I can also start with my own notes.",
+            example="For a basis problem I want to know why a particular set fails. Try the three sets above. A third vector can look different from both of the others and still lie in their plane. In Atlas I can work through a problem, check my reasoning and come back to the concept on my review timeline.",
+            links=[("Repository", root), ("Chrome release", root + "/releases/latest"),
+                   ("Setup guide", root + "#connect-your-school"), ("Privacy", root + "/blob/HEAD/PRIVACY.md")],
+        )
+        for peer, reason in [
+            ("companion", "I used linear algebra visualizations to connect a calculation to its geometry."),
+            ("soundings-math", "Both tools let me rotate a mathematical example and inspect it from another angle."),
+        ]:
+            for start, end in [(project, peer), (ITEMS[peer], key)]:
+                start["related"].append(end)
+                start["reasons"][end] = reason
     next(b for b in BRANCHES if b["id"] == field)["items"].append(project)
     ITEMS[key] = project
     NEW.append(project)

@@ -168,7 +168,9 @@ def share_pages():
     """Static addresses for profiles and crawlers that remove URL fragments."""
     folder = DOCS / "share"
     folder.mkdir(exist_ok=True)
+    atlas = next((item for _, item in PUBLIC_WORK if item.get("atlas")), None)
     for key in (
+        "dobi-atlas",
         "soundings-math",
         "qscope",
         "atlasfs",
@@ -177,10 +179,14 @@ def share_pages():
         "tree",
         "latest",
     ):
-        if key == "latest":
+        if key == "dobi-atlas" and atlas:
+            title = atlas["title"]
+            description = html.escape(atlas["summary"])
+            fragment = key
+        elif key in ("latest", "dobi-atlas"):
             title = "Latest public projects"
             description = "Explore my newest public builds, try the demos and see where the projects connect in my 3D skill tree."
-            fragment = key
+            fragment = "latest"
         elif key == "tree":
             title = "Interactive skill tree"
             description = "Explore my courses, projects and skills in 3D."
@@ -193,6 +199,8 @@ def share_pages():
         image = (
             f"share/{key}.png" if (folder / f"{key}.png").exists() else "preview.png"
         )
+        if key == "dobi-atlas" and atlas:
+            image = "assets/atlas-profile.png"
         (folder / f"{key}.html").write_text(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -222,7 +230,8 @@ def profile(path=None):
         return f'[{title or ITEMS[key]["title"]}]({WEB}#{key})'
 
     # Cache the artwork by content. Routine catalog updates should not invalidate it.
-    art = "assets/soundings-profile.png"
+    atlas = next((item for _, item in PUBLIC_WORK if item.get("atlas")), None)
+    art = "assets/atlas-profile.png" if atlas else "assets/soundings-profile.png"
     version = sha256((DOCS / art).read_bytes()).hexdigest()[:12]
 
     def source(key):
@@ -231,8 +240,20 @@ def profile(path=None):
     latest = ""
     if PUBLIC_WORK:
         repo, item = PUBLIC_WORK[0]
-        if item.get("auto"):
+        if item.get("auto") and item is not atlas:
             latest = f"**New on GitHub** · [`{item['title']}`]({GH}/{repo['name']}) · [Project details]({WEB}#project-{item['id']})\n\n"
+
+    if atlas:
+        key = atlas["id"]
+        lesson = f"{WEB}#math1554?topic=math1554-2&project={key}&core=1"
+        prefix = "**New on GitHub** · " if PUBLIC_WORK[0][1] is atlas else ""
+        feature = f"""[![Dobi Atlas lesson on independent vectors]({WEB}{art}?v={version})]({lesson})
+
+{prefix}**[Dobi Atlas]({source(key)})** turns Canvas coursework into a study map. Pick an exam, trace a concept back to the lecture and try a practice problem.
+
+[Try the 3D lesson]({lesson}) · [How it works]({WEB}#dobi-atlas) · [Chrome release]({source(key)}/releases/latest)"""
+    else:
+        feature = f"[![Three scenes from Soundings Math showing a saddle surface, interfering waves and a Möbius strip]({WEB}{art}?v={version})]({WEB}#project-soundings-math)"
 
     sources = " · ".join(
         f'[{item["short"]}]({GH}/{repo["name"]}#readme)'
@@ -242,23 +263,23 @@ def profile(path=None):
 
     lead = f"""# {NAME}
 
-I study computer science at **Georgia Tech**. At the **Georgia Tech Research Institute**, I use tensor networks to compare the spectra of closely related molecules.
+I study computer science at **Georgia Tech**. At **GTRI**, I compare molecular spectra using tensor networks.
 
-My document search pipeline at [IBM]({WEB}#project-ibm) parsed 4–6 PDFs per second. At [Sandia National Laboratories]({WEB}#project-sandia), I compared Monte Carlo simulations across CPUs and GPUs to test whether their results were reproducible.
+My [IBM]({WEB}#project-ibm) search pipeline parsed 4–6 PDFs per second. At [Sandia]({WEB}#project-sandia), I compared CPU and GPU Monte Carlo results.
 
-[**Portfolio**]({WEB}) · [**Résumé**]({WEB}{PDF} "Download résumé (PDF)") · [**3D skill tree**]({WEB}#tree) · [**LinkedIn**]({LINKEDIN})
+[**Portfolio**]({WEB}) · [**Résumé**]({WEB}{PDF} "Download résumé (PDF)") · [**3D skill tree**]({WEB}#tree) · [**Project network**]({WEB}#network) · [**LinkedIn**]({LINKEDIN})
 
-[![Three scenes from Soundings Math showing a saddle surface, interfering waves and a Möbius strip]({WEB}{art}?v={version})]({WEB}#project-soundings-math)
-
-[**Soundings Math**]({WEB}#project-soundings-math) · My 3D editor lets you trace curves on a saddle, combine waves and rotate a Möbius strip.
+{feature}
 
 ## Selected projects
 
-**[Q-Scope]({source("qscope")})** · Our team won the Georgia Tech Quantum Hackathon. I wrote the four-qubit simulation in Qiskit and used Bayesian inference to choose each measurement. [Replay the run]({WEB}#project-qscope)
+**[Soundings Math]({WEB}#project-soundings-math)** · Combine waves or rotate a Möbius strip in my 3D editor.
+
+**[Q-Scope]({source("qscope")})** · My four-qubit simulation helped our team win the Georgia Tech Quantum Hackathon. [Replay the run]({WEB}#project-qscope)
 
 **[AtlasFS]({WEB}#project-atlasfs)** · My C++ file system retries a failed read on another replica. [Simulate an outage]({WEB}#cs1332?topic=cs1332-2&project=atlasfs)
 
-**[Zebrafish propulsion]({source("zebrafish")})** · We used zebrafish neural signals to control the motor of a submersible. [IEEE paper]({PAPER})
+**[Zebrafish propulsion]({source("zebrafish")})** · Neural signals drive a submersible’s motor. [IEEE paper]({PAPER})
 
 {latest}[Latest projects]({WEB}share/latest.html) · [Experience]({WEB}#experience) · [Research]({WEB}#research)
 

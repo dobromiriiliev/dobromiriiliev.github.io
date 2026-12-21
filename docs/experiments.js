@@ -65,6 +65,59 @@ const readings = [
 ];
 
 export const examples = {
+  "repo-1505314524": pick(
+    "Span and basis",
+    ["u + v", "w", "2u"],
+    ({ graph, dot, link, label, face }, choice) => {
+      // The first two columns are e1 and e2. The signed volume is the
+      // z component of the last column, including zero for both distractors.
+      const c = [[1,1,0], [0,0,1], [2,0,0]][choice];
+      const P = (x,y,z=0) => [(x-.60)*1.68,(y-.47)*1.68,(z-.34)*1.9];
+      graph.yaw = -.57;
+      graph.pitch = .61;
+      graph.span = 7.4;
+      const base = [P(0,0),P(1,0),P(1,1),P(0,1)];
+      face(base,teal,.23);
+      for(let n=-3;n<=8;n++){
+        const k=n/4;
+        link(P(-.75,k),P(2,k),n===0?blue:dim,n===0?2.5:1);
+        link(P(k,-.75),P(k,2),n===0?blue:dim,n===0?2.5:1);
+      }
+      if (c[2]) {
+        const top = base.map(([x,y,z])=>[x,y,z+1.9]);
+        face(top,gold,.22);
+        top.forEach((tip,j)=>{
+          const next=(j+1)%4;
+          face([tip,top[next],base[next],base[j]],j%2?blue:teal,.14);
+          link(tip,base[j],gold,2,true);
+          link(tip,top[next],gold,2.8);
+        });
+      }
+      const origin=P(0,0,0);
+      const arrow=(xyz,name,color,offset=-30)=>{
+        const tip=P(...xyz);
+        const [x,y,z] = xyz.map(v => v / Math.hypot(...xyz));
+        const wing = z ? [1,0,0] : [-y,x,0];
+        const edge = sign => P(...xyz.map((v,i) =>
+          v - .19 * [x,y,z][i] + sign * .09 * wing[i]
+        ));
+        link(origin,tip,color,7);
+        face([edge(-1),tip,edge(1)],color,1);
+        label(tip,name,color,offset);
+      };
+      arrow(c,["u + v","w","2u"][choice],gold);
+      arrow([1,0,0],"u",teal,30);
+      arrow([0,1,0],"v",violet,30);
+      dot(origin,.075,white);
+      return [
+        c[2] ? "Rank 3 · Basis" : "Rank 2 · Same plane",
+        ["Adding u and v stays in their plane. Try a direction outside it.",
+         "The vertical vector w adds a third independent direction. Together they span all of 3D space.",
+         "Doubling u changes its length. The direction is still the same."][choice]
+      ];
+    },
+  ),
+
   qscope: range(
     "Which coupling changed?",
     "Experiment",

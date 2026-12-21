@@ -70,7 +70,7 @@ def project_detail(key, i):
         )
     feed = i.get("featureSource")
     if feed or i.get("example") and key != "club":
-        if not i.get("auto") or i.get("supplement"):
+        if not i.get("auto") or i.get("supplement") or i.get("atlas"):
             text += f'<p class="demoIntro">{e(i["summary"])}</p>'
         if feed:
             text += '<div class="featureIntro" hidden></div>'
@@ -156,6 +156,8 @@ def links(i):
 
 
 def map_link(key, course=None, label="Find on the tree"):
+    if not course and ITEMS[key].get("atlas"):
+        return a("#math1554?topic=math1554-2&project=" + key + "&core=1", label)
     c = course or next(c for c in COURSES.values() if key in c["examples"])
     return a("#" + c["id"] + "?project=" + key, label)
 
@@ -194,9 +196,9 @@ def latest(static=False):
             e(skill) if static else skill_link(key, skill) for skill in tags
         )
         source = a(GH + "/" + repo["name"], "Source code")
-        tree = "" if static else a(path_for(key), "Skill tree")
+        tree = "" if static else (map_link(key, label="Skill tree") if item.get("atlas") else a(path_for(key), "Skill tree"))
         summary = item["summary"]
-        if item.get("auto"):
+        if item.get("auto") and not item.get("atlas"):
             summary = ""
         rows.append(
             f"""<li data-public-id="{repo['id']}">
@@ -252,11 +254,25 @@ def intro():
             + "".join(shortcuts)
             + "</div></li>"
         )
+    atlas = next((i for i in NEW if i.get("atlas")), None)
+    recent = [i for i in NEW if not i.get("atlas")]
+    feature = ""
+    if atlas:
+        key = atlas["id"]
+        feature = f"""
+<section class="atlasFeature" aria-label="Featured project">
+<div class="atlasStory"><small>FEATURED PROJECT</small>
+<h3>{work(key, "Dobi Atlas")}</h3>
+<p>I built a study map for Canvas. Pick an exam, follow a concept back to the lecture and try a problem before your next review.</p>
+<p class="atlasQuestion">Start with <i>u</i> and <i>v</i>. Which third vector gives you a basis for 3D space?</p>
+<div class="atlasLinks">{work(key,"Project →")}{a("#math1554?topic=math1554-2&project="+key+"&core=1","Skill tree")}{a(dict(atlas["links"])["Repository"],"GitHub")}</div></div>
+<div class="atlasInstrument" data-experiment="{key}"></div>
+</section>"""
     newest = (
         '<h3>New public projects</h3><ul class="booklist">'
-        + "".join(card(i["id"]) for i in NEW[:4])
+        + "".join(card(i["id"]) for i in recent[:4])
         + "</ul>"
-        if NEW
+        if recent
         else ""
     )
     return f"""
@@ -266,9 +282,10 @@ def intro():
 <div class="introLinks">
 <a class="openCV" href="{PDF}" target="_blank" rel="noopener">Résumé <small>PDF</small></a>
 <a href="{GH}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a>
-<a href="#tree">Skill tree</a><a href="study/">Course Atlas</a></div>
+<a href="#tree">Skill tree</a><a href="study/">Sample course</a></div>
 </div>
 </div>
+{feature}
 <div class="deskTitle"><h3>Selected projects</h3>{a("#projects","All projects →")}</div>
 <ul class="selectedWork">{selected}</ul>{newest}
 <div class="deskTitle"><h3>Interactive demos</h3>{a("#writeups","All writeups →")}</div>

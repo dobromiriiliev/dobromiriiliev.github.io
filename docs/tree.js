@@ -39,7 +39,13 @@ export function treeModel({ courses, items, skills, skillID }, course, query) {
     }),
   );
   const techniques = unique(
-    expanded.flatMap((id) => items.get(id).skills.map(skillID)),
+    expanded.flatMap((id) => {
+      const list = items.get(id).skills.map(skillID);
+      if (query.get("core") !== "1" || list.length <= 6) return list;
+      // Preserve the selected skill and shared edges while comparing projects.
+      return list.filter((key,i) => i < 4 || key === selected?.id ||
+        skills.get(key).projects.filter(p => expanded.includes(p)).length > 1);
+    }),
   ).map((id) => ({
     ...skills.get(id),
     parents: expanded.filter((k) => skills.get(id).projects.includes(k)),
@@ -71,6 +77,7 @@ export function treeModel({ courses, items, skills, skillID }, course, query) {
     if (topic) params.set("topic", topic);
     if (tech && skills.get(tech)?.projects.some((id) => reveal.includes(id)))
       params.set("skill", tech);
+    if (query.get("core") === "1" && reveal.length) params.set("core", "1");
     const qs = params.toString().replaceAll("%2C", ",");
     return ids[0] + (qs ? "?" + qs : "");
   }

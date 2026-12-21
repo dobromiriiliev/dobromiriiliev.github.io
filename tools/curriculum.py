@@ -262,6 +262,16 @@ for extra in SUPPLEMENTS:
     )
 
 for project in NEW:
+    if project.get("atlas"):
+        for concept_id, explanation in [
+            ("math1554-2", "Test when a third vector adds a dimension to a span."),
+            ("cs2051-3", "Follow prerequisite links from an exam topic to an earlier idea."),
+            ("cs2340-4", "Use practice results to decide which concept to revisit."),
+        ]:
+            c = COURSES[concept_id.split("-")[0]]
+            c["examples"][project["id"]] = explanation
+            next(t for t in c["topics"] if t["id"] == concept_id)["examples"].append(project["id"])
+        continue
     c = COURSES[project["course"]]
     c["examples"][project["id"]] = "Public repository · " + ", ".join(
         project["skills"][:3]

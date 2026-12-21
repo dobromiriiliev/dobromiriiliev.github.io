@@ -67,10 +67,10 @@ function sprout(node, parent, placed, siblings, joined = false) {
 // Camera space has positive Z towards the reader. The same lens projects
 // both the medals and the curved paths that grow towards them.
 const stages = ["root", "arm", "course", "term", "example", "tech"];
-const elevations = [-235, -115, 0, 175, 360, 540];
+const elevations = [-260, -140, 0, 184, 364, 540];
 // Splay the six paths through space. The alternating forks stay distinct
 // when viewed edge-on instead of collapsing into a single sheet.
-const lanes = [-145, 125, -40, 100, -120, 55];
+const lanes = [-160, 144, -72, 132, -144, 76];
 const perspective = (z) => 1 / (1 - clamp(z, -1700, 1350) / 2280);
 const defaultPose = () =>
   new Matrix4().makeRotationX(0.21).multiply(new Matrix4().makeRotationY(0.24));
@@ -548,16 +548,12 @@ function depthField(view) {
   view.prepend(sheet);
   const ctx = sheet.getContext("2d");
   if (!ctx) return () => {};
-  const stars = [];
-  for (let k = 0; k < 630; k++) {
-    const angle = k * 2.39996323,
-      t = (k + 0.5) / 315 - 1;
-    const radius = 660 + ((k * 277) % 625),
-      ring = radius * Math.sqrt(1 - t * t);
-    stars.push(
-      new Vector3(ring * Math.cos(angle), ring * Math.sin(angle), radius * t),
-    );
-  }
+  // Place the reference grid behind the six course paths. The
+  // reference points turn with the camera, including through edge-on views.
+  const points = [];
+  for (let i=-16; i<=16; i++)
+    for (let j=-12; j<=12; j++)
+      points.push([new Vector3(i*72,j*72,-460), !(i%4 || j%4)]);
   const q = new Vector3();
   return (pose, w, h, x, y, scale) => {
     if (!w || !h) return;
@@ -565,21 +561,32 @@ function depthField(view) {
       sheet.width = w;
       sheet.height = h;
     }
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#93b9ff";
-    for (const star of stars) {
-      q.copy(star).applyMatrix4(pose);
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "#80bfda";
+    for (const [point, major] of points) {
+      q.copy(point).applyMatrix4(pose);
       const k = perspective(q.z);
-      const sx = Math.round(x + q.x * k * scale),
-        sy = Math.round(y + q.y * k * scale);
+      const sx = Math.round(x + q.x*k*scale), sy = Math.round(y + q.y*k*scale);
       if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue;
-      const size = k > 1.35 ? 2 : 1;
-      ctx.globalAlpha = clamp(0.34 * k, 0.12, 0.64);
-      ctx.fillRect(sx, sy, size, size);
+      ctx.globalAlpha = clamp(.26*k, .12, .42);
+      if (major) {
+        ctx.fillRect(sx-3,sy,7,1);
+        ctx.fillRect(sx,sy-3,1,7);
+      } else ctx.fillRect(sx,sy,1.5,1.5);
+    }
+    // Axis key uses the same matrix as the course nodes.
+    if (w<680 || h<360) return;
+    ctx.globalAlpha=.88;
+    for (const [axis, color] of [[0,"#79dedc"],[1,"#ffce72"],[2,"#b4a4ed"]]) {
+      q.set(0,0,0).setComponent(axis,24).applyMatrix4(pose);
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.lineWidth=1.5;
+      const a=w-40,b=h-40;
+      ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+q.x,b+q.y);ctx.stroke();
+      ctx.fillRect(a+q.x-2,b+q.y-2,4,4);
     }
   };
 }
-
 // A hand-adjusted view stays exactly where the visitor left it. Fit is
 // explicit, and follows the growing tree until the next manual movement.
 export function camera(canvas, controls, reduced) {
@@ -603,12 +610,16 @@ export function camera(canvas, controls, reduced) {
     initialInverse = defaultPose().invert();
   function modelView(n, rotation) {
     const center = perspective(n.depth);
+    // After a long pan the branch can be thousands of units from the root.
+    // Bound the off-axis tilt of its local lens so a plane still has depth
+    // when the user follows a project link to the far end of a branch.
+    const offset = Math.min(1, 240 / Math.max(1, Math.hypot(n.x, n.y)));
     return {
       rotation,
       project(v, unit) {
         if (!spatial) return 1;
         const scale = perspective(n.depth + v.z * unit);
-        const shift = (1 / center - 1 / scale) / unit;
+        const shift = ((1 / center - 1 / scale) * offset) / unit;
         v.x += n.x * shift;
         v.y -= n.y * shift;
         return scale;
@@ -832,11 +843,14 @@ export function camera(canvas, controls, reduced) {
           nearby.push(...pair);
       }
     }
+    // Frame the explanatory concept before secondary skills. This also
+    // preserves the join to the parent when the demo spans many branches.
     const extras = [...points.values()].filter(
       (n) =>
         (n.level === 5 && parentsOf(n.el).includes(parent.id)) ||
         parentsOf(parent.el).includes(n.id),
     );
+    extras.sort((a,b) => a.level - b.level);
     for (const n of extras) {
       const b = bounds([...nearby, n]);
       if (b.right - b.left < width / 0.84 && b.bottom - b.top < height / 0.84)
