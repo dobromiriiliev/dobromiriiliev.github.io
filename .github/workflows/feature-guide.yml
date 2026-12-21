@@ -14,4 +14,4 @@ jobs:
       github.event.repository.private == false &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       github.event.deleted != true
-    uses: dobromiriiliev/dobromiriiliev.github.io/.github/workflows/project-guide.yml@4878e0bf73c425ffb09569c5c94bd4d927af64d8
+    uses: dobromiriiliev/dobromiriiliev.github.io/.github/workflows/project-guide.yml@6f5f6017395c5135df3d3f570f840ad1147ea767
