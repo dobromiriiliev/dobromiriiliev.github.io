@@ -854,6 +854,10 @@
           {
             "id": "portfolio",
             "title": "Portfolio"
+          },
+          {
+            "id": "repo-1505314524",
+            "title": "Dobi Atlas"
           }
         ]
       },
@@ -1274,6 +1278,10 @@
           {
             "id": "zebrafish",
             "title": "Zebrafish"
+          },
+          {
+            "id": "portfolio",
+            "title": "Portfolio"
           },
           {
             "id": "repo-1505314524",

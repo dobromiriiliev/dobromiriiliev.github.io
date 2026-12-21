@@ -76,18 +76,18 @@
       "lang-js": "docs/ui.js",
       "lang-py": "tools/build.py",
       "storage": "docs/study/store.js",
+      "tests": "tools/atlas_art.py",
       "three": "docs/ui.js",
       "web": "tools/discover.py"
     },
     "blobs": {
-      "05d458dfdba7e26c2b2992aec0e0ca5d90b700eb": [
-        "lang-js",
-        "hash",
-        "three"
-      ],
       "147aca2cc003e77f51d9c767323c2946d0b98bef": [
         "lang-py",
         "web"
+      ],
+      "1d0e7c28531f0cf9deb45ca2ea8d2585792aa965": [
+        "lang-py",
+        "tests"
       ],
       "260a3fa2ea327079ca782bd0ad06ff6904fc652a": [
         "lang-js",
@@ -101,17 +101,22 @@
         "hash",
         "web"
       ],
-      "36248dfa63cfa293d710f935d9de001e303801d2": [
+      "3419a5f6185af13399b2f0986bac574f1a64c7b1": [
         "lang-py"
       ],
-      "3f9755aa75bacc0952aee1e7df8a079fec92f12f": [
+      "43f5e12ccf3150f492bd1b3d9c380425e0db3c7c": [
+        "lang-js"
+      ],
+      "46156e555da663a473212eb8b4b13ba65fe5326a": [
         "lang-js",
         "hash",
         "events",
         "three"
       ],
-      "43f5e12ccf3150f492bd1b3d9c380425e0db3c7c": [
-        "lang-js"
+      "4848ab5748bb15501176fb37f4a4188cc4d203a3": [
+        "lang-js",
+        "hash",
+        "three"
       ],
       "4ee8f3f31a679d45da943f1c69a5c93fac013eeb": [
         "lang-py"
@@ -122,31 +127,31 @@
         "events",
         "three"
       ],
-      "5824b29b7e0c425dc2dce285fa0673b65b63aadc": [
-        "lang-js",
-        "hash",
-        "events",
-        "three"
-      ],
       "58468c87ecd037e34a73c0a3ed1dcd75601e39aa": [
         "lang-js",
         "hash",
         "storage"
       ],
+      "700e26fca9c5b63ca8d98329bc456166f98e87bb": [
+        "lang-js"
+      ],
       "7374affe79a44bb638ecd3b824c011d437c9251e": [
         "lang-js",
         "hash"
       ],
-      "7acb7e536d9e0bcdb5969464af8fc4d516fc9fec": [
+      "85d5e036182e6271c4e300db345b8b51ddbc26a0": [
         "lang-js",
         "hash",
         "events",
         "three"
       ],
-      "a791575ccd085c521f13138f8c75d1c695abbdc9": [
-        "lang-js"
+      "879956feab199b09498964985ce94047cb0e51e3": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
       ],
-      "c3571b98bb2fa9aa268991d2a575e4656d8d6c55": [
+      "af7118b6b393f2cc38743f393828f4f83e172760": [
         "lang-js"
       ],
       "db7d87f30c1cd3ce26fb2d854ef07610b3868f82": [
@@ -419,11 +424,18 @@
       "numpy": "app/dictate.py",
       "storage": "test_security.py",
       "tests": "test_security.py",
+      "three": "app/docs/study/tree.js",
       "traverse": "app/arithmetic.py",
       "tree": "app/arithmetic.py",
       "web": "app/page_view.py"
     },
     "blobs": {
+      "005eb7cea6853434fce5edd57fb3d7eeffa2a56a": [
+        "lang-js",
+        "hash",
+        "events",
+        "three"
+      ],
       "02505819e417ba7d98bfab0535464a769eefa065": [
         "lang-py",
         "mutex"
@@ -467,6 +479,10 @@
       "277fed52711f70b51aec5a78680714d289e01c46": [
         "lang-py"
       ],
+      "27bbb012539a0db7f5efd5db1fb729085c091a33": [
+        "lang-js",
+        "hash"
+      ],
       "31ccbfef132da4653304b66e2fc27f9a892cc4e5": [
         "lang-py"
       ],
@@ -480,12 +496,21 @@
       "3dcfdd305d8e9b7a48b77b7a18841dc0e386c2fc": [
         "lang-py"
       ],
+      "456b69ec2d341ca51d44dd36eac5d54bb0a4c6d1": [
+        "lang-js"
+      ],
+      "4898021ff51db7b0c266e0aa2d21fdcfcf24b79d": [
+        "lang-js"
+      ],
       "49985a285393a13acb92c240946d762a2837df66": [
         "lang-py"
       ],
       "4c0974d1f564e1b182aef1d08688619251c79e9d": [
         "lang-py",
         "tests"
+      ],
+      "4db90e7d3ce4167053da5e4b557974172d92f0c6": [
+        "lang-js"
       ],
       "4ddd8c4f743a6b7b20e36cb4f136d485d23e229a": [
         "lang-js",
@@ -499,12 +524,28 @@
       "528e5fedfbe359bb2a58f90fd7ee1eb1cef6332e": [
         "lang-js"
       ],
+      "52a413a2e98f5e65c36385da28cd01dcadf8a4ba": [
+        "lang-js",
+        "hash",
+        "events"
+      ],
+      "52f37f0ba6571b2884ff40d5dd529cdf75a96608": [
+        "lang-js"
+      ],
+      "5333fd161e81003d5a8638bf4bb798008ef24212": [
+        "lang-js",
+        "events"
+      ],
       "533fcdef4649c260449e8fe4ffd622b0513a5721": [
         "lang-js",
         "hash"
       ],
       "54ad408b2f0db1da7d7ad7077573e18af24f5f85": [
         "lang-js"
+      ],
+      "5a97b0a3f0cdc4d0874ad2843b6a6ffe0567d3b5": [
+        "lang-js",
+        "hash"
       ],
       "5f1fb906b781996f0a665b47f5b1b65b3bc829f0": [
         "lang-js",
@@ -517,6 +558,11 @@
       ],
       "6f3223b660828bf330b448c764f901783c4a5388": [
         "lang-py"
+      ],
+      "7282bd71daba75dacacf019161bd704cd97b7d13": [
+        "lang-js",
+        "hash",
+        "storage"
       ],
       "764965f2db16aaa113bddae076b129ed71cbff01": [
         "lang-py"
@@ -562,6 +608,9 @@
         "lang-js",
         "hash"
       ],
+      "b3ee1abad32844c8e921a708c107af416463ef49": [
+        "lang-js"
+      ],
       "b94fe4172dc38d6389875afd4a4a46f3f6f4c31c": [
         "lang-py"
       ],
@@ -580,6 +629,11 @@
       "c3949362891f7946ff71d7b2fc94aaec18112475": [
         "lang-js",
         "hash"
+      ],
+      "c5125f2d84172b77abff038e3853a7ee7c2b92e5": [
+        "lang-js",
+        "hash",
+        "events"
       ],
       "c863148f192def3724ea4675b6d004fa6e62cf62": [
         "lang-py",
@@ -601,8 +655,17 @@
         "hash",
         "tests"
       ],
+      "e142ae74ab6af5c07638d7257f570c3213e5efba": [
+        "lang-js",
+        "hash",
+        "storage"
+      ],
       "e49201d0a213ae6c5c9c064d31107794f0751fd9": [
         "lang-py"
+      ],
+      "e645a870d2c6a60d8ba5983e45389a11e7d80d0e": [
+        "lang-js",
+        "hash"
       ],
       "e6b31946b0e989b81fc5441b58910d8018f8e796": [
         "lang-js",
@@ -632,9 +695,15 @@
         "hash",
         "events"
       ],
+      "f5a4cc9af0b1127a97eb15f631e8d80914d9bdb4": [
+        "lang-js"
+      ],
       "f8d5fa73fa487bb6fab7c1a33e5948b0d02a5167": [
         "lang-py",
         "mutex"
+      ],
+      "f8f78ae25fab77a85e64916a38dc04008be41bfd": [
+        "lang-js"
       ],
       "fe5d862d29b741eddb6494cac9c6f0fabc75a975": [
         "lang-py",
