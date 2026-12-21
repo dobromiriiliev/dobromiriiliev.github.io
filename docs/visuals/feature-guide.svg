@@ -1,0 +1,25 @@
+<svg width="960" height="316" viewBox="0 0 960 316" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title description" font-family="Arial, Helvetica, sans-serif">
+<title id="title">Following a skill through the tree</title>
+<desc id="description">The keyed lookup concept leads to AtlasFS. Expanding its C++ skill brings related projects into the same view.</desc>
+<defs>
+  <linearGradient id="ocean" x1="0" x2="1" y1="0" y2="0.2"><stop stop-color="#09192e"/><stop offset=".48" stop-color="#102c4b"/><stop offset="1" stop-color="#091c34"/></linearGradient>
+  <pattern id="grid" width="24" height="24" x="0" y="2" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a5dcff" stroke-width="1" opacity=".12"/></pattern>
+</defs>
+<rect width="960" height="316" rx="9" fill="url(#ocean)"/>
+<rect width="960" height="316" rx="9" fill="url(#grid)"/>
+<text x="480.00" y="46.00" text-anchor="middle" font-size="26" font-weight="600" fill="#f3f8ff">Following a skill through the tree</text>
+<text x="162.00" y="111.00" text-anchor="middle" font-size="22" font-weight="600" fill="#b6cde7">Concept</text>
+<path d="M64 132h196" stroke="#b6cde7" opacity=".65" stroke-width="2"/>
+<text x="162.00" y="199.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">CS 1332</text>
+<text x="162.00" y="236.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">Keyed lookups</text>
+<path d="M301 208h39l-10 -10m10 10l-10 10" stroke="#58dcfa" stroke-width="3" fill="none"/>
+<text x="480.00" y="111.00" text-anchor="middle" font-size="22" font-weight="600" fill="#ffd184">Project</text>
+<path d="M382 132h196" stroke="#ffd184" opacity=".65" stroke-width="2"/>
+<text x="480.00" y="199.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">AtlasFS</text>
+<text x="480.00" y="236.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">Find a file chunk</text>
+<path d="M619 208h39l-10 -10m10 10l-10 10" stroke="#58dcfa" stroke-width="3" fill="none"/>
+<text x="798.00" y="111.00" text-anchor="middle" font-size="22" font-weight="600" fill="#58dcfa">Shared skill</text>
+<path d="M700 132h196" stroke="#58dcfa" opacity=".65" stroke-width="2"/>
+<text x="798.00" y="199.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">C++</text>
+<text x="798.00" y="236.50" text-anchor="middle" font-size="21" font-weight="400" fill="#f3f8ff">Related projects</text>
+</svg>

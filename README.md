@@ -93,3 +93,23 @@ For a local rebuild, run `python tools/discover.py` before `python tools/build.p
 To update the GitHub profile too, check out the profile repository in the adjacent folder `../dobromiriiliev`, then run `.venv/bin/python tools/build.py --profile ../dobromiriiliev`. This updates that checkout's README and the forwarding page for the previous portfolio URL. Run the tests again and review both diffs before pushing.
 
 </details>
+
+<!-- dobi-readme:v2 16a4004268a21ea2d9e15ae805b9b2cce08206bd 08c9c3e0a9139c40e2ac008b71e8d60b3898370284e19446263626a4be4b4de8 -->
+
+## Feature walkthrough
+
+Follow the keyed lookup concept in CS 1332 to AtlasFS, then select C++. The tree shows where else I used that skill without closing the branch you started from.
+
+[Tree state](docs/tree.js) · [Project catalog](tools/catalog.py) · [Graph layout](docs/graph.js) · [Portfolio](https://dobromiriiliev.github.io/)
+
+[![The keyed lookup concept leads to AtlasFS. Expanding its C++ skill brings related projects into the same view.](docs/visuals/feature-guide.svg)](docs/tree.js)
+
+Several paths can lead to one project. The tree keeps one project node and remembers each of its visible parents.
+
+### How it works
+
+**Build the branch** · The tree collects examples from open concepts. Expanding a project adds its skills, and selecting a skill brings in related projects.
+
+**Share the view** · The URL records the open courses, topics, projects and selected skill so that a link can reopen the same branch.
+
+<!-- /dobi-readme -->
