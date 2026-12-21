@@ -2,7 +2,8 @@
 
 import os
 from dataclasses import replace
-from generate import target, assemble, checked_example, native
+import reviewed
+from generate import target, assemble, checked_example, native, blob
 from repo import ART, MARKER, git_blob_id, make_files, original, ready, tree, require
 
 
@@ -19,6 +20,13 @@ def verify():
     name, manual = original(p, files)
     if not ready(files, manual):
         return
+    approved = reviewed.regenerate(p, files, blob)
+    if (
+        approved
+        and MARKER in manual
+        and not make_files(p, files, name, manual, approved)
+    ):
+        print("Reproduced the live reviewed walkthrough and SVG exactly.")
     # Add two inputs in memory only. No code from the caller runs here.
     source = "example_for_documentation_check.py"
     require(source not in files, "Test fixture name occupied")

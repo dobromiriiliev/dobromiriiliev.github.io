@@ -1,0 +1,368 @@
+{
+  "1412567522": {
+    "example": "quantum",
+    "inputs": {
+      "assets/results/qscope_results.json": "3a8da5325eec492d25cac23129ba6f86ed6e6310",
+      "src/qscope/cli.py": "3e003afb05865ad8565c5b87ec283845c512f58a"
+    },
+    "template": {
+      "title": "Q-Scope",
+      "sources": [
+        [
+          "Saved run",
+          "assets/results/qscope_results.json"
+        ],
+        [
+          "Experiment runner",
+          "src/qscope/cli.py"
+        ]
+      ],
+      "figure": {
+        "kind": "trace",
+        "title": "Estimated change in coupling by round",
+        "points": [
+          [
+            "1",
+            3.7546062610846476e-06
+          ],
+          [
+            "2",
+            -0.30069877344779666
+          ],
+          [
+            "3",
+            -0.35576118795578304
+          ],
+          [
+            "4",
+            -0.3862105953393249
+          ],
+          [
+            "5",
+            -0.3571925494032868
+          ],
+          [
+            "6",
+            -0.3539998699603722
+          ],
+          [
+            "7",
+            -0.3496956189245735
+          ]
+        ],
+        "reference": -0.35
+      },
+      "lead": "I hid a change of −0.35 in the coupling between qubits 2 and 3. How close could Q-Scope get in seven experiments?",
+      "caption": "The dashed line marks the value I put into the simulation. The gold point is the last estimate, about 0.0003 away.",
+      "alt": "The estimate starts near zero, passes the simulated value of −0.35 in round three, then settles at −0.3497 by round seven.",
+      "details": [
+        [
+          "Find the link",
+          "The first two rounds narrow down which coupling changed. The second estimate lands near −0.301."
+        ],
+        [
+          "Measure the change",
+          "Calibration starts in round three. The estimate goes as far as −0.386 in round four before settling near the simulated value."
+        ]
+      ]
+    }
+  },
+  "1406328174": {
+    "example": "math",
+    "inputs": {
+      "src/math1554_visuals/cli.py": "2a2bbbaf9faea7a25562d63ee5ada958fe19bc2c",
+      "src/math1554_visuals/catalog.py": "041dc67da8db0a07dff864278d5b50fef4b21457",
+      "src/math1554_visuals/chapter01/section_01_08_linear_transformations/scenes.py": "f61c3a3d2fd78d169d9fff39ca74e2b81a247bd7"
+    },
+    "template": {
+      "title": "MATH 1554 Visual Companion",
+      "sources": [
+        [
+          "Render command",
+          "src/math1554_visuals/cli.py"
+        ],
+        [
+          "Scene catalog",
+          "src/math1554_visuals/catalog.py"
+        ],
+        [
+          "Shear scene",
+          "src/math1554_visuals/chapter01/section_01_08_linear_transformations/scenes.py"
+        ]
+      ],
+      "figure": {
+        "title": "From a scene name to a Manim preview",
+        "kind": "flow",
+        "steps": [
+          [
+            "Section 1.8",
+            [
+              "ShearTransformation"
+            ]
+          ],
+          [
+            "Render",
+            [
+              "manim -ql -p",
+              "scenes.py"
+            ]
+          ],
+          [
+            "Preview",
+            [
+              "Open the video",
+              "in media/videos/"
+            ]
+          ]
+        ]
+      },
+      "lead": "What happens when I ask for a preview of the shear in section 1.8? The command-line tool finds the Python scene, passes it to Manim and opens the rendered video.",
+      "caption": "For a quick check, I use low quality and preview mode. Changing the quality affects the render. The transformation stays the same.",
+      "alt": "The renderer looks up ShearTransformation, uses the low-quality preview flags and opens the resulting movie.",
+      "details": [
+        [
+          "Look up the scene",
+          "The section number and class name identify the Python source file. The tool adds that path and the class name to the Manim command."
+        ],
+        [
+          "Watch one point",
+          "The matrix sends (x, y) to (x + y, y). A point at (1, 2) slides to (3, 2), while every point on the horizontal axis stays put."
+        ]
+      ]
+    }
+  },
+  "773537220": {
+    "example": "zebra",
+    "inputs": {
+      "analysis/test.py": "3a973609704ed0675277a99bf0392d83f76898bd",
+      "poster/Main.tex": "2668aeca8186641e7c1aac9e9e4ea38f8558233d"
+    },
+    "template": {
+      "title": "Zebrafish propulsion",
+      "sources": [
+        [
+          "Trial data and analysis",
+          "analysis/test.py"
+        ],
+        [
+          "Research poster",
+          "poster/Main.tex"
+        ]
+      ],
+      "figure": {
+        "kind": "bars",
+        "title": "Mean energy per trial in kWh",
+        "points": [
+          [
+            "Control",
+            0.059027333333333334
+          ],
+          [
+            "Modified design",
+            0.052622
+          ]
+        ]
+      },
+      "lead": "We tested the motor controller in 15 paired trials. How much energy did the modified design use on average?",
+      "caption": "The modified design used 10.9% less energy on average across these trials. The bars start at zero.",
+      "alt": "The control averaged 0.05903 kWh per trial. The modified design averaged 0.05262 kWh.",
+      "details": [
+        [
+          "Pair the readings",
+          "Each control reading has a matching measurement from the modified design. The modified reading is lower in all 15 pairs."
+        ],
+        [
+          "Compare the means",
+          "The difference between the means is 0.00641 kWh per trial. Dividing that difference by the control mean gives the percentage above."
+        ]
+      ]
+    }
+  },
+  "789190640": {
+    "example": "fold",
+    "inputs": {
+      "FreeEnergyStates.py": "2a1023b10e401059621954b945207497f27d6f7f"
+    },
+    "template": {
+      "title": "Folding pathways",
+      "sources": [
+        [
+          "Scoring code",
+          "FreeEnergyStates.py"
+        ]
+      ],
+      "figure": {
+        "title": "Scoring the example sequence MLKIADEV",
+        "kind": "flow",
+        "steps": [
+          [
+            "Adjacent pair",
+            [
+              "M and L",
+              "−0.20"
+            ]
+          ],
+          [
+            "Four positions apart",
+            [
+              "K and E",
+              "−0.10"
+            ]
+          ],
+          [
+            "Total score",
+            [
+              "−0.20 − 0.10",
+              "= −0.30"
+            ]
+          ]
+        ]
+      },
+      "lead": "Why does the example sequence MLKIADEV score −0.30? Only two pairs contribute to the total.",
+      "caption": "This is a score from a teaching model. The weights have no calibrated physical units.",
+      "alt": "Adjacent M and L contribute −0.20. Opposite charges on K and E add −0.10. The total is −0.30.",
+      "details": [
+        [
+          "Check the neighbors",
+          "M and L are the only adjacent residues that both pass the hydrophobicity check. Every residue starts with its native flag off."
+        ],
+        [
+          "Check positions three and seven",
+          "K has charge +1 and E has charge −1. They are four positions apart, so the model multiplies their charges by 0.1 and adds −0.10."
+        ]
+      ]
+    }
+  },
+  "1017368757": {
+    "example": "prep",
+    "inputs": {
+      "examples/pdf-processing-1/pdf_processing_1_python.ipynb": "479f7d898436fbb6fea18363544473a3f63b2e30",
+      "examples/pdf-processing-1/pdf_processing_1_ray.ipynb": "1371fd40e271aa15c0333bc6fb82034822e8d1e4",
+      "examples/data-files/pdf-processing-1/earth-copy.pdf": "9a775a9984c7570f96ba5326cf63b6eb5039e76a",
+      "examples/data-files/pdf-processing-1/earth.pdf": "9a775a9984c7570f96ba5326cf63b6eb5039e76a",
+      "examples/data-files/pdf-processing-1/earth2.pdf": "5c024886afa100e99e356591d7f60a04858f34dd",
+      "examples/data-files/pdf-processing-1/lorem-ipsum.pdf": "b2807a44d1d0d2fad2a5c88aae1061306eb83839",
+      "examples/data-files/pdf-processing-1/mars.pdf": "5e464d87085ec9e2915a5137109036b9e5e4e292",
+      "examples/data-files/pdf-processing-1/spam.pdf": "43999b8ac34c80ebc5d2cd1c0fcba2e9ff0c832b"
+    },
+    "template": {
+      "title": "Data Prep Kit",
+      "sources": [
+        [
+          "Python notebook",
+          "examples/pdf-processing-1/pdf_processing_1_python.ipynb"
+        ],
+        [
+          "Ray notebook",
+          "examples/pdf-processing-1/pdf_processing_1_ray.ipynb"
+        ]
+      ],
+      "figure": {
+        "title": "How the PDF example filters six documents",
+        "kind": "flow",
+        "steps": [
+          [
+            "Exact match",
+            [
+              "6 → 5 documents",
+              "Same text hash"
+            ]
+          ],
+          [
+            "Near match",
+            [
+              "5 → 4 documents",
+              "Similar text"
+            ]
+          ],
+          [
+            "Quality filters",
+            [
+              "4 → 2 documents",
+              "Earth and Mars"
+            ]
+          ]
+        ]
+      },
+      "lead": "What makes two PDFs duplicates? This example from Data Prep Kit checks identical text first, then looks for near matches.",
+      "caption": "The notebook writes the two surviving records to clean_docs.parquet.",
+      "alt": "Six PDFs become five after exact deduplication, four after fuzzy deduplication and two after quality checks.",
+      "details": [
+        [
+          "Keep one Earth document",
+          "The Earth file and its exact copy share a document hash. The fuzzy pass catches a third version with a one-word change."
+        ],
+        [
+          "Filter on content",
+          "The quality checks flag spam and placeholder text separately. After both filters, Earth and Mars remain."
+        ]
+      ]
+    }
+  },
+  "789205747": {
+    "example": "site",
+    "inputs": {
+      "docs/tree.js": "c3571b98bb2fa9aa268991d2a575e4656d8d6c55",
+      "tools/catalog.py": "b2b81b97b13c306d5fbc9e3577e27047d0fb6298",
+      "docs/graph.js": "7acb7e536d9e0bcdb5969464af8fc4d516fc9fec",
+      "tools/topics.py": "f1d464c29d098150349fa8441008fa1805e750f5"
+    },
+    "template": {
+      "title": "Interactive portfolio",
+      "sources": [
+        [
+          "Tree state",
+          "docs/tree.js"
+        ],
+        [
+          "Project catalog",
+          "tools/catalog.py"
+        ],
+        [
+          "Graph layout",
+          "docs/graph.js"
+        ]
+      ],
+      "figure": {
+        "title": "Following a skill through the tree",
+        "kind": "flow",
+        "steps": [
+          [
+            "Concept",
+            [
+              "CS 1332",
+              "Keyed lookups"
+            ]
+          ],
+          [
+            "Project",
+            [
+              "AtlasFS",
+              "Find a file chunk"
+            ]
+          ],
+          [
+            "Shared skill",
+            [
+              "C++",
+              "Related projects"
+            ]
+          ]
+        ]
+      },
+      "lead": "Follow the keyed lookup concept in CS 1332 to AtlasFS, then select C++. The tree shows where else I used that skill without closing the branch you started from.",
+      "caption": "Several paths can lead to one project. The tree keeps one project node and remembers each of its visible parents.",
+      "alt": "The keyed lookup concept leads to AtlasFS. Expanding its C++ skill brings related projects into the same view.",
+      "details": [
+        [
+          "Build the branch",
+          "The tree collects examples from open concepts. Expanding a project adds its skills, and selecting a skill brings in related projects."
+        ],
+        [
+          "Share the view",
+          "The URL records the open courses, topics, projects and selected skill so that a link can reopen the same branch."
+        ]
+      ]
+    }
+  }
+}

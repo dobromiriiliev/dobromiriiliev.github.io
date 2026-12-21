@@ -79,6 +79,10 @@ def chart(spec):
             "Invalid observation",
         )
     values = [v for _, v in series]
+    if "reference" in spec:
+        ref = spec["reference"]
+        require(type(ref) in (int, float) and abs(ref) < 1e14, "Invalid reference")
+        values.append(ref)
     low, high = min(0, *values), max(0, *values)
     require(high > low, "A chart needs a range")
     chunks = [label(480, 43, spec["title"], 25, bold=True)]

@@ -7,7 +7,7 @@ import os
 import time
 import urllib.request
 import urllib.error
-from generate import target, context, assemble, WORK, FIXTURE, native
+from generate import target, context, reconstruct, WORK, FIXTURE, native
 from repo import ART, WRITE, api, tree, blob, require, make_files
 
 BROKER = "https://dobromir-readme-hook.dobromiriiliev.workers.dev/issue"
@@ -86,7 +86,7 @@ def main():
     require(not path.is_symlink() and path.stat().st_size < 28000, "Invalid proposal")
     draft = json.loads(path.read_text())
     require(p.head == draft["head"] and p.number == draft["id"], "Proposal is stale")
-    spec = assemble(p, draft["record"], sources, series)
+    spec = reconstruct(p, files, sources, series, draft["proposal"])
     # Ignore all proposed Markdown, links, file paths and SVG content. Rebuild locally.
     result = make_files(p, files, name, old, spec)
     if not result or p != target():
