@@ -86,10 +86,6 @@
           {
             "id": "companion",
             "title": "1554 Visuals"
-          },
-          {
-            "id": "repo-1505314524",
-            "title": "Dobi Atlas"
           }
         ]
       },
@@ -158,10 +154,6 @@
           {
             "id": "soundings",
             "title": "Soundings"
-          },
-          {
-            "id": "repo-1505314524",
-            "title": "Dobi Atlas"
           }
         ]
       }
@@ -302,10 +294,6 @@
           {
             "id": "atlasfs",
             "title": "AtlasFS"
-          },
-          {
-            "id": "repo-1505314524",
-            "title": "Dobi Atlas"
           }
         ]
       },
