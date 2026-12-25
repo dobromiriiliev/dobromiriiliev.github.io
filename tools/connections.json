@@ -419,14 +419,24 @@
     "version": "a45d670f79da",
     "links": {
       "events": "ui/page.js",
-      "hash": "ui/trials.js",
+      "hash": "ui/pixels.js",
       "lang-js": "Driver.js"
     },
     "blobs": {
-      "03bb368966c7995bde233b96c196f094d6b7b139": [
+      "069407944496d18bacedec081a07cd3f13b1c178": [
         "lang-js"
       ],
+      "083ed54360268e9b53d43171e1691f5eaacbe8fb": [
+        "lang-js"
+      ],
+      "1dfe37b5bba6d7e027e94282b32595c2207b68f7": [
+        "lang-js",
+        "events"
+      ],
       "259d35a028facb7cc35e248c405096e5bd28ecbe": [
+        "lang-js"
+      ],
+      "2d9d0cb22b89325c144f3f151d0ec907ed71bdda": [
         "lang-js"
       ],
       "33c8100b596b066814e92bbec634c4448f9cc229": [
@@ -436,40 +446,34 @@
         "lang-js",
         "hash"
       ],
-      "3b6bc11c2d67bcd40a0a0ab9675105203c4ea221": [
+      "3d4aa07d82b7da8f99431a3e1f7d317e28c19aff": [
         "lang-js"
-      ],
-      "48c2746707d5f926a1cba1cc52ae3eeb5dbba963": [
-        "lang-js"
-      ],
-      "551fe1951c4b20e5d8bc6e92420edbcb1595d517": [
-        "lang-js",
-        "events"
       ],
       "61941c8f0394a3a8e648c76c7e8ce3ce9050790e": [
         "lang-js"
       ],
-      "90a9dd8a3cdfc470400929109bde9beac7017ba7": [
+      "6d5305a26d4d377568909447147bb865873a0201": [
+        "lang-js",
+        "hash"
+      ],
+      "8b6f9bd72a826355056d227ae17014eb39fd1202": [
+        "lang-js"
+      ],
+      "9c9815ba1c68bf69f712e4932275a5e3dd42fb57": [
         "lang-js"
       ],
       "a8071c3c6e978bb53232a689baebcaf1071db1e1": [
         "lang-js",
         "hash"
       ],
-      "a9f99663e92f66912dfb31d565b1123b1b469ae2": [
-        "lang-js"
-      ],
-      "b1697cb2f58ac6cd34886f1559feb75e0bfcd956": [
-        "lang-js"
+      "b5d7605feb6233a14c419ad12d09f0ffb8d51c11": [
+        "lang-js",
+        "hash"
       ],
       "be894878d2a32da2ed3b7c3d9abf8d0b337f24d9": [
         "lang-js"
       ],
-      "d69ce0ea8570adddb8570effdb13807e2cb2ab8a": [
-        "lang-js",
-        "hash"
-      ],
-      "f1df33c1d54098c026951f6c9312fb487665f74b": [
+      "c14d8e33e218040d29f144417acf349a537962aa": [
         "lang-js"
       ]
     }
