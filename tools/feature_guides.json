@@ -299,6 +299,49 @@
   },
   "repo-1513123012": {
     "id": 1513123012,
-    "name": "token-use-harness"
+    "name": "token-use-harness",
+    "guide": {
+      "id": 1513123012,
+      "readme": "README.md",
+      "body": "5664f5a4e2c965c7adb20a25c02a691035969a9d819d2a7e6c5d41e0c90d9371",
+      "lead": "The function compares two strategy outputs for a given task by evaluating their results against a grading criterion.",
+      "alt": "Input is tasks. Operation is run_pairs. Output is runs.",
+      "caption": "The comparison filters only those pairs where both strategies produce a minimum number of distinct outcomes.",
+      "details": [
+        [
+          "Select input tasks",
+          "The tasks dictionary is selected from the input scope and passed to run_pairs as the first argument."
+        ],
+        [
+          "Compute paired results",
+          "The run_pairs function executes baseline and candidate strategies on each task, then aggregates their outputs into a list of run results."
+        ]
+      ],
+      "figure": {
+        "kind": "flow",
+        "steps": [
+          [
+            "Input",
+            [
+              "tasks"
+            ]
+          ],
+          [
+            "Operation",
+            [
+              "run_pairs"
+            ]
+          ],
+          [
+            "Output",
+            [
+              "runs"
+            ]
+          ]
+        ],
+        "title": "Three-stage flow of paired execution and grading"
+      },
+      "svg": "40c4ccd0d1dd67bfc5fa05a519dcaa0fe8dd02fd"
+    }
   }
 }
