@@ -156,6 +156,11 @@
         "hash",
         "storage"
       ],
+      "5b365c01413818caf853d4d47ca6c7d551d3efa0": [
+        "lang-js",
+        "hash",
+        "events"
+      ],
       "5c23ea8279f15215e10736075d67997caf447d07": [
         "lang-js",
         "events"
@@ -172,10 +177,6 @@
         "hash",
         "events",
         "three"
-      ],
-      "8a2c0ff902dfe1eeb431cf4cee51b09011e93b2d": [
-        "lang-js",
-        "events"
       ],
       "af7118b6b393f2cc38743f393828f4f83e172760": [
         "lang-js"
