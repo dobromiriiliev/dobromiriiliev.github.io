@@ -51,3 +51,14 @@ if (viewer?.showModal) {
   viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
   viewer.onclose=()=>pane.replaceChildren();
 }
+
+// Keep links into the optional detail sections usable from outside the page.
+function revealSection(){
+  const node=document.getElementById(location.hash.slice(1));
+  const panel=node?.closest("details.more");
+  if(!panel || panel.open)return;
+  panel.open=true;
+  requestAnimationFrame(()=>node.scrollIntoView({block:"start"}));
+}
+window.addEventListener("hashchange",revealSection);
+revealSection();

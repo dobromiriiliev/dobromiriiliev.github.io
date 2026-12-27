@@ -9,14 +9,20 @@ const concepts = {
 };
 // Provisional interaction, using only local course examples.
 let sourceMode = "notes";
+const nested = new URLSearchParams(location.search).get("sources")==="nested";
+if(nested&&!document.body.classList.contains("task")){
+  document.querySelector(".atlas + figcaption").innerHTML='Earlier design · Open the notes to find the PDF. <a href="./#demo">Return to the current design →</a>';
+}
 const sources = {
   notes: '<b>§ 3.2 · Bases of a vector space</b><p>A basis spans the entire space and is linearly independent. Every vector in that space has exactly one representation in the basis.</p><button data-source="missing">Try an external PDF →</button>',
   missing: '<b>Week 3 handout · Link only</b><p>Atlas can see the link but cannot read this file. It cannot support the answer.</p><button data-source="copy">Use a sample copy</button><button data-source="notes">Back to notes</button>',
   copy: '<b>§ 3.2 · Sample handout, p. 7</b><p>Two parallel vectors span a line. In the plane, a basis needs two independent directions.</p><button data-source="notes">Back to notes</button>'
 };
-const sourceLabels={notes:'View source · Week 3 notes',missing:'Week 3 handout · Link only',copy:'Sample handout · Page 7'};
+const sourceLabels={notes:nested?'View source · Week 3 notes':'Week 3 notes',missing:'Week 3 handout · Link only',copy:'Sample handout · Page 7'};
 function source(){
-  return '<details id="demo-source"><summary>'+sourceLabels[sourceMode]+'</summary><div class="passage">'+ sources[sourceMode] +'</div></details>';
+  const direct = !nested && sourceMode==="notes";
+  return '<div class="sourceRow'+(direct?' direct':'')+'"><details id="demo-source"><summary>'+sourceLabels[sourceMode]+'</summary><div class="passage">'+sources[sourceMode]+'</div></details>'+
+    (direct?'<button class="handout" type="button" data-source="missing">PDF handout</button>':'')+'</div>';
 }
 function illustration(topic) {
   const span = topic === "span";
@@ -75,7 +81,8 @@ lesson.addEventListener("click", e => {
   const mode = e.target.dataset.source;
   if (mode && Object.hasOwn(sources,mode)) {
     sourceMode = mode;
-    lesson.querySelector("summary").textContent=sourceLabels[mode];
+    lesson.querySelector(".sourceRow").outerHTML=source();
+    lesson.querySelector("details").open=true;
     const passage = lesson.querySelector(".passage");
     passage.innerHTML = sources[mode];
     const heading = passage.querySelector("b");

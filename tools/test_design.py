@@ -149,6 +149,7 @@ def history(page,width):
     tabs.last.click()
     assert page.locator("#frame-3").is_visible()
     layout(page,width)
+    page.locator("#layoutMore > summary").click()
     page.locator(".phones a").last.click()
     page.locator(".viewer button").click()
     assert not page.locator(".viewer[open]").count()
@@ -157,6 +158,14 @@ def history(page,width):
 
 
 def interactions(page):
+    page.locator("[data-do=yes]").click()
+    page.locator(".handout").press("Enter")
+    assert "Link only" in page.locator("#demo-source[open] summary").inner_text()
+    page.locator("[data-source=copy]").click()
+    assert "Try again" in page.locator(".feedback").inner_text()
+    page.locator("[data-do=no]").press("Enter")
+    assert "p. 7" in page.locator(".passage").inner_text() and page.locator(".feedback.right").is_visible()
+    page.locator("#restart").click()
     page.locator("#citations summary").press("Enter")
     sample=page.locator("#sampleCites")
     for combined in (False, True, False):
@@ -181,7 +190,7 @@ def interactions(page):
 
 
 GESTURES = """async()=>{
-  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=6');
+  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=9');
   const sequence=[17,36,24,18,17,20,16,34,35,17,NaN,15,42,17];
   const {feedbackState}=await import('/design/feedback.js');
   const state=feedbackState();
@@ -197,6 +206,7 @@ GESTURES = """async()=>{
 
 
 def check_replay(page,width):
+    page.locator("#gestureStudy > summary").click()
     page.wait_for_selector("#release[aria-valuetext]")
     def numbers(expected):
         assert [page.locator(s).inner_text() for s in ("#single","#double")]==expected
@@ -211,7 +221,20 @@ def check_replay(page,width):
     for _ in range(11):
         page.locator("#release").press("ArrowLeft")
     numbers(["3 cuts","2 cuts"])
+    page.locator("[data-mm='29']").click()
+    numbers(["3 cuts","3 cuts"])
+    page.locator("[data-mm='35']").click()
+    numbers(["3 cuts","2 cuts"])
     page.locator("[data-status=lost]").click()
+    preview=page.locator("#stereoPreview")
+    assert preview.is_visible() and "45 degrees" in preview.get_attribute("aria-label")
+    page.locator("#lean").press("End")
+    assert "32 cm right" in preview.get_attribute("aria-label")
+    before=preview.evaluate("c=>c.toDataURL()")
+    page.locator("[data-anchor=head]").click()
+    assert before!=preview.evaluate("c=>c.toDataURL()")
+    page.locator("[data-anchor=model]").press("Enter")
+    assert before==preview.evaluate("c=>c.toDataURL()")
     assert "Tracking lost" in page.locator("#feedback").get_attribute("aria-label")
     page.locator("[data-trace=steady]").click()
     numbers(["2 cuts","2 cuts"])
@@ -243,6 +266,16 @@ def check(base):
             p.set_viewport_size({"width":width,"height":844})
             p.goto(base+"design/")
             layout(p,width)
+            p.locator("#threshold").press("ArrowRight")
+            assert p.locator("#minimum").inner_text()=="85"
+            assert "No rows filtered" in p.locator("#sampleResult").inner_text()
+            p.locator("#testRun").press("Enter")
+            assert "86, 94" in p.locator("#sampleResult").inner_text()
+            p.locator("#threshold").press("End")
+            p.locator("#testRun").click()
+            assert "No scores" in p.locator("#sampleResult").inner_text()
+            p.locator("#resetRun").click()
+            assert p.locator("#minimum").inner_text()=="80"
             p.locator(".covers a").first.click()
             layout(p,width)
             if width==390:
@@ -264,6 +297,7 @@ def check(base):
                 for r,row in enumerate(counts,19):
                     assert row==[4 if r<=20 else 2 if r<=42 else 1, 2 if r<=29 else 1, 2, 3 if r<=32 else 2 if r<=42 else 1], (r,row)
                 p.locator('#original').click()
+                p.locator("#recording > summary").click()
                 p.locator("video").evaluate("v=>v.play()")
                 p.wait_for_function("document.querySelector('video').currentTime>0")
                 assert p.locator("video").evaluate("v=>{v.pause();return Math.round(v.duration)}")==12

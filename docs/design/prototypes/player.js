@@ -60,6 +60,10 @@ function mount(data){
  function render(){
   const s=index.find(t=>t.id===location.hash.slice(1))||index[0];picker.value=s.id;
   tip.textContent=s.detail;
+  const lab = data.slug==='soundings-math' && index.indexOf(s)>=8;
+  app.classList.toggle('lab',lab);
+  const question=lab?'Test a pinch or switch inputs.':data.slug==='soundings-math'?'Explore the angles or try Pinch lab.':'Can the PDF support your answer?';
+  document.querySelectorAll('.intro,.prompt').forEach(el=>el.textContent=question);
   const rotating=last.startsWith('angle')&&s.id.startsWith('angle');
   app.replaceChildren();layout(s);
   app.setAttribute('aria-label',data.name+' · '+s.name);
@@ -82,4 +86,4 @@ function mount(data){
  window.addEventListener('hashchange',render);
  render()
 }
-fetch('../'+app.dataset.slug+'.json?v=6').then(r=>r.json()).then(mount).catch(()=>{app.textContent='The lesson could not load. Download the Figma file or return to the case study.'})
+fetch('../'+app.dataset.slug+'.json?v=8').then(r=>r.json()).then(mount).catch(()=>{app.textContent='The lesson could not load. Download the Figma file or return to the case study.'})

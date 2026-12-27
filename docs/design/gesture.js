@@ -1,5 +1,5 @@
 import {drawFeedback} from "./feedback.js";
-import {pinchTracker} from './xr.js?v=6';
+import {pinchTracker} from './xr.js?v=9';
 
 // Two intended actions in each trace. Values are simulated distances in mm.
 const samples={

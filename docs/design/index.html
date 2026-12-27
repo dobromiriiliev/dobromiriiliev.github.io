@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../assets/computer.png">
-<link rel="stylesheet" href="studies.css?v=6">
+<link rel="stylesheet" href="studies.css?v=9">
 </head>
 <body class="directory">
 <a class="skip" href="#content">Skip to content</a>
@@ -28,31 +28,47 @@
 <section class="opener">
 <p class="eyebrow">Dobromir Iliev &nbsp; / &nbsp; Georgia Tech · Computer Science</p>
 <h1>Interfaces for learning</h1>
-<p class="lead">I build tools for exploring 3D math and tracing AI answers back to course notes.</p>
+<p class="lead">I design tools for exploring 3D math and checking AI answers against course notes.</p>
 </section>
 <div class="covers">
 <article class="studyCard">
 <a class="feature" href="soundings-math/">
 <div class="art"><img src="surface.svg" width="360" height="240" alt="A saddle surface with two perpendicular cuts"></div>
 <div class="copy"><small>01 / Spatial interaction · 2026</small><h2>Soundings Math <span aria-hidden="true">→</span></h2>
-<p>Rotate a saddle while two plots stay fixed. See what a pinch changes in a simulated headset.</p></div></a>
+<p>Rotate the surface, then lean sideways in a headset simulation. Should the readout follow your head or the model?</p></div></a>
 <div class="cardMenu"><a class="start" href="soundings-math/">Rotate the 3D model →</a>
-<a href="soundings-math/#gesture">Compare pinch settings →</a></div>
+<a href="soundings-math/#immersive">Try the XR simulation →</a></div>
 </article>
 <article class="studyCard">
 <a class="feature" href="dobi-atlas/">
 <div class="art lavender"><img src="evidence.svg" width="408" height="240" alt="An answer connected to a highlighted course passage"></div>
 <div class="copy"><small>02 / Product design · 2026</small><h2>Dobi Atlas <span aria-hidden="true">→</span></h2>
-<p>Check a practice answer against a course passage. See what happens when the PDF is out of reach.</p></div></a>
+<p>A Canvas extension and a mobile prototype. See how two reader comments changed the way I show evidence.</p></div></a>
 <div class="cardMenu"><a class="start" href="dobi-atlas/">Check a source →</a>
-<a href="dobi-atlas/#feedback">Read student feedback →</a></div>
+<a href="dobi-atlas/#feedback">Read community feedback →</a></div>
 </article>
 </div>
 <a class="patternLink" href="patterns/"><span class="chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
  <span><small>Design system</small><strong>Components, variants and interaction states</strong></span><span aria-hidden="true">→</span></a>
-<section class="critique"><div><small>Open source &nbsp; / &nbsp; Engineering review</small><h2>Before a pipeline runs</h2></div>
-<div><p>In my Data Prep Kit proposal, a user describes a task in plain language and inspects the generated steps in a Gradio editor before running them. I wanted people to see what the agent was about to do.</p><p>A maintainer asked why the pipeline ran in a separate process. I expanded the setup and architecture notes so contributors could follow the path from a prompt to execution.</p>
-<a href="https://github.com/data-prep-kit/data-prep-kit/pull/1369#discussion_r2213486192">Read the pull request and review →</a></div></section>
+<section class="critique" id="review"><div><small>Open source &nbsp; / &nbsp; Engineering review</small>
+<h2>Who decides when to run?</h2>
+<p>In my Data Prep Kit proposal, an AI agent drafts a pipeline. I separated the draft from an editable copy so the user can check the changes before running it.</p>
+<p>A maintainer questioned the extra process and setup. I switched to an in-process runner, documented the architecture and added a pip install path.</p>
+<a href="https://github.com/data-prep-kit/data-prep-kit/pull/1369#discussion_r2213486192">Read the proposal and review →</a></div>
+<figure class="reviewExample">
+<figcaption><span>Pipeline review</span><small>Interactive example</small></figcaption>
+<div class="pipeline">
+<div><small>01 / Generated draft</small><p>Keep scores of <strong>80 or higher</strong>.</p></div>
+<div><label for="threshold"><small>02 / Edit minimum score</small></label>
+<div class="scorebar"><input id="threshold" type="range" min="65" max="95" step="5" value="80"><output for="threshold" id="minimum">80</output></div>
+<div class="scores" aria-label="Sample input scores"><span>72</span><span>79</span><span>81</span><span>86</span><span>94</span></div></div>
+<div><small>03 / Run only after review</small>
+<div class="runbar"><button id="testRun" type="button">Run sample →</button><button id="resetRun" type="button">Reset</button></div>
+<p id="sampleResult" role="status">Ready to review. No rows filtered yet.</p></div></div>
+<p class="exampleNote">A browser sketch of the Gradio workflow. All five scores are fictional and stay on this page.</p>
+<noscript>Enable JavaScript to try the sample.</noscript></figure>
+</section>
+<script type="module" src="review.js"></script>
 <section class="elsewhere">
 <h2>More of my work</h2><div>
 <p><a href="https://dobilearn.com/">Dobi Learn</a> turns a topic into a tree of short lessons that adapt to a learner’s mistakes. The site received <strong>7,350 views in its first 24 hours</strong>.</p>

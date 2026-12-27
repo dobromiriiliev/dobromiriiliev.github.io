@@ -29,15 +29,15 @@
 <section class="hero">
 <div class="summary">
 <div class="opening">
-<p class="eyebrow">02 / Extension design <span><a href="#iterations">Iterations ↓</a> <a href="#prototype">Mobile ↓</a></span></p>
+<p class="eyebrow">02 / Extension design <span><a href="#iterations">Iterations ↓</a> <a href="../prototypes/dobi-atlas/">Play →</a></span></p>
 <h1>Dobi Atlas</h1>
 <p class="lead">Can I verify a practice answer without losing my place in the review?</p>
 </div><div class="byline">
-<dl><dt>Role · 2026</dt><dd>Product design and development</dd><dt>Product</dt><dd>Published Canvas extension</dd><dt>Design focus</dt><dd>Mobile prototype · Sample class</dd></dl>
+<dl><dt>My role</dt><dd>Product design &amp; development · 2026</dd><dt>Shipped</dt><dd>Canvas study extension for Chrome</dd><dt>Prototype</dt><dd>One tap opens the handout. The answer stays in view.</dd></dl>
 <a class="jump" href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">View in the Chrome Web Store →</a>
 </div></div>
 <figure>
-<div class="device atlas">
+<div class="device atlas" id="demo">
 <div class="bar"><span>Dobi Atlas</span><span class="formula">Sample class</span><button id="restart">Restart ↺</button></div>
 <div class="atlasBody">
 <div class="atlasTop"><small>Linear algebra / Exam 2</small><span id="count">1 review due</span></div>
@@ -53,11 +53,11 @@
 </figure></section>
 <section id="prototype" class="walk lavender" aria-labelledby="walk-title">
 <div class="walkCopy"><small>Figma &nbsp; / &nbsp; 10 screens · 23 states</small>
-<h2 id="walk-title">Check the evidence</h2><p>In the first version, opening a citation erased the submitted answer. Now the answer stays beside its source. A learner who switches to the sample handout can revisit page 7 without losing a hint.</p>
+<h2 id="walk-title">Keep the answer in view</h2><p>My first design tucked the PDF inside the notes. I gave each source its own button. Try a wrong answer, open the handout, then return to the same hint.</p>
 <div class="playlinks"><a class="play" href="../prototypes/dobi-atlas/">Try the mobile exercise <span aria-hidden="true">→</span></a>
 <a download href="../prototypes/files/dobi-atlas.fig">Download .fig ↓</a></div>
-<a class="kitlink" href="https://www.figma.com/design/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?node-id=3-747" target="_blank" rel="noopener">Earlier component board in Figma →</a></div>
-<a class="samplescreen" href="../prototypes/dobi-atlas/" aria-label="Try the Dobi Atlas prototype"><img src="../prototypes/art/dobi-atlas.webp" width="980" height="820" loading="lazy" alt="Two screens of the Dobi Atlas mobile prototype"></a></section>
+<a class="kitlink" href="?sources=nested#demo">Compare the earlier two-tap path →</a></div>
+<a class="samplescreen" href="../prototypes/dobi-atlas/" aria-label="Try the Dobi Atlas prototype"><img src="../prototypes/art/dobi-atlas-01.png" width="390" height="812" loading="lazy" alt="Atlas with separate controls for notes and the handout, then a checked answer beside the source."><img src="../prototypes/art/dobi-atlas-21.png" width="390" height="812" loading="lazy" alt=""></a></section>
 <section id="iterations" class="gallery" aria-labelledby="gallery-title">
 <div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Keep the question in view</h2></div><p>The full map helps a student choose a topic. During review, I moved a short passage beside the question so checking evidence takes one tap and keeps the answer visible.</p></div>
 <nav class="choose" aria-label="Visual iterations"><a href="#frame-1" data-frame="1"><img loading="lazy" alt="" src="../frames/atlas-store-1.png"><span>01</span> Original</a><a href="#frame-2" data-frame="2"><img loading="lazy" alt="" src="../frames/atlas-sketch.svg"><span>02</span> Sketch</a><a href="#frame-3" data-frame="3"><img loading="lazy" alt="" src="../frames/atlas-detail.png"><span>03</span> Prototype</a></nav>
@@ -74,16 +74,16 @@
 <div class="versionText"><small>03 / Interactive revision</small><h3>Bring the passage to the question</h3><p>The prototype shows the section number and a short passage inline. If a PDF is out of reach, it explains the gap. A sample copy lets the learner see how the source would change without uploading anything.</p><a href="#demo-source" data-try="missing">Try the missing PDF ↑</a></div>
 </article>
 </section><section class="community" id="feedback">
-<div class="seriesTitle"><div><small>02 / Community feedback</small><h2>Can I trust the source?</h2></div><p>When I shared Atlas in <a href="https://www.reddit.com/r/gatech/comments/1yt2xjr/i_built_a_better_way_to_use_canvas_in_your/">Georgia Tech’s Reddit community</a>, the replies raised two different questions about evidence. I used both to shape the review prototype.</p></div>
+<div class="seriesTitle"><div><small>02 / Community feedback</small><h2>Can I trust the source?</h2></div><p>Two replies to my <a href="https://www.reddit.com/r/gatech/comments/1yt2xjr/i_built_a_better_way_to_use_canvas_in_your/">Georgia Tech launch post</a> changed how I designed the mobile prototype. I still need to test the changes with students.</p></div>
 <div class="responses">
-<div><small>File access</small><h3>A link can look like a source</h3><p>One reader tried Atlas and reported unreadable PDF links. In the prototype, an external PDF gets a “Link only” label. Students can try a sample copy to see what changes when Atlas can read the text.</p><a href="#demo-source" data-try="missing">Try the unavailable file ↑</a></div>
-<div><small>Course context</small><h3>Which section is this?</h3><p>Another reader wanted unit numbers and direct links. I added a link from the question to § 3.2 in the sample notes. If a syllabus omits section numbers, I’d leave the label blank to avoid inventing one.</p><a href="#demo-source">Open the sample section ↑</a></div>
+<div><small>File access</small><h3>A link can look like a source</h3><p>One reader tried Atlas and found unreadable PDFs. The prototype marks these “Link only” and excludes them from the evidence.</p><a href="#demo-source" data-try="missing">Try the unavailable file ↑</a></div>
+<div><small>Course context</small><h3>Which section is this?</h3><p>A reader requested unit numbers and direct links. I linked the answer to § 3.2 in the sample notes. Missing section numbers stay blank.</p><a href="#demo-source">Open the sample section ↑</a></div>
 </div>
-<div class="liveShots"><figure><a class="enlarge" href="../frames/atlas-store-2.png"><img src="../frames/atlas-store-2.png" width="1280" height="800" loading="lazy" alt="Published Atlas extension with the Basis sidebar and prerequisite links beside the course map."></a><figcaption><strong>Lesson view.</strong> Selecting Basis highlights prerequisite paths on the map.</figcaption></figure>
+<details class="more" id="shipped"><summary>See the published extension and the source handling test</summary><div class="liveShots"><figure><a class="enlarge" href="../frames/atlas-store-2.png"><img src="../frames/atlas-store-2.png" width="1280" height="800" loading="lazy" alt="Published Atlas extension with the Basis sidebar and prerequisite links beside the course map."></a><figcaption><strong>Lesson view.</strong> Selecting Basis highlights prerequisite paths on the map.</figcaption></figure>
 <figure><a class="enlarge" href="../frames/atlas-store-3.png"><img src="../frames/atlas-store-3.png" width="1280" height="800" loading="lazy" alt="Published review view with feedback and a related course passage."></a><figcaption><strong>Review view.</strong> A correction links back to a related course passage.</figcaption></figure></div>
 <p class="method">Both screenshots come from the <a href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">Chrome Web Store listing</a>. The compact PDF example at the top is a separate portfolio prototype.</p>
-<div class="proofline"><div><small>Engineering note · Four files</small><strong>7,228 → 866 tokens</strong></div><p>I removed duplicate passages in one test with six excerpts, cutting input tokens by 88%. Keeping the passage is only half the problem. If the same sentence appears twice, which page should a student see?</p></div>
-<details class="citeTest" id="citations">
+<div class="proofline"><div><small>Engineering note · Four files</small><strong>7,228 → 866 tokens</strong></div><p>I reduced overlap across six excerpts, cutting input tokens by 88% in one test. When a sentence appears twice, the interface still needs both references.</p></div>
+</details><details class="citeTest" id="citations">
 <summary>Try it with two matching passages</summary>
 <div class="citeScreen">
 <div><small>Separate test · Fictional course</small><h3>One sentence, two sources</h3>
@@ -92,16 +92,16 @@
 <div class="citeBox" aria-live="polite" aria-atomic="true"><div id="sampleCites"></div>
 <p class="unread"><strong>External PDF · Link only</strong><br>Excluded from the evidence because its text is unavailable.</p></div>
 </div></details>
-</section><section class="mobileStudy" id="mobile">
+</section><details class="more" id="layoutMore"><summary>How I moved both answers up · 997 → 722 px</summary><section class="mobileStudy" id="mobile">
 <div><small>03 / Mobile layout</small><h2>Answer on the first screen</h2><p>I moved project details below the sample, shortened the introduction and trimmed the gaps between the map and the question. Both answers keep a tap target at least 44 pixels tall.</p>
 <dl class="numbers"><dt>Bottom edge of the answer buttons</dt><dd>997 px <span>→</span> 722 px</dd></dl>
 <p class="method">Measured from the top of a 390 × 844 CSS pixel viewport in Chromium. Both captures use the same size and zoom.</p></div>
 <div class="phones"><figure><figcaption>Before <span>997 px</span></figcaption><a class="enlarge" href="../frames/atlas-before.png"><img src="../frames/atlas-before.png" alt="The original screen ends before the answers." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>722 px</span></figcaption><a class="enlarge" href="../frames/atlas-after.png"><img src="../frames/atlas-after.png" alt="Both answer choices now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can a student trace the answer?</h2></div><div><p>A browser test exposed a bug. Switching to Span immediately after opening the notes could close them on return. The map now keeps the notes open on return. In the <a href="../prototypes/dobi-atlas/#correct">mobile result</a>, choose § 3.2 to check the source without losing the answer. I checked the detour, a wrong answer, a retry and completion by keyboard and pointer at seven widths.</p><p>Next I’ll ask learners to show which passage supports their answer and whether a linked PDF counts as evidence. The exercise uses a fictional course. <a href="?task=1">Open the uncoached task →</a></p>
-<p class="closing"><a href="#content">Return to the question ↑</a><a href="../patterns/">See the design system →</a></p></div></section>
+<p class="closing"><a href="#content">Return to the question ↑</a><a href="../patterns/">See the design system →</a></p></div></section></details>
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
-<script type="module" src="../iterations.js?v=3"></script>
+<script type="module" src="../iterations.js?v=4"></script>
 <a class="next" href="../soundings-math/"><small>Next case study</small> Soundings Math <span>→</span></a>
-<script type="module" src="../atlas.js?v=7"></script>
+<script type="module" src="../atlas.js?v=9"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

@@ -22,7 +22,7 @@ def check(base):
         page.on("pageerror",lambda err:errors.append(str(err)))
         page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
         page.set_default_timeout(7500)
-        for slug,n,count in [('soundings-math',8,28),('dobi-atlas',23,79)]:
+        for slug,n,count in [('soundings-math',15,50),('dobi-atlas',23,81)]:
             root=base+'design/'
             data=json.loads((ROOT/'design'/'prototypes'/(slug+'.json')).read_text())
             screens=data['screens']
@@ -89,7 +89,7 @@ def check(base):
                     page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
                 assert page.locator('#stage').get_by_text("Review complete").is_visible()
                 page.select_option('#scene','review')
-                for dest in ('retry','spanHint','retry','sourceHint','missingHint','copyHint','retrySample','independenceHintSample','retrySample','copyHint','retrySample','correctSample','evidenceSample','done'):
+                for dest in ('retry','spanHint','retry','missingHint','copyHint','retrySample','independenceHintSample','retrySample','copyHint','retrySample','correctSample','evidenceSample','done'):
                     page.locator('[data-to="'+dest+'"]').first.click()
                     page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
                     if dest.startswith('retry'):
@@ -97,6 +97,13 @@ def check(base):
                     if dest=='evidenceSample':
                         assert 'Page 7' in page.locator('#stage').inner_text()
             else:
+                for route in (('ready','pinch','lost','reopen','finish','angle90'),
+                              ('ready','pinch','lost','controller','finish','angle90'),
+                              ('ready','controllerStart','controller','finish','angle90')):
+                    page.select_option('#scene','angle0')
+                    for dest in route:
+                        page.locator('[data-to="'+dest+'"]').first.press('Enter')
+                        page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
                 page.select_option('#scene','angle0')
                 page.locator('[data-to=angle45]').press('Enter')
                 page.wait_for_selector('.angle[aria-pressed=true]:focus')

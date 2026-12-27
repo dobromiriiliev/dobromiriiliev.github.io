@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=6">
+<link rel="stylesheet" href="../studies.css?v=9">
 </head>
 <body class="soundings-math">
 <a class="skip" href="#content">Skip to content</a>
@@ -29,11 +29,11 @@
 <section class="hero">
 <div class="summary">
 <div class="opening">
-<p class="eyebrow">01 / Spatial interaction <span><a href="#iterations">Iterations ↓</a> <a href="#prototype">Mobile ↓</a></span></p>
+<p class="eyebrow">01 / Spatial interaction <span><a href="#iterations">Iterations ↓</a> <a href="../prototypes/soundings-math/">Play →</a></span></p>
 <h1>Soundings Math</h1>
 <p class="lead">How can you compare two slices of a saddle without losing your viewpoint?</p>
 </div><div class="byline">
-<dl><dt>Role · 2026</dt><dd>Interaction design and development</dd><dt>Product</dt><dd>macOS scene editor · C++</dd><dt>Prototype</dt><dd>Figma, Three.js, WebXR, hand tracking</dd></dl>
+<dl><dt>My role</dt><dd>Interaction design &amp; development · 2026</dd><dt>Decision</dt><dd>Keep both plots fixed as the viewer turns.</dd><dt>Result</dt><dd>Both plots fit on a phone. Their lower edge moved up 300 px at 390 × 844.</dd></dl>
 <a class="jump" href="../../#project-soundings-math">Explore the 12 original scenes →</a>
 </div></div>
 <figure>
@@ -48,17 +48,17 @@
 <div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="bShape"/></svg><span>Slice B<strong id="bText">Opens down</strong></span></div></div>
 </div>
 </div>
-<figcaption id="controls">Drag to rotate. Try 45°, then 90°. <a href="#gesture">Compare pinch settings →</a></figcaption>
+<figcaption id="controls">Drag to rotate. Try 45°, then 90°. <a href="#immersive">Try the headset simulation ↓</a></figcaption>
 <noscript><img src="../surface.svg" alt="A saddle surface with perpendicular cross sections. Enable JavaScript for rotation and slicing."></noscript>
 </figure></section>
 
 <section id="prototype" class="walk " aria-labelledby="walk-title">
-<div class="walkCopy"><small>Figma &nbsp; / &nbsp; 8 mobile screens</small>
-<h2 id="walk-title">Compare the cuts</h2><p>A learner can compare curves at three angles, then match two straight plots to the right angle. I kept the plots in place and gave each wrong answer its own hint.</p>
+<div class="walkCopy"><small>Figma &nbsp; / &nbsp; 8 lesson screens · 7 gesture states</small>
+<h2 id="walk-title">When do the curves go flat?</h2><p>Predict the angle that makes both curves straight. In the pinch lab, lose tracking after one cut and recover with an open hand or a controller.</p>
 <div class="playlinks"><a class="play" href="../prototypes/soundings-math/">Try the mobile exercise <span aria-hidden="true">→</span></a>
 <a download href="../prototypes/files/soundings-math.fig">Download .fig ↓</a></div>
-<a class="kitlink" href="https://www.figma.com/design/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?node-id=3-746" target="_blank" rel="noopener">Earlier component board in Figma →</a></div>
-<a class="samplescreen" href="../prototypes/soundings-math/" aria-label="Try the Soundings Math prototype"><img src="../prototypes/art/soundings-math.webp" width="980" height="820" loading="lazy" alt="Two screens of the Soundings Math mobile prototype"></a></section>
+<a class="kitlink" href="../prototypes/soundings-math/#ready">Go straight to the pinch lab →</a></div>
+<a class="samplescreen" href="../prototypes/soundings-math/" aria-label="Try the Soundings Math prototype"><img src="../prototypes/art/soundings-math-01.png" width="390" height="812" loading="lazy" alt="A curved saddle at zero degrees and a tracking loss prompt holding the cut at 45 degrees."><img src="../prototypes/art/soundings-math-11.png" width="390" height="812" loading="lazy" alt=""></a></section>
 <section id="iterations" class="gallery" aria-labelledby="gallery-title">
 <div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Two curves, one viewpoint</h2></div><p>The first viewer hid the far curve. One larger plot still forced a learner to remember the other. I shortened the model to fit two plots at the same scale.</p></div>
 <nav class="choose" aria-label="Visual iterations"><a href="#frame-1" data-frame="1"><img loading="lazy" alt="" src="../frames/editor.png"><span>01</span> Original</a><a href="#frame-2" data-frame="2"><img loading="lazy" alt="" src="../frames/math-sketch.svg"><span>02</span> Sketch</a><a href="#frame-3" data-frame="3"><img loading="lazy" alt="" src="../frames/math-detail.png"><span>03</span> Prototype</a></nav>
@@ -75,26 +75,39 @@
 <div class="versionText"><small>03 / Interactive revision</small><h3>Compare both at once</h3><p>I gave up some height in the 3D view to show two fixed plots. A solid line, a dashed line and text labels keep each slice recognizable even in grayscale. Three presets make the comparison repeatable.</p><a href="#model">Try the revised controls ↑</a></div>
 </article>
 </section><section class="spatial" id="immersive">
-<div class="seriesTitle"><div><small>02 / Spatial input</small><h2>Look around. Pinch to slice.</h2></div>
-<p>I anchored the saddle just over a meter ahead of the starting position. Moving your head changes the view. A controller press or a pinch changes the cut, so looking closer never changes the math.</p></div>
-<figure class="movie"><video controls playsinline preload="none" poster="../frames/poster.jpg" width="960" height="540" aria-label="Silent simulation of the WebXR saddle. Two pinches change the slice from zero to 45 and then 90 degrees." aria-describedby="movie-caption"><source src="../frames/pinch.mp4" type="video/mp4"></video>
-<figcaption id="movie-caption"><strong>12 seconds · Simulated WebXR input</strong> The dots represent the thumb and index finger. The first pinch flattens both slices. The second reverses their curvature. <a href="../frames/pinch.mp4">Open video →</a></figcaption></figure>
-<div class="decisions"><div><h3>One pinch, one change</h3><p>I start a cut at 18 mm and wait for the fingers to reopen. The headset shows the angle and both profiles beside the model. A prompt signals when to reopen the hand or bring it back into view. A controller press also advances the cut.</p></div>
-<div><h3>What’s been tested</h3><p>I checked stereo rendering and gesture detection with simulated eye positions and hand samples. The clip shows the original input study. The live prototype adds an angle and tracking display. Comfort, reach and reliability still need a headset test.</p></div></div>
+<div class="seriesTitle"><div><small>02 / WebXR · Browser simulation</small><h2>Where should the readout live?</h2></div>
+<p>I placed the angle above the saddle, 1.12 m ahead. A panel that follows your head stays centered but drifts away from the cut. Lean to one side to compare.</p></div>
 <section class="headset" aria-label="Headset display preview">
-<div><small>WebXR display · Simulated states</small><h3>Did the cut change?</h3><p>The panel sits above the model. Compare the profiles, then see how the display responds if tracking drops.</p></div>
-<div><canvas id="feedback" width="960" height="216" role="img"></canvas>
+<div class="sim">
+<canvas id="stereoPreview" width="1100" height="720" role="img" aria-label="Simulated headset view of the saddle and a panel above it"></canvas>
+<p id="staticNote" hidden>WebGL is unavailable. The feedback strip below shows each state.</p>
+<div class="lean"><label for="lean">Lean sideways</label><output for="lean" id="leanDistance">Centered</output>
+<input type="range" id="lean" min="-32" max="32" value="0" step="2" aria-label="Simulated sideways movement in centimeters"></div>
+</div>
+<div class="settings">
+<small>01 &nbsp; / &nbsp; Anchor the panel to</small>
+<div class="traceControls" role="group" aria-label="Panel anchor"><button data-anchor="model" aria-pressed="true">Model</button><button data-anchor="head" aria-pressed="false">Head</button></div>
+<p id="anchorNote">The panel moves with the surface in your field of view.</p>
+<small>02 &nbsp; / &nbsp; Simulate input</small>
 <div class="traceControls" role="group" aria-label="Preview headset feedback">
 <button data-status="ready" data-angle-preview="0">Ready</button>
 <button data-status="cut" data-angle-preview="45">Pinch</button>
 <button data-status="open" data-angle-preview="45">Hold</button>
 <button data-status="lost" data-angle-preview="45">Tracking lost</button>
 <button data-status="controller" data-angle-preview="90">Controller</button>
-</div></div></section>
+</div>
+<canvas id="feedback" width="960" height="216" role="img"></canvas>
+</div></section>
+<p class="method">I kept the panel with the model so the curves stay close to the cut. A headset test still needs to establish whether people can read it comfortably while moving.</p>
+<details class="more" id="recording"><summary>Watch the original simulated gestures · 12 seconds</summary><figure class="movie"><video controls playsinline preload="none" poster="../frames/poster.jpg" width="960" height="540" aria-label="Silent simulation of the WebXR saddle. Two pinches change the slice from zero to 45 and then 90 degrees." aria-describedby="movie-caption"><source src="../frames/pinch.mp4" type="video/mp4"></video>
+<figcaption id="movie-caption"><strong>12 seconds · Simulated WebXR input</strong> The dots represent the thumb and index finger. The first pinch flattens both slices. The second reverses their curvature. <a href="../frames/pinch.mp4">Open video →</a></figcaption></figure>
+</details>
+<script type="module" src="../spatial.js?v=1"></script>
+<details class="more" id="gestureStudy"><summary>Why I chose 35 mm · Replay four simulations</summary>
 <section class="gesture" id="gesture" aria-labelledby="gesture-title">
 <div class="gestureTitle">
 <div><small>Interaction test &nbsp; / &nbsp; Simulated input</small><h3 id="gesture-title">Did I pinch twice?</h3></div>
-<p>Two cuts should take two pinches. Replay the same fingertip movements through two controls. The first resets as soon as the gap exceeds 18 mm. The second waits for a wider release.</p>
+<p>Start a cut at 18 mm. How far should fingers reopen before another pinch counts? Compare two release settings on the same movement.</p>
 </div>
 <div class="traceControls" role="group" aria-label="Choose a simulated pair of pinches">
 <button type="button" data-trace="jitter" aria-pressed="true">Shaky hold</button>
@@ -119,27 +132,27 @@
 <div class="rowStat"><span>Wait for release</span><strong id="double"></strong></div>
 <label for="release">Release gap <output id="releaseValue" for="release">35 mm</output></label>
 <input id="release" type="range" min="19" max="46" step="1" value="35" aria-describedby="conclusion">
+<div class="playTrace"><button type="button" data-mm="29">29 mm</button><button type="button" data-mm="35">35 mm</button></div>
 <div class="playTrace"><button type="button" id="replay">Replay</button><button type="button" id="original">Reset</button></div>
 </div>
 </div>
 <p id="conclusion" role="status" aria-atomic="true"></p>
 <div class="counts" aria-label="Cuts at the chosen release gap"></div>
-<h4>Why keep a 35 mm release?</h4>
-<p class="method">At 21–29 mm, all three original examples produce two cuts. I added a harder case where the fingers bounce apart to 32 mm during one hold. The smaller gaps now trigger an extra cut. At 35 mm the bounce is ignored, but a partial release to 29 mm misses the next pinch.</p>
-<p class="method">The headset uses 35 mm as a provisional setting to avoid accidental repeats. This slider changes the comparison only. These four simulated movements cannot tell me how often either error occurs on a real hand.</p>
-</section>
-<script type="module" src="../gesture.js?v=6"></script>
+<h4>Same score, different mistakes</h4>
+<p class="method">Both 29 and 35 mm counted two cuts in three of four simulations. At 29 mm a 32 mm rebound triggered an extra cut. At 35 mm a partial release missed the next pinch. I chose 35 mm because an accidental change interrupts the comparison. The slider only changes this replay.</p>
+</section></details>
+<script type="module" src="../gesture.js?v=9"></script>
 <div class="xrPanel"><button id="vr" hidden>Enter VR</button><span id="vrNote" role="status">The viewer above works on a flat screen. A compatible WebXR headset enables immersive mode.</span></div>
-</section><section class="mobileStudy" id="mobile">
+</section><details class="more" id="layoutMore"><summary>How I made both plots fit · 977 → 677 px</summary><section class="mobileStudy" id="mobile">
 <div><small>03 / Mobile layout</small><h2>Room for both profiles</h2><p>I moved the project details below the demo and shortened the canvas. Both plots fit beneath the slider while a learner rotates the surface.</p>
 <dl class="numbers"><dt>Bottom edge of the comparison plots</dt><dd>977 px <span>→</span> 677 px</dd></dl>
 <p class="method">Measured from the top of a 390 × 844 CSS pixel viewport in Chromium. Both captures use the same size and zoom.</p></div>
 <div class="phones"><figure><figcaption>Before <span>977 px</span></figcaption><a class="enlarge" href="../frames/math-before.png"><img src="../frames/math-before.png" alt="The original screen ends at the slider." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>677 px</span></figcaption><a class="enlarge" href="../frames/math-after.png"><img src="../frames/math-after.png" alt="The two plots and the angle presets now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can learners predict the next cut?</h2></div><div><p>I tested rotation, reset and all three angles with a keyboard and pointer across seven screen widths. The two plots stay fixed as the camera moves. At 45° both traces become straight. At 90° they exchange shapes.</p><p>My next test asks learners what will happen at 45° before they see it. I’ll compare their explanations with one plot and two, then watch for accidental changes to the cut as they rotate the view. </p><p class="closing"><a href="?task=1&amp;plots=single">Try one plot →</a> <a href="?task=1">Try paired plots →</a></p>
-<p class="closing"><a href="#content">Return to the viewer ↑</a><a href="../patterns/">See the design system →</a></p></div></section>
+<p class="closing"><a href="#content">Return to the viewer ↑</a><a href="../patterns/">See the design system →</a></p></div></section></details>
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
-<script type="module" src="../iterations.js?v=3"></script>
+<script type="module" src="../iterations.js?v=4"></script>
 <a class="next" href="../dobi-atlas/"><small>Next case study</small> Dobi Atlas <span>→</span></a>
-<script type="module" src="../surface.js?v=6"></script>
+<script type="module" src="../surface.js?v=9"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

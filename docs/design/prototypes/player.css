@@ -90,3 +90,9 @@ button.layer:focus-visible,.atlas button.layer:focus-visible{outline:3px solid w
  .topics{padding:8px;gap:28px 6px}.topic .text{font-size:13px}
  .source{padding:8px;gap:7px}.caption{font-size:12px}
 }
+
+.document,.input{min-height:52px;padding:10px 12px;justify-content:space-between}
+.document{gap:4px}.document .icon{width:19px;height:auto}
+.progress{min-height:44px}.lab .row:has(>.progress){margin-block:3px}
+.lab .surface img{max-height:202px;object-fit:contain}
+@media(max-width:370px){.document{padding-inline:6px}.document .icon{width:14px;flex:none}}

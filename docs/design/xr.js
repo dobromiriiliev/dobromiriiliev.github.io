@@ -78,7 +78,7 @@ export function renderer(gl){
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(.025,.075,.13,1);
   return {
-    draw(pose,layer,degrees,model,status="controller"){
+    draw(pose,layer,degrees,model,status="controller",panelModel=model){
       if(previous!==degrees+status){
         previous=degrees+status;drawFeedback(canvas,degrees,status);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
@@ -86,14 +86,15 @@ export function renderer(gl){
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(slice,degrees*Math.PI/180);
-      gl.uniformMatrix4fv(placement,false,model);
       for(const eye of pose.views){
         const v=layer.getViewport(eye);
         gl.viewport(v.x,v.y,v.width,v.height);
         gl.uniformMatrix4fv(projection,false,eye.projectionMatrix);
         gl.uniformMatrix4fv(view,false,eye.transform.inverse.matrix);
+        gl.uniformMatrix4fv(placement,false,model);
         gl.uniform1i(panel,0);
         gl.drawArrays(gl.TRIANGLES,0,points.length/2);
+        gl.uniformMatrix4fv(placement,false,panelModel);
         gl.uniform1i(panel,1);
         gl.drawArrays(gl.TRIANGLES,0,points.length/2);
       }
