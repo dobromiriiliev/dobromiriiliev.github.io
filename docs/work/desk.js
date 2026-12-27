@@ -1,6 +1,6 @@
 (function(){
 'use strict'
-const root=document.querySelector('#desk'), role=document.body.dataset.page, key='portfolio-6-'+role
+const root=document.querySelector('#desk'), role=document.body.dataset.page, key='proof-7-'+role
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const pct=(n,d=1)=>d?(100*n/d).toFixed(2)+'%':'—',cash=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}),num=n=>n.toLocaleString('en-US')
 const stats=(...items)=>`<div class="numbers">${items.map(([a,b])=>`<div><strong>${a}</strong>${b}</div>`).join('')}</div>`

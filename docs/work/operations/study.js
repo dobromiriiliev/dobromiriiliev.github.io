@@ -11,6 +11,9 @@ window.study = function({stats,select,field,check,btn,tbl,box,row,duo,flag,sum,c
    if(e.count>caps[rooms.indexOf(e.room)])warnings.push(`${name} exceeds ${e.room} capacity by ${e.count-caps[rooms.indexOf(e.room)]}. Move rooms or cap entry.`)
    if(+e.start+e.length>1080)warnings.push(`${name} runs past 18:00. Confirm overtime with facilities.`)
    s.events.slice(0,i).forEach((other,j)=>{
+    const gap=Math.max(+other.start-(+e.start+e.length),+e.start-(+other.start+other.length))
+    if(gap>=0&&gap<s.buffer&&(e.room===other.room||e.kit===other.kit))
+     warnings.push(names[j]+' and '+name+' have '+gap+' min to reset shared resources. Allow '+s.buffer+' min.')
     if(+other.start<+e.start+e.length&&+e.start<+other.start+other.length){
      const shared=['speaker','kit','room'].filter(k=>e[k]===other[k]).map(k=>e[k])
      if(shared.length)warnings.push(`${names[j]} and ${name} both need ${shared.join(', ')}. Change the assignment or time.`)
@@ -23,15 +26,15 @@ window.study = function({stats,select,field,check,btn,tbl,box,row,duo,flag,sum,c
  }
  const status=['Confirm speakers','Check AV and room access','Distribute final agenda','Reconcile receipts'],owners=['Program lead','Tech lead','Host','Finance']
  return {
-  init:{events:names.map((_,i)=>({start:[780,810,870,900][i],length:60,room:rooms[[0,0,1,2][i]],speaker:speakers[i],kit:kits[[0,0,2,0][i]],count:[55,72,88,42][i],attended:[49,63,75,34][i],cost:[140,220,280,120][i]})),budget:2200,vendor:money[0][0],paid:2060,approved:false,done:[true,false,false,false]},
+  init:{buffer:15,events:names.map((_,i)=>({start:[780,810,870,900][i],length:60,room:rooms[[0,0,1,2][i]],speaker:speakers[i],kit:kits[[0,0,2,0][i]],count:[55,72,88,42][i],attended:[49,63,75,34][i],cost:[140,220,280,120][i]})),budget:2200,vendor:money[0][0],paid:2060,approved:false,done:[true,false,false,false]},
   label:'Download operations report ↓',
   validate(s,k){if(k.endsWith('.start')&&+k.split('.')[1]>=0&&s.events[+k.split('.')[1]].start%15)return 'Start on a quarter hour.'},
   changed(s,k){if(k==='vendor'||k.endsWith('.count'))s.approved=false},
-  action(s,k){if(k==='resolve'){s.events[1].room='Hall';s.events[1].kit='AV 2';return 'Moved the ML workshop to the Hall and reserved AV 2. Recheck outstanding items.'}},
+  action(s,k){if(k==='resolve'){s.events[1].start=795;s.events[1].room='Hall';s.events[1].kit='AV 2';return 'Reserved the Hall and AV 2 at 13:15. Recheck outstanding items.'}},
   html(s){
    const {warnings,n,actual,budget,cost}=calculate(s)
    return stats([n,'Session registrations'],[cash(cost),'Forecast'],[cash(budget-cost),'Budget remaining'],[warnings.length,'Open issues'])+
-    row('<b>Four sessions · local time</b>',btn('resolve','Move ML workshop to Hall + AV 2'))+
+    row(field('buffer','Reset time (minutes)',s.buffer,0,60,5),btn('resolve','Move ML to Hall + AV 2 at 13:15'))+
     tbl(['Session','Start','Minutes','Space','Presenter','Equipment','Seats','Fixed $'],s.events.map((e,i)=>{
      const k='events.'+i+'.',lab=t=>`<span class="sr">${names[i]} ${t}</span>`
      return [names[i],`<label>${lab('Start')}<select data-k="${k}start">${Array.from({length:32},(_,j)=>600+j*15).map(m=>`<option value="${m}" ${m==e.start?'selected':''}>${hour(m)}</option>`).join('')}</select></label>`,field(k+'length',names[i]+' duration',e.length,15,180,15),select(k+'room',lab('Room'),rooms,e.room),select(k+'speaker',lab('Speaker'),speakers,e.speaker),select(k+'kit',lab('AV'),kits,e.kit),field(k+'count',names[i]+' reservations',e.count,1,200),field(k+'cost',names[i]+' cost',e.cost)]
@@ -44,7 +47,7 @@ window.study = function({stats,select,field,check,btn,tbl,box,row,duo,flag,sum,c
   },
   export(s){
    const {warnings,n,actual,cost}=calculate(s)
-   download('event-review.txt',['Event operations | Simulation','Master schedule',...s.events.map((e,i)=>[names[i],hour(+e.start)+'–'+hour(+e.start+e.length),e.room,e.speaker,e.kit,e.count+' seats',cash(e.cost),e.attended+' attended'].join(' | ')),'','Open issues',...warnings,'','Procurement',...money.map(q=>q[0]+' '+cash(quote(q,n))),s.vendor+' • '+(s.approved?'approved':'pending'),`Budget ${cash(s.budget)} / Forecast ${cash(cost)} / Paid ${cash(s.paid)} / Remaining ${cash(s.budget-s.paid)}`,`${actual} check-ins for ${n} seats. Attendance ${(actual/n*100).toFixed(1)}%`,'','Actions',...status.map((t,i)=>(s.done[i]?'Done':'Due')+' • '+owners[i]+' • '+t),'Recheck room assignments and order quantities against attendance before rebooking.'].join('\n'))
+   download('event-review.txt',['Event operations | Simulation','Master schedule • reset time '+s.buffer+' min',...s.events.map((e,i)=>[names[i],hour(+e.start)+'–'+hour(+e.start+e.length),e.room,e.speaker,e.kit,e.count+' seats',cash(e.cost),e.attended+' attended'].join(' | ')),'','Open issues',...warnings,'','Procurement',...money.map(q=>q[0]+' '+cash(quote(q,n))),s.vendor+' • '+(s.approved?'approved':'pending'),`Budget ${cash(s.budget)} / Forecast ${cash(cost)} / Paid ${cash(s.paid)} / Remaining ${cash(s.budget-s.paid)}`,`${actual} check-ins for ${n} seats. Attendance ${(actual/n*100).toFixed(1)}%`,'','Actions',...status.map((t,i)=>(s.done[i]?'Done':'Due')+' • '+owners[i]+' • '+t),'Recheck room assignments and order quantities against attendance before rebooking.'].join('\n'))
   }
  }
 };

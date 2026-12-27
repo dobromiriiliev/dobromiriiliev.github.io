@@ -75,7 +75,7 @@ const panels={
     const best=eligible.filter(r=>r[3]===peak).map(r=>r[0]);
     const decision=best.length>1?'Review '+best.join(' and '):best.length?'Review cut '+best[0]:'Wait for data';
     const reason=eligible.length===0?'No cut meets both thresholds.':eligible.length===1?'Only one cut qualifies. Wait for a second comparison.':best.length>1?'The leading edits are tied. Inspect their retention curves before choosing.':'Inspect the leading cut for a moment to test again. The samples have different audiences.';
-    report=['Dobi Learn sample edit review | Synthetic data','Eligibility: at least 24 hours and '+n+' views.',...cuts.map(([k,v,h,p])=>k+'  '+v+' views  '+h+' hours  '+p+'% viewed  '+(v>=n&&h>=24?'eligible':'hold')),decision,reason].join('\n');
+    report=['Visual Math sample edit review | Synthetic data','Eligibility: at least 24 hours and '+n+' views.',...cuts.map(([k,v,h,p])=>k+'  '+v+' views  '+h+' hours  '+p+'% viewed  '+(v>=n&&h>=24?'eligible':'hold')),decision,reason].join('\n');
     return '<div class="leg"><b>Cut · views · age</b><b>Avg. viewed · status</b></div>'+cuts.map(([k,v,h,p])=>paired('Cut '+k+' · '+v+' views · '+h+'h',p+'%',v>=n&&h>=24?'Eligible':'On hold')).join('')+'<p><b>'+decision+'</b></p>'+line(reason)+exportButton('Save edit review');
   }
 };
