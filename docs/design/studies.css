@@ -572,3 +572,13 @@ html:has(.viewer[open]){overflow:hidden}
  .reviewExample figcaption{padding:12px 14px}
  .reviewExample .exampleNote{margin-inline:14px}
 }
+
+.plotChoice[hidden]{display:none}
+.compareLinks{display:flex;align-items:center;flex-wrap:wrap;column-gap:20px}
+#comparePlots,.hero .compareLinks a{min-height:44px;color:var(--link);font:700 15px/1.4 DM,Arial,sans-serif;padding:11px 0;border:0;text-decoration:underline;text-underline-offset:.19em}
+#comparePlots:hover,.hero .compareLinks a:hover{background:transparent;text-decoration-thickness:2px}
+@media(max-width:490px){
+ .compareLinks{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-items:stretch}
+ #comparePlots,.hero .compareLinks a{font-size:14px;text-align:left;padding:8px 0}
+}
+.hero .compareLinks a{display:flex;align-items:center}

@@ -83,16 +83,18 @@ function draw() {
   }
   ctx.beginPath();ctx.arc(...xy(new Vector3()),4.5,0,2*Math.PI);ctx.fillStyle="#fff";ctx.fill();
 }
-// Optional single-plot condition for a moderated comparison. No responses are stored.
+// In a moderated task the layout is fixed. Portfolio visitors can compare the same cut in both layouts.
 const task=new URLSearchParams(location.search);
-const onePlot=task.get("task")==="1" && task.get("plots")==="single";
+const moderated=task.get("task")==="1";
+let onePlot=moderated && task.get("plots")==="single";
 let selectedPlot=0;
-if(onePlot){
+if(!moderated || onePlot){
   const group=document.createElement("div");
   group.className="presets plotChoice";group.role="group";
   group.setAttribute("aria-label","Choose a plot");
   const plots=$(".plots");
-  plots.classList.add("singlePlot");
+  plots.classList.toggle("singlePlot",onePlot);
+  group.hidden=!onePlot;
   plots.before(group);
   for(const [i,title] of ["Slice A","Slice B"].entries()){
     const button=document.createElement("button");
@@ -100,6 +102,25 @@ if(onePlot){
     button.onclick=()=>{selectedPlot=i;setAngle(angle.value)};
     group.append(button)
   }
+}
+if(!moderated){
+  const toggle=$("#comparePlots");
+  toggle.hidden=false;
+  const layout=single=>{
+    onePlot=single;
+    $(".plotChoice").hidden=!single;
+    $(".plots").classList.toggle("singlePlot",single);
+    for(const plot of document.querySelectorAll(".plots>div"))plot.hidden=false;
+    toggle.textContent=single?"Show both plots":"Try one plot";
+    setAngle(angle.value);
+  };
+  toggle.onclick=()=>layout(!onePlot);
+  $("#trySketch").onclick=e=>{
+    e.preventDefault();
+    layout(true);
+    $(".plotChoice button[aria-pressed=true]").focus({preventScroll:true});
+    $(".device").scrollIntoView({block:"center"});
+  };
 }
 function setAngle(v){
   angle.value=String(v);

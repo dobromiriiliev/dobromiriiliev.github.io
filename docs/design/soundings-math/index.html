@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=9">
+<link rel="stylesheet" href="../studies.css?v=10">
 </head>
 <body class="soundings-math">
 <a class="skip" href="#content">Skip to content</a>
@@ -48,7 +48,7 @@
 <div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="bShape"/></svg><span>Slice B<strong id="bText">Opens down</strong></span></div></div>
 </div>
 </div>
-<figcaption id="controls">Drag to rotate. Try 45°, then 90°. <a href="#immersive">Try the headset simulation ↓</a></figcaption>
+<figcaption id="controls">Drag to rotate. Try 45°, then 90°.<span class="compareLinks"><button type="button" id="comparePlots" hidden>Try one plot</button><a href="#gesture">Test pinch input&nbsp;↓</a></span></figcaption>
 <noscript><img src="../surface.svg" alt="A saddle surface with perpendicular cross sections. Enable JavaScript for rotation and slicing."></noscript>
 </figure></section>
 
@@ -60,7 +60,7 @@
 <a class="kitlink" href="../prototypes/soundings-math/#ready">Go straight to the pinch lab →</a></div>
 <a class="samplescreen" href="../prototypes/soundings-math/" aria-label="Try the Soundings Math prototype"><img src="../prototypes/art/soundings-math-01.png" width="390" height="812" loading="lazy" alt="A curved saddle at zero degrees and a tracking loss prompt holding the cut at 45 degrees."><img src="../prototypes/art/soundings-math-11.png" width="390" height="812" loading="lazy" alt=""></a></section>
 <section id="iterations" class="gallery" aria-labelledby="gallery-title">
-<div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Two curves, one viewpoint</h2></div><p>The first viewer hid the far curve. One larger plot still forced a learner to remember the other. I shortened the model to fit two plots at the same scale.</p></div>
+<div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Two curves, one viewpoint</h2></div><p>The first viewer hid the far curve. Showing one plot at a time meant remembering the other curve. I shortened the model to fit two plots at the same scale.</p></div>
 <nav class="choose" aria-label="Visual iterations"><a href="#frame-1" data-frame="1"><img loading="lazy" alt="" src="../frames/editor.png"><span>01</span> Original</a><a href="#frame-2" data-frame="2"><img loading="lazy" alt="" src="../frames/math-sketch.svg"><span>02</span> Sketch</a><a href="#frame-3" data-frame="3"><img loading="lazy" alt="" src="../frames/math-detail.png"><span>03</span> Prototype</a></nav>
 <article class="version" id="frame-1">
 <div class="board"><a class="enlarge" href="../frames/editor.png" aria-label="Enlarge original"><img alt="The saddle hides part of the red curve. A single slider changes both slices." src="../frames/editor.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
@@ -68,7 +68,7 @@
 </article>
 <article class="version" id="frame-2">
 <div class="board"><a class="enlarge" href="../frames/math-sketch.svg" aria-label="Enlarge sketch"><img alt="Wireframe with a small plot to the right of the surface and a toggle for slices A and B." src="../frames/math-sketch.svg" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
-<div class="versionText"><small>02 / Alternative explored</small><h3>One plot saves space</h3><p>A switch would give each curve more room, especially on a phone. I set it aside because seeing one curve at a time still asks a learner to remember the other.</p><a href="../frames/math-sketch.svg" download>Download the SVG wireframe ↓</a></div>
+<div class="versionText"><small>02 / Alternative explored</small><h3>One plot saves space</h3><p>A switch would give each curve more room, especially on a phone. I set it aside because seeing one curve at a time still asks a learner to remember the other.</p><a href="#model" id="trySketch">Try the one-plot layout ↑</a></div>
 </article>
 <article class="version" id="frame-3">
 <div class="board"><a class="enlarge" href="../frames/math-detail.png" aria-label="Enlarge prototype"><img alt="The viewer now shows both line profiles at the same scale with a label for each." src="../frames/math-detail.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
@@ -81,8 +81,8 @@
 <div class="sim">
 <canvas id="stereoPreview" width="1100" height="720" role="img" aria-label="Simulated headset view of the saddle and a panel above it"></canvas>
 <p id="staticNote" hidden>WebGL is unavailable. The feedback strip below shows each state.</p>
-<div class="lean"><label for="lean">Lean sideways</label><output for="lean" id="leanDistance">Centered</output>
-<input type="range" id="lean" min="-32" max="32" value="0" step="2" aria-label="Simulated sideways movement in centimeters"></div>
+<div class="lean"><label for="lean">Lean sideways</label><output for="lean" id="leanDistance">16 cm right</output>
+<input type="range" id="lean" min="-32" max="32" value="16" step="2" aria-label="Simulated sideways movement in centimeters"></div>
 </div>
 <div class="settings">
 <small>01 &nbsp; / &nbsp; Anchor the panel to</small>
@@ -102,7 +102,7 @@
 <details class="more" id="recording"><summary>Watch the original simulated gestures · 12 seconds</summary><figure class="movie"><video controls playsinline preload="none" poster="../frames/poster.jpg" width="960" height="540" aria-label="Silent simulation of the WebXR saddle. Two pinches change the slice from zero to 45 and then 90 degrees." aria-describedby="movie-caption"><source src="../frames/pinch.mp4" type="video/mp4"></video>
 <figcaption id="movie-caption"><strong>12 seconds · Simulated WebXR input</strong> The dots represent the thumb and index finger. The first pinch flattens both slices. The second reverses their curvature. <a href="../frames/pinch.mp4">Open video →</a></figcaption></figure>
 </details>
-<script type="module" src="../spatial.js?v=1"></script>
+<script type="module" src="../spatial.js?v=2"></script>
 <details class="more" id="gestureStudy"><summary>Why I chose 35 mm · Replay four simulations</summary>
 <section class="gesture" id="gesture" aria-labelledby="gesture-title">
 <div class="gestureTitle">
@@ -152,7 +152,7 @@
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
 <script type="module" src="../iterations.js?v=4"></script>
 <a class="next" href="../dobi-atlas/"><small>Next case study</small> Dobi Atlas <span>→</span></a>
-<script type="module" src="../surface.js?v=9"></script>
+<script type="module" src="../surface.js?v=10"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

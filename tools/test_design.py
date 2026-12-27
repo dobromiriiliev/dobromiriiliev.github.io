@@ -34,6 +34,20 @@ def math(page):
     assert len(initial)>10000 and plots()==["Opens up","Opens down"]
     canvas.press("ArrowRight")
     assert pixels()!=initial and plots()==["Opens up","Opens down"]
+    rotated=pixels()
+    page.locator("#comparePlots").press("Enter")
+    assert page.locator(".plots strong:visible").count()==1
+    page.locator(".plotChoice button").last.click()
+    assert page.locator(".plots strong:visible").inner_text()=="Opens down"
+    page.locator("#comparePlots").click()
+    assert pixels()==rotated and page.locator(".plots strong:visible").count()==2
+    page.locator(".choose a").nth(1).click()
+    page.locator("#trySketch").click()
+    assert page.locator(".plotChoice button:focus").inner_text()=="Slice B"
+    page.locator("[data-angle='45']").click()
+    page.locator("#comparePlots").click()
+    assert page.locator("#angle").input_value()=="45" and plots()==["Straight","Straight"]
+    page.locator("[data-angle='0']").click()
     canvas.press("Home")
     assert pixels()==initial
     canvas.scroll_into_view_if_needed()
@@ -322,6 +336,7 @@ def check(base):
                     p.goto(base+"design/"+path+"/?task=1")
                     assert not p.locator(".gallery").is_visible()
                     assert p.locator(".device").is_visible()
+                    assert not p.locator("#comparePlots").is_visible()
             print(f"Passed at {width}px",flush=True)
         p.goto(base+"design/soundings-math/?task=1&plots=single")
         assert p.locator('.plots strong:visible').count()==1
