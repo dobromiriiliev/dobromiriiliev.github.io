@@ -39,7 +39,7 @@ section,article,.wrap,.duo>*{min-width:0}
 .fields b{align-self:center}
 .footline{align-items:center;border-top:1px solid var(--line);margin:20px 0 0;padding-top:18px;font-size:14px}
 .footline span{color:#465d6a;margin-left:auto}
-.tablebox{max-width:100%;overflow:auto;margin:12px 0;scrollbar-color:#96a8b0 #ecf0f2}
+.tablebox{position:relative;max-width:100%;overflow:auto;margin:12px 0;scrollbar-color:#96a8b0 #ecf0f2}
 table{font-size:14px;text-align:left;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:10px 9px;border-bottom:1px solid #d7dfe2}
 thead th{background:#edf2f4;white-space:nowrap}
