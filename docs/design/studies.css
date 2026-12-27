@@ -332,3 +332,28 @@ html:has(.viewer[open]){overflow:hidden}
 .task .hero{display:block;max-width:660px;margin:auto;padding:20px 0}
 .task .device{margin-inline:auto}
 .task .hero figure{margin:0}
+
+/* Clickable mobile flows */
+.opening .eyebrow span{display:inline-flex;align-items:center;gap:16px}
+.walk,.newFlows{display:grid;align-items:center;grid-template-columns:1fr 1.15fr;border-block:1px solid var(--rule);gap:4%;margin:12px 0 46px;background:#fffdf6}
+.walk small,.newFlows small{color:var(--link)}
+.walk h2,.newFlows h2{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.05em;line-height:1.08;margin:14px 0 17px}
+.walk p,.newFlows p{font:20px/1.5 Georgia,serif}
+.walkCopy{padding:36px 0 36px clamp(12px,3vw,42px)}
+.samplescreen{display:flex;background:radial-gradient(#93c9c4 .8px,transparent .9px) 0 0/16px 16px,#dcf2ef;align-items:end;height:100%;min-height:0}
+.lavender .samplescreen{background:radial-gradient(#baafea .8px,transparent .9px) 0 0/16px 16px,#eae6fd}
+.samplescreen img{width:100%;height:auto;display:block}
+.playlinks{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;margin:24px 0 13px;font-size:16px;font-weight:650}
+.playlinks .play{background:#0c2338;color:#fff;border-radius:6px;display:inline-flex;padding:12px 18px;gap:10px;text-decoration:none;align-items:center}
+.playlinks .play:hover{background:#155c65}
+.kitlink{font-size:15px}
+.newFlows{margin:41px 0 0;padding:30px;gap:6%;grid-template-columns:1fr 1fr}
+.newFlows h2{font-size:31px;margin:8px 0}
+.newFlows p{font-size:18px;max-width:38ch}
+.pairLinks>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:24px;padding:18px 0}
+.pairLinks>div+div{border-top:1px solid var(--rule)}
+.pairLinks a{font-size:16px;font-weight:650}
+@media(max-width:960px){.newFlows{grid-template-columns:1fr;gap:10px}.newFlows p{max-width:none}.walk h2{font-size:31px}.walk p{font-size:18px}}
+@media(max-width:790px){.walk{grid-template-columns:1fr;gap:0}.walkCopy{padding:24px}.samplescreen img{max-width:480px;margin:0 auto}.newFlows{padding:21px}}
+@media(max-width:500px){.opening .eyebrow span{gap:12px}.opening .eyebrow{font-size:10px;letter-spacing:.02em}.opening .eyebrow a{font-size:14px}.pairLinks>div{grid-template-columns:1fr auto;gap:7px 20px;padding:13px 0}.pairLinks strong{grid-column:1/-1}.pairLinks a{width:fit-content;display:flex;gap:4px;align-items:center;min-height:42px}.walkCopy{padding:20px 16px}.playlinks{gap:12px 16px}.playlinks .play{padding:12px;font-size:15px}}
+@media(max-width:360px){.opening .eyebrow a{font-size:12px}.opening .eyebrow span{gap:9px}.opening .eyebrow{font-size:9.6px}}

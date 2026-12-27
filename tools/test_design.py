@@ -131,7 +131,7 @@ STEREO = """async () => {
 
 
 def history(page,width):
-    page.locator(".opening a").click()
+    page.locator('.opening a[href="#iterations"]').click()
     tabs = page.locator(".choose a")
     assert tabs.count()==3 and page.locator(".version:visible").count()==1
     tabs.first.press("ArrowRight")
