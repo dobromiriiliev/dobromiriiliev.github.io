@@ -1,0 +1,145 @@
+id,query,candidate,gold,review
+R001,Explain the method • Find a change of basis,,missing,missing
+R002,Practice problem • Apply the spectral theorem,Find a left inverse,unrelated,unrelated
+R003,Explain the method • Find a change of basis,Compute coordinates,related,related
+R004,Worked example • Apply the spectral theorem,Check symmetry,related,direct
+R005,Explain the method • Calculate a matrix trace,,missing,related
+R006,Worked example • Compute a projection,,missing,missing
+R007,Practice problem • Find a change of basis,Find a change of basis,direct,direct
+R008,Practice problem • Construct an orthonormal basis,Calculate a matrix trace,unrelated,unrelated
+R009,Worked example • Find a basis for the kernel,,missing,missing
+R010,Worked example • Construct an orthonormal basis,,missing,missing
+R011,Explain the method • Construct an orthonormal basis,Remove a projection,related,related
+R012,Worked example • Compute a projection,Compute a projection,direct,direct
+R013,Practice problem • Apply the spectral theorem,,missing,direct
+R014,Explain the method • Calculate a matrix trace,Identify diagonal entries,related,related
+R015,Practice problem • Diagonalize a matrix,Find eigenvectors,related,related
+R016,Practice problem • Compute a projection,Find an inverse,unrelated,unrelated
+R017,Explain the method • Calculate a matrix trace,Calculate a matrix trace,direct,direct
+R018,Explain the method • Find a basis for the kernel,Find a basis for the kernel,direct,direct
+R019,Explain the method • Find a column space basis,Evaluate a dot product,unrelated,related
+R020,Worked example • Find eigenvectors,Find eigenvectors,direct,direct
+R021,Explain the method • Apply the spectral theorem,Apply the spectral theorem,direct,direct
+R022,Worked example • Diagonalize a matrix,Find eigenvectors,related,related
+R023,Practice problem • Find a column space basis,,missing,missing
+R024,Practice problem • Test invertibility,Evaluate a determinant,related,unrelated
+R025,Worked example • Find a change of basis,Compute coordinates,related,related
+R026,Explain the method • Fit a least squares line,Test invertibility,unrelated,unrelated
+R027,Explain the method • Compute a projection,,missing,missing
+R028,Explain the method • Fit a least squares line,Fit a least squares line,direct,related
+R029,Practice problem • Find a basis for the kernel,Find a basis for the kernel,direct,direct
+R030,Practice problem • Test invertibility,,missing,missing
+R031,Worked example • Calculate a matrix trace,Solve normal equations,unrelated,unrelated
+R032,Practice problem • Fit a least squares line,Compute a projection,related,related
+R033,Worked example • Construct an orthonormal basis,Construct an orthonormal basis,direct,direct
+R034,Practice problem • Find a basis for the kernel,Locate free variables,related,related
+R035,Explain the method • Find eigenvectors,Find eigenvectors,direct,direct
+R036,Worked example • Find a change of basis,Apply the spectral theorem,unrelated,unrelated
+R037,Practice problem • Find a column space basis,Evaluate a dot product,unrelated,unrelated
+R038,Worked example • Find a change of basis,,missing,missing
+R039,Explain the method • Find eigenvectors,Evaluate a determinant,unrelated,unrelated
+R040,Worked example • Construct an orthonormal basis,Remove a projection,related,related
+R041,Practice problem • Apply the spectral theorem,Apply the spectral theorem,direct,direct
+R042,Explain the method • Find a change of basis,Apply the spectral theorem,unrelated,unrelated
+R043,Practice problem • Find a column space basis,Identify pivot columns,related,related
+R044,Worked example • Find eigenvectors,Solve a null space,related,related
+R045,Explain the method • Solve a linear system,Identify pivot columns,related,related
+R046,Explain the method • Solve a linear system,Solve a linear system,direct,unrelated
+R047,Worked example • Diagonalize a matrix,Diagonalize a matrix,direct,related
+R048,Worked example • Apply the spectral theorem,,missing,missing
+R049,Explain the method • Fit a least squares line,Compute a projection,related,related
+R050,Practice problem • Apply the spectral theorem,Check symmetry,related,related
+R051,Worked example • Diagonalize a matrix,,missing,missing
+R052,Worked example • Calculate a matrix trace,Identify diagonal entries,related,missing
+R053,Practice problem • Find a column space basis,Find a column space basis,direct,direct
+R054,Worked example • Find eigenvectors,,missing,missing
+R055,Explain the method • Apply the spectral theorem,Find a left inverse,unrelated,unrelated
+R056,Practice problem • Construct an orthonormal basis,Remove a projection,related,missing
+R057,Explain the method • Test invertibility,Test invertibility,direct,unrelated
+R058,Practice problem • Construct an orthonormal basis,Construct an orthonormal basis,direct,direct
+R059,Worked example • Solve a linear system,Measure a matrix norm,unrelated,unrelated
+R060,Explain the method • Calculate a matrix trace,Solve normal equations,unrelated,unrelated
+R061,Explain the method • Compute a projection,Find an inverse,unrelated,unrelated
+R062,Worked example • Apply the spectral theorem,Apply the spectral theorem,direct,direct
+R063,Practice problem • Fit a least squares line,Fit a least squares line,direct,related
+R064,Practice problem • Find a change of basis,,missing,missing
+R065,Explain the method • Find a basis for the kernel,,missing,unrelated
+R066,Practice problem • Calculate a matrix trace,Calculate a matrix trace,direct,missing
+R067,Worked example • Compute a projection,Find an inverse,unrelated,unrelated
+R068,Worked example • Solve a linear system,Solve a linear system,direct,unrelated
+R069,Practice problem • Compute a projection,Evaluate a dot product,related,related
+R070,Practice problem • Calculate a matrix trace,,missing,unrelated
+R071,Worked example • Diagonalize a matrix,Fit a least squares line,unrelated,unrelated
+R072,Worked example • Test invertibility,Evaluate a determinant,related,direct
+R073,Explain the method • Construct an orthonormal basis,Calculate a matrix trace,unrelated,unrelated
+R074,Practice problem • Solve a linear system,Identify pivot columns,related,related
+R075,Practice problem • Find eigenvectors,Solve a null space,related,related
+R076,Explain the method • Apply the spectral theorem,Check symmetry,related,related
+R077,Worked example • Fit a least squares line,Test invertibility,unrelated,unrelated
+R078,Worked example • Find a basis for the kernel,Compute a projection,unrelated,unrelated
+R079,Explain the method • Diagonalize a matrix,Fit a least squares line,unrelated,unrelated
+R080,Practice problem • Find eigenvectors,Find eigenvectors,direct,direct
+R081,Worked example • Find a change of basis,Find a change of basis,direct,direct
+R082,Worked example • Find a column space basis,Find a column space basis,direct,direct
+R083,Explain the method • Diagonalize a matrix,Diagonalize a matrix,direct,direct
+R084,Explain the method • Construct an orthonormal basis,Construct an orthonormal basis,direct,related
+R085,Practice problem • Find eigenvectors,,missing,direct
+R086,Worked example • Construct an orthonormal basis,Calculate a matrix trace,unrelated,unrelated
+R087,Worked example • Fit a least squares line,Compute a projection,related,related
+R088,Explain the method • Compute a projection,Compute a projection,direct,direct
+R089,Explain the method • Test invertibility,Evaluate a determinant,related,related
+R090,Practice problem • Construct an orthonormal basis,,missing,missing
+R091,Worked example • Find a column space basis,Identify pivot columns,related,related
+R092,Worked example • Find a column space basis,Evaluate a dot product,unrelated,unrelated
+R093,Practice problem • Find a change of basis,Compute coordinates,related,related
+R094,Worked example • Find eigenvectors,Evaluate a determinant,unrelated,unrelated
+R095,Explain the method • Diagonalize a matrix,Find eigenvectors,related,missing
+R096,Worked example • Fit a least squares line,,missing,missing
+R097,Explain the method • Find a column space basis,Find a column space basis,direct,direct
+R098,Practice problem • Fit a least squares line,,missing,missing
+R099,Explain the method • Test invertibility,,missing,missing
+R100,Explain the method • Diagonalize a matrix,,missing,missing
+R101,Practice problem • Diagonalize a matrix,Diagonalize a matrix,direct,direct
+R102,Explain the method • Find a basis for the kernel,Compute a projection,unrelated,unrelated
+R103,Explain the method • Test invertibility,Plot a regression line,unrelated,unrelated
+R104,Worked example • Solve a linear system,,missing,missing
+R105,Explain the method • Find a column space basis,Identify pivot columns,related,related
+R106,Practice problem • Test invertibility,Plot a regression line,unrelated,unrelated
+R107,Explain the method • Solve a linear system,,missing,missing
+R108,Worked example • Apply the spectral theorem,Find a left inverse,unrelated,unrelated
+R109,Explain the method • Apply the spectral theorem,,missing,missing
+R110,Worked example • Compute a projection,Evaluate a dot product,related,unrelated
+R111,Practice problem • Diagonalize a matrix,,missing,missing
+R112,Practice problem • Compute a projection,,missing,missing
+R113,Explain the method • Compute a projection,Evaluate a dot product,related,related
+R114,Explain the method • Find a column space basis,,missing,missing
+R115,Practice problem • Solve a linear system,,missing,missing
+R116,Worked example • Fit a least squares line,Fit a least squares line,direct,direct
+R117,Worked example • Test invertibility,,missing,missing
+R118,Explain the method • Find a change of basis,Find a change of basis,direct,direct
+R119,Worked example • Test invertibility,Test invertibility,direct,direct
+R120,Explain the method • Find eigenvectors,Solve a null space,related,related
+R121,Practice problem • Fit a least squares line,Test invertibility,unrelated,unrelated
+R122,Worked example • Find a column space basis,,missing,missing
+R123,Worked example • Calculate a matrix trace,,missing,missing
+R124,Practice problem • Solve a linear system,Measure a matrix norm,unrelated,unrelated
+R125,Explain the method • Find eigenvectors,,missing,missing
+R126,Practice problem • Solve a linear system,Solve a linear system,direct,direct
+R127,Practice problem • Compute a projection,Compute a projection,direct,direct
+R128,Practice problem • Test invertibility,Test invertibility,direct,direct
+R129,Worked example • Find a basis for the kernel,Find a basis for the kernel,direct,direct
+R130,Practice problem • Calculate a matrix trace,Identify diagonal entries,related,related
+R131,Explain the method • Solve a linear system,Measure a matrix norm,unrelated,unrelated
+R132,Practice problem • Find a basis for the kernel,,missing,missing
+R133,Worked example • Solve a linear system,Identify pivot columns,related,related
+R134,Explain the method • Fit a least squares line,,missing,missing
+R135,Practice problem • Diagonalize a matrix,Fit a least squares line,unrelated,unrelated
+R136,Explain the method • Find a basis for the kernel,Locate free variables,related,related
+R137,Practice problem • Find a change of basis,Apply the spectral theorem,unrelated,unrelated
+R138,Explain the method • Construct an orthonormal basis,,missing,missing
+R139,Practice problem • Find a basis for the kernel,Compute a projection,unrelated,unrelated
+R140,Practice problem • Calculate a matrix trace,Solve normal equations,unrelated,unrelated
+R141,Worked example • Find a basis for the kernel,Locate free variables,related,related
+R142,Worked example • Test invertibility,Plot a regression line,unrelated,unrelated
+R143,Worked example • Calculate a matrix trace,Calculate a matrix trace,direct,direct
+R144,Practice problem • Find eigenvectors,Evaluate a determinant,unrelated,unrelated
