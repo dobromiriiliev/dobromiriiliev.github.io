@@ -98,6 +98,10 @@
         "lang-py",
         "tests"
       ],
+      "20f095ec348ea574579127574a9f06d630aac898": [
+        "lang-js",
+        "events"
+      ],
       "23337e63d815dce3bba3e5352830ac316d217018": [
         "lang-js",
         "hash",
@@ -147,6 +151,9 @@
         "lang-js",
         "hash",
         "storage"
+      ],
+      "5fef1119350181bc3d2619c1e75d9b2862b31062": [
+        "lang-py"
       ],
       "700e26fca9c5b63ca8d98329bc456166f98e87bb": [
         "lang-js"
