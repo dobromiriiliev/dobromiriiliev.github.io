@@ -1528,7 +1528,7 @@ function showWebsite(page) {
   document.title =
     "Dobromir Iliev · " +
     (page.dataset.view === "home"
-      ? "Software and research"
+      ? "Product design and engineering"
       : page.dataset.title);
   if (page.dataset.view === "projects") filterProjects();
   if (page.dataset.view === "writeups" && !$("#demo").firstChild) switchTool(3);

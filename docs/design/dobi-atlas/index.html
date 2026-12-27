@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dobi Atlas · Dobromir Iliev</title>
+<link rel="canonical" href="https://dobromiriiliev.github.io/design/dobi-atlas/">
+<meta name="description" content="A Chrome extension that turns Canvas course materials into a study map. Work through a sample review and follow it back to the course notes.">
+<meta property="og:title" content="Dobi Atlas · Dobromir Iliev">
+<meta property="og:description" content="A Chrome extension that turns Canvas course materials into a study map. Work through a sample review and follow it back to the course notes.">
+<meta property="og:url" content="https://dobromiriiliev.github.io/design/dobi-atlas/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://dobromiriiliev.github.io/design/atlas.jpg">
+<meta property="og:image:alt" content="An Atlas review question with links to the two prerequisites">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d2439">
+<link rel="icon" href="../../assets/computer.png">
+<link rel="stylesheet" href="../studies.css">
+</head>
+<body class="dobi-atlas">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap top">
+<a class="brand" href="../../"><img width="34" height="34" src="../../assets/channel.webp" alt="">Dobromir Iliev</a>
+<nav aria-label="Case studies"><a href="../">Design</a><a href="../soundings-math/">Soundings Math</a><a href="../dobi-atlas/" aria-current="page">Dobi Atlas</a></nav>
+<a class="all" href="../../">Full portfolio →</a>
+</div></header>
+<main id="content" class="wrap">
+<section class="hero">
+<div class="summary">
+<p class="eyebrow">Case study 02 / Extension design</p>
+<h1>Dobi Atlas</h1>
+<p class="lead">A syllabus tells me what a course covers. Ten minutes before class, I need to know what to practice and which page to check if I’m stuck.</p>
+<dl><dt>My role</dt><dd>Product design and development</dd><dt>Product</dt><dd>Chrome extension for Canvas</dd><dt>Design focus</dt><dd>Navigation, practice and feedback</dd></dl>
+<a class="jump" href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">View in the Chrome Web Store →</a>
+</div>
+<figure>
+<div class="device atlas">
+<div class="bar"><span>Dobi Atlas</span><span class="formula">Sample class</span><button id="restart">Restart ↺</button></div>
+<div class="atlasBody">
+<div class="atlasTop"><small>Linear algebra / Exam 2</small><span id="count">1 review due</span></div>
+<h3 id="topic">What makes a basis?</h3>
+<div class="concepts" role="group" aria-label="Explore the study map">
+<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M75 35 H128 C160 35 149 60 182 60 H230 M75 85 H128 C160 85 149 60 182 60"/></svg>
+<button data-node="span">Span</button><button data-node="independence">Independence</button><button data-node="basis" aria-pressed="true">Basis</button></div>
+<div id="lesson"></div>
+</div>
+</div>
+<figcaption>Try the review. Check the notes, choose an answer and see what comes next. This prototype uses fictional course material and resets on reload.</figcaption>
+<noscript>Enable JavaScript to try the sample. The extension also includes a sample class.</noscript>
+</figure></section>
+<section class="chapter"><div><small>01 / The problem</small><h2>A map needs a starting point</h2></div><div>
+<p>Canvas organizes a course into pages, files and modules. An exam can draw from all three. My first version built a study map from those materials, but a map of everything still left the student to choose a path.</p>
+<p>Take the word “basis.” It depends on two separate ideas. Can the vectors reach every point in the space? Can two different combinations reach the same point? I wanted someone stuck on either question to be able to step back one concept, read the relevant passage and return to the problem.</p>
+</div></section>
+<section class="chapter"><div><small>02 / Iteration</small><h2>One place to begin</h2></div><div>
+<p>Early versions paired a desktop app with a browser bridge. In version 2.2, I moved the workflow into a single Chrome extension and brought due questions from different classes into one review queue. Students could start a review without installing a desktop app or choosing a course first.</p>
+<div class="sequence"><div><small>Early setup</small><p><span>Desktop app</span> → <span>Browser bridge</span> → <span>Course map</span></p></div><div><small>Chrome extension</small><p><span>Open Atlas</span> → <span>Next review</span></p></div></div>
+<p>If a review is due, it comes first. Otherwise Atlas looks for the nearest exam with a map, then the nearest exam without one. If there’s no exam, it returns to the last class. I kept the full map a click away for people who want to choose their own topic.</p>
+</div></section>
+<section class="chapter"><div><small>03 / Interaction design</small><h2>Show where a question came from</h2></div><div>
+<p>A topic heading can appear in a syllabus weeks before the lecture notes exist. I separated the schedule, the source passage and the practice question so the interface can say what the course materials actually support.</p>
+<p>Try <a href="#demo-source">opening the sample notes</a>. They open directly below the question. A wrong answer explains which condition fails and leaves a path back to the prerequisite. On a phone, this avoids sending the student back and forth between tabs.</p>
+<p>In version 2.4.1, I addressed a less obvious failure. A Canvas page could link to a PDF on another site. Atlas now labels that boundary and offers a way to add a copy. The extension keeps course records on the student’s device, and the handoff to <a href="https://dobilearn.com/">Dobi Learn</a> for lesson planning requires a separate action.</p>
+</div></section>
+<section class="chapter"><div><small>04 / Evaluation</small><h2>Test the way back</h2></div><div>
+<p>A browser test exposed a timing problem. Opening the notes and immediately switching to Span could leave the notes closed on return. I changed the prototype to save the open state as soon as the learner switches topics.</p>
+<p>I retested the full review by keyboard and pointer at six screen widths. Both paths now preserve the notes through a detour, support a second attempt and end at the next exam.</p>
+<p>The next test is about trust. I’d ask a student to explain why the question appeared today and point to the exact note that supports the answer. If they could solve the math but couldn’t find the note, I’d revisit the placement of the source link.</p>
+<a class="jump" href="#content">Return to the study map ↑</a>
+</div></section>
+<a class="next" href="../soundings-math/"><small>Next case study</small> Soundings Math <span>→</span></a>
+<script type="module" src="../atlas.js"></script>
+</main>
+<footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
+</body></html>

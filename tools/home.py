@@ -96,6 +96,8 @@ def project_detail(key, i):
             + links(i)
             + "</nav>"
         )
+    if key == "soundings-math":
+        text += '<a class="caseJump" href="design/soundings-math/">Read the interaction design case study →</a>'
     feed = i.get("featureSource")
     if feed or i.get("example") and key != "club":
         if not i.get("auto") or i.get("supplement") or i.get("atlas"):
@@ -269,6 +271,14 @@ def intro():
 <span>{e(stack)}</span></div><p>{e(summary)}</p>
 <a class="proof" href="{e(link,quote=True)}" aria-label="{e(title)} · {action}">{'Code' if action == 'Repository' else action} →</a></li>""")
     return f"""
+<section class="studyPair" aria-label="Product design case studies">
+<div class="sectionHead"><h3>Design case studies</h3><a href="design/">Design portfolio →</a></div>
+<div class="studyCovers">
+<a href="design/soundings-math/"><img src="design/surface.svg" width="360" height="240" alt="">
+<span><small>01 / 3D interaction</small><strong>Soundings Math</strong>Compare two curves without moving the camera.<b>Explore the surface →</b></span></a>
+<a href="design/dobi-atlas/"><img src="design/map.svg" width="360" height="240" alt="">
+<span><small>02 / Study tools</small><strong>Dobi Atlas</strong>Find the next question to practice across classes.<b>Try a review →</b></span></a>
+</div></section>
 <div class="welcome">
 <section class="career">
 <div class="sectionHead"><h3>Experience</h3>{a("#experience", "All roles →")}</div>
@@ -510,7 +520,7 @@ def make_home():
 <header class="identity">
 <img class="portrait" width="96" height="96" src="assets/channel.webp" alt="Illustrated portrait of Dobromir Iliev">
 <div class="nameplate"><h1>Dobromir Iliev</h1>
-<p>Software engineering &amp; scientific computing</p>
+<p>Product design &amp; software engineering</p>
 <small>Georgia Tech · B.S. in Computer Science · {YEAR}</small></div>
 <div class="headerPlot" aria-hidden="true"></div>
 </header>

@@ -83,6 +83,7 @@ def page():
     def project_link(key):
         return f'<a href="#{key}">{html.escape(ITEMS[key]["short"])}</a>'
 
+    intro += '<h2>Product design</h2><p><a href="design/soundings-math/">Soundings Math</a> · <a href="design/dobi-atlas/">Dobi Atlas</a></p>'
     intro += "<h2>Experience</h2>" + "".join(
         f'<p><a href="#{key}">{org}</a> · {summary}</p>'
         for key, org, _, _, summary in EXPERIENCE

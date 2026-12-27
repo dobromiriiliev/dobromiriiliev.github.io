@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soundings Math · Dobromir Iliev</title>
+<link rel="canonical" href="https://dobromiriiliev.github.io/design/soundings-math/">
+<meta name="description" content="A 3D scene editor for mathematical animation. Explore cross sections of a saddle surface using a keyboard, touch or a compatible VR headset.">
+<meta property="og:title" content="Soundings Math · Dobromir Iliev">
+<meta property="og:description" content="A 3D scene editor for mathematical animation. Explore cross sections of a saddle surface using a keyboard, touch or a compatible VR headset.">
+<meta property="og:url" content="https://dobromiriiliev.github.io/design/soundings-math/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://dobromiriiliev.github.io/design/soundings.jpg">
+<meta property="og:image:alt" content="Two cross sections of a saddle and their profile plots">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d2439">
+<link rel="icon" href="../../assets/computer.png">
+<link rel="stylesheet" href="../studies.css">
+</head>
+<body class="soundings-math">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap top">
+<a class="brand" href="../../"><img width="34" height="34" src="../../assets/channel.webp" alt="">Dobromir Iliev</a>
+<nav aria-label="Case studies"><a href="../">Design</a><a href="../soundings-math/" aria-current="page">Soundings Math</a><a href="../dobi-atlas/">Dobi Atlas</a></nav>
+<a class="all" href="../../">Full portfolio →</a>
+</div></header>
+<main id="content" class="wrap">
+<section class="hero">
+<div class="summary">
+<p class="eyebrow">Case study 01 / Spatial interaction</p>
+<h1>Soundings Math</h1>
+<p class="lead">At the center of a saddle, the same point is a minimum in one direction and a maximum in another. How do you show both at once?</p>
+<dl><dt>My role</dt><dd>Interaction design and development</dd><dt>Product</dt><dd>macOS scene editor · C++</dd><dt>Prototype</dt><dd>JavaScript, Three.js, WebXR</dd></dl>
+<a class="jump" href="../../#project-soundings-math">Explore the 12 original scenes →</a>
+</div>
+<figure>
+<div class="device lab">
+<div class="bar"><span>Surface lab</span><span class="formula">z = x² − y²</span><button id="reset">Reset ↺</button></div>
+<div class="screen"><canvas id="model" width="640" height="360" tabindex="0" aria-label="Saddle surface. Drag or press the arrow keys to rotate. Home resets the view." aria-describedby="controls"></canvas>
+<div class="meta"><span>Drag to rotate</span><span>↑ ↓ ← →</span></div></div>
+<div class="instrument">
+<div class="slider"><label for="angle">Slice angle</label><input id="angle" type="range" min="0" max="90" step="1" value="0"><output id="value" for="angle">0°</output></div>
+<div class="presets" aria-label="Slice angles"><button data-angle="0">0°</button><button data-angle="45">45°</button><button data-angle="90">90°</button></div>
+<div class="plots"><div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="aShape"/></svg><span>Slice A<strong id="aText">Opens up</strong></span></div>
+<div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="bShape"/></svg><span>Slice B<strong id="bText">Opens down</strong></span></div></div>
+</div>
+</div>
+<figcaption id="controls">Try 45°. Both curves flatten into lines. Move to 90° and the curves trade shapes. Drag the surface to check from another angle.</figcaption>
+<noscript><img src="../surface.svg" alt="A saddle surface with perpendicular cross sections. Enable JavaScript for rotation and slicing."></noscript>
+</figure></section>
+
+<section class="chapter"><div><small>01 / The problem</small><h2>One point, two answers</h2></div><div>
+<p>In a flat drawing of a saddle, the curve facing you can hide the one running away from you. A rotating animation makes the shape easier to see, but the viewer has to remember the first curve while looking for the second.</p>
+<p>I built a scene editor to put the surface, the curves and the explanation together. For the interactive version I wanted the learner to control two different things. One is where they stand. The other is where they cut.</p>
+</div></section>
+<section class="chapter"><div><small>02 / Iteration</small><h2>Keep the camera still</h2></div><div>
+<p>In the <a href="../../#project-soundings-math">original web viewer</a>, dragging rotates the scene and a slider turns the slices. That separation keeps the surface still while a student investigates a new direction.</p>
+<p>There’s a catch. Seen from the side, a curved slice can look almost flat. In the prototype above, I added two small profile plots that follow the slider and ignore camera rotation. I also added three angle shortcuts so a learner can return to the same comparison exactly.</p>
+<div class="comparison">
+<figure><svg viewBox="0 0 234 116" aria-hidden="true"><path class="axis" d="M18 77H216M117 12V103"/><path class="up" d="M22 21Q117 133 212 21"/><path class="down" d="M22 104Q117 50 212 104"/><circle cx="117" cy="77" r="4"/></svg><figcaption>Original view · The camera changes how steep each curve appears.</figcaption></figure>
+<figure><svg viewBox="0 0 234 116" aria-hidden="true"><path class="axis" d="M8 57H226M58 10V106M174 10V106"/><path class="up" d="M14 26Q58 145 102 26"/><path class="down" d="M130 90Q174 -29 218 90"/><circle cx="58" cy="85" r="4"/><circle cx="174" cy="31" r="4"/></svg><figcaption>New comparison · Both profiles use the same scale and stay face-on.</figcaption></figure>
+</div>
+<p>Two plots cost space on a phone. I kept them side by side and paired each line style with a written description so the comparison also works without color.</p>
+</div></section>
+<section class="chapter" id="immersive"><div><small>03 / Spatial prototype</small><h2>Walk around the saddle</h2></div><div>
+<p>I adapted this scene for a WebXR headset. The surface stays in front of the starting position. Moving your head changes the viewpoint, while the controller’s select action steps through 0°, 45° and 90°. The two actions mirror the controls on the flat screen.</p>
+<div class="xrPanel"><button id="vr" hidden>Enter VR</button><span id="vrNote" role="status">The 3D viewer works without a headset. Immersive mode requires a compatible WebXR browser.</span></div>
+<p>Try looking along the gold curve and then shifting sideways. The key question is whether that movement makes it easier to see why the curves switch direction.</p>
+</div></section>
+<section class="chapter"><div><small>04 / Evaluation</small><h2>What the checks cover</h2></div><div>
+<p>I checked the controls at six screen widths, from 320 to 1,440 pixels. Rotating the camera left both plots unchanged. At 45°, both plots showed a straight line. At 90°, the curves traded places. I also checked the WebGL renderer with two simulated eye positions. Headset testing is still ahead.</p>
+<p>My next study would ask learners to predict the shape at 45° before moving the slider. I’d compare explanations with and without the profile plots, then look for instances where a student changes the camera when they meant to change the cut.</p>
+<a class="jump" href="#content">Try the comparison again ↑</a>
+</div></section>
+<a class="next" href="../dobi-atlas/"><small>Next case study</small> Dobi Atlas <span>→</span></a>
+<script type="module" src="../surface.js"></script>
+</main>
+<footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
+</body></html>

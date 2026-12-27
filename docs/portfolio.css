@@ -283,3 +283,29 @@
 #personal #chapters :is(.walkTitle strong,.featureBody dt,.featureBody dd,.featureBody>p) {color:var(--desk-ink)}
 #personal #chapters :is(.trailLink a,.walkTitle a,.continue a,.evidenceMap a) {color:var(--paper-link)}
 #personal #chapters .trailLink a {text-decoration:underline}
+
+/* Pair the case studies with their live interactions on the overview. */
+#personal .studyCovers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0 24px}
+#personal #chapters .studyCovers a {display:grid;grid-template-columns:58% 42%;align-items:center;background:#102f49;color:#fff9e9;border:1px solid #132d45;min-height:175px;line-height:1.4;text-decoration:none}
+#personal .studyCovers span {grid-area:1/1;padding:18px 0 18px 22px;font-size:15px}
+#personal .studyCovers img {grid-area:1/2;width:100%;height:auto}
+#personal .studyCovers :is(b,small,strong) {display:block}
+#personal .studyCovers strong {font-size:clamp(22px,2.2vw,29px);letter-spacing:-.04em;margin:4px 0}
+#personal .studyCovers small {font:var(--desk-code);letter-spacing:.05em;text-transform:uppercase;color:var(--desk-sky)}
+#personal .studyCovers b {color:var(--desk-focus);margin-top:14px;font-size:14px}
+#personal #chapters .studyCovers a+a {background:#e4defb;color:#272248;border-color:#836eb9}
+#personal .studyCovers a+a :is(small,b) {color:#513c81}
+#personal .studyCovers a:is(:hover,:focus-visible) b {text-decoration:underline;text-underline-offset:4px}
+#personal #chapters .caseJump {display:block;text-decoration:underline;font-weight:700;margin-top:12px;color:var(--desk-link)}
+@media(max-width:935px) {
+  #personal .studyCovers {gap:12px}
+  #personal .studyCovers span {padding:15px 0 15px 15px}
+  #personal #chapters .studyCovers a {grid-template-columns:61% 39%}
+}
+@media(max-width:760px) {
+  #personal .studyCovers {grid-template-columns:1fr}
+  #personal #chapters .studyCovers a {min-height:0}
+  #personal .studyCovers img {max-height:160px}
+  #personal .studyPair .sectionHead {flex-wrap:wrap;gap:0 12px}
+  #personal .studyCovers b {margin-top:8px}
+}
