@@ -81,10 +81,6 @@
       "web": "tools/discover.py"
     },
     "blobs": {
-      "0434cbac714339b7cfd820773bcf5bda9f9776e3": [
-        "lang-js",
-        "events"
-      ],
       "08ee288a337fb6f161a9792ac8273c84cf4571a4": [
         "lang-py"
       ],
@@ -119,6 +115,10 @@
         "lang-js",
         "hash",
         "web"
+      ],
+      "3e4b6d3825638a1aedcec4d11d2d00b172bc91ef": [
+        "lang-js",
+        "events"
       ],
       "43f5e12ccf3150f492bd1b3d9c380425e0db3c7c": [
         "lang-js"
@@ -160,27 +160,30 @@
         "lang-js",
         "hash"
       ],
+      "7dbaff9f43e4db6ba4b759e8b05c099763620883": [
+        "lang-js",
+        "events",
+        "three"
+      ],
       "7f3ec70680f593e099bb94ae3f4b90693e93c1b9": [
         "lang-js",
         "hash",
         "events",
         "three"
       ],
-      "826d0580b5c85c02cd017ff5bf145baf628f7517": [
+      "8ba17d5362ebbb7134869e32192cb74f3cfa9bac": [
         "lang-js",
         "events",
         "web"
+      ],
+      "8f337c8a7dd8b720b1f214affaa77abd23c37bc1": [
+        "lang-js"
       ],
       "af7118b6b393f2cc38743f393828f4f83e172760": [
         "lang-js"
       ],
       "c1861da3bad8c5431d0ab099d852a91091714a07": [
         "lang-js"
-      ],
-      "daf36cfce3c9ebbdda0e58cfae4e96795657e500": [
-        "lang-js",
-        "events",
-        "three"
       ],
       "db7d87f30c1cd3ce26fb2d854ef07610b3868f82": [
         "lang-js",
