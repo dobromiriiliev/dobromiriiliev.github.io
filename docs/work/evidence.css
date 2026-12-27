@@ -31,3 +31,5 @@
 #readout tbody th{color:var(--dark);font-size:15px}
 #readout tbody td:before,#readout tbody th:before{content:attr(data-label);font-size:13px;font-weight:400;color:#3e5263;text-align:left;min-width:31%}
 }
+.film .edits{display:flex;gap:8px;margin:12px 0 20px}.edits button{padding:9px 15px;border:1px solid #87a2ae;border-radius:8px;font-weight:700;min-height:44px}.edits button[aria-pressed=true]{background:var(--a);color:var(--ink);border-color:var(--a)}
+.film .edit-desc{color:var(--a)}.film details summary{cursor:pointer}.validated{padding:30px 0;border-bottom:1px solid var(--line)}.validated>p{max-width:760px}.validated .refs{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:15px;font-weight:700;color:var(--dark)}
