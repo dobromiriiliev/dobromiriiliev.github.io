@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dobi Atlas · Browser verification</title>
+<link rel="stylesheet" href="../studio.css"><link rel="stylesheet" href="../lab.css">
+<style>
+.brief{max-width:870px}.brief img{width:100%;display:block;border:1px solid #81939f;border-radius:6px}
+.brief h1{font-size:clamp(40px,5vw,58px)}.brief h2{margin-top:34px}
+.brief li{padding:5px 0}.brief .steps{padding-left:22px}
+.brief .cell{margin:12px 0;background:white}.brief .cell h3{font-size:20px}.brief .cell p{margin:6px 0}.brief .stamp{color:#086058}
+@media print{.brief{width:100%}.brief img{max-height:390px;object-fit:contain}.cell{break-inside:avoid}}
+</style>
+</head>
+<body data-page="support">
+<main class="brief">
+<nav><a href="../support/">← Community support</a><a href="../projects/#record">Release history</a></nav>
+<p class="over">Dobi Atlas 2.4.1 · Chromium · December 27, 2026</p>
+<h1>Can a student tell which PDFs Atlas can read?</h1>
+<p class="lead">I checked the extension in a fresh browser profile against a simulated Canvas course. A file listed in a lesson may be hosted by someone else. Marking it as a link gives the student a next step without claiming the text was imported.</p>
+<div class="flag">Three automated checks passed locally. The original report remains open pending confirmation from the student. This run used a local build and synthetic course materials.</div>
+<h2>What I checked</h2>
+<section class="cell" id="pdf"><span class="stamp">Pass · External PDFs</span><h3>Repeated links should appear once</h3>
+<p>I presented 13 link variants twice on one course page. The test found the seven expected external PDF references once each. It also checked the “Link only” label on a separate module item, the expandable list and the “Add materials” action.</p>
+<p>External files stayed on their original hosts. The extension preserved direct links and explained how to supply a local copy.</p></section>
+<section class="cell"><span class="stamp">Pass · Syllabus</span><h3>Keep a reference to an external syllabus</h3>
+<p>The test course linked to a syllabus on another site. Atlas retained the reference without opening the destination. This keeps a syllabus link distinct from a locally available document.</p></section>
+<section class="cell"><span class="stamp">Pass · Course materials</span><h3>Follow internal links without duplicating documents</h3>
+<p>The fixture linked from a course page to additional pages and files. Atlas followed accessible course references and read each material once.</p></section>
+<h2>What the student sees</h2>
+<a href="atlas-test.png"><img src="atlas-test.png" width="1280" height="800" style="height:auto" alt="Test course with an Outside Canvas notice, seven external references and an Add materials button."></a>
+<p class="fine">Captured during the test. The example deliberately includes awkward file names. Open the image for the full browser view.</p>
+<h2>How I would verify a new report</h2>
+<ol class="steps"><li>Confirm the browser, installed extension version and where the file is hosted. Ask for a non-sensitive reproduction.</li><li>Try a permitted course file and a separate off-site PDF. Check the lesson, the displayed source and the available actions for each.</li><li>After a second sync, check for duplicates. If a permitted course file is still unreadable, reopen the extraction issue with the steps and expected result.</li><li>Ask the student whether they can finish their task. A local pass alone cannot establish that the installed version resolved their report.</li></ol>
+<div class="actions"><a href="../../design/dobi-atlas/">Review the interaction design</a><a href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">Chrome Web Store</a></div>
+<footer>Dobromir Iliev · Product support and verification</footer>
+</main></body></html>
