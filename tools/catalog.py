@@ -74,7 +74,7 @@ BRANCHES = [
             "Spectroscopy",
             "Quantum spectroscopy",
             "Georgia Tech Research Institute",
-            "Dec 2026 – Present",
+            "Jan 2026 – Present",
             "Tensor networks|Numerical modeling|Quantum physics|Simulation",
             "I use tensor networks to simulate molecular spectra and compare chemically similar compounds.",
         ),
