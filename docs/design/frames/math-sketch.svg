@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" fill="#102e45" font-family="Arial, sans-serif">
+<title>Alternative for Soundings Math. The two profiles would share one space, selected by a switch.</title>
+<path fill="#ffffff" d="M0 0H800V560H0Z"/>
+<g id="Heading" font-weight="bold"><text x="38" y="48" font-size="22">Saddle point</text><text x="655" y="47" font-size="17">Reset view</text><path stroke="#92a7b0" d="M38 70H762"/></g>
+<g id="Surface" transform="translate(38 97)">
+ <rect width="440" height="329" rx="9" fill="#edf5f4"/>
+ <g transform="translate(215 158)" stroke="#51707b" stroke-width="1.6" fill="none">
+  <path fill="#cce2e1" d="M-175 0Q-90 -210 0 -62Q120 -113 178 65Q143 185 0 64Q-97 135 -175 0Z"/>
+  <path d="M-175 0Q-97 -105 32 -19T178 65M-175 0Q-77 12 0 64M-139 -59Q-44 -45 85 119M-94 -91Q-24 35 148 101M-45 -104Q47 57 168 86M0 -62Q104 104 178 65" opacity=".55"/>
+  <path d="M-166 17Q-48 -138 63 -63M-139 53Q-44 -102 120 -26M-110 82Q-36 -38 150 12M-45 90Q51 18 168 40M0 64Q85 35 178 65" opacity=".5"/>
+  <path d="M-135 -60Q-6 116 130 -25" stroke="#124c59" stroke-width="5"/>
+  <path d="M-121 75Q4 -26 111 110" stroke="#124c59" stroke-dasharray="9 6" stroke-width="4"/>
+ </g>
+ <text x="18" y="305" font-size="17" fill="#3d6170">Drag to rotate</text>
+</g>
+<g id="Profile switch">
+ <rect x="505" y="97" width="257" height="329" rx="9" stroke="#89a4ab" fill="#fff"/>
+ <text x="526" y="139" font-size="22" font-weight="bold">Cross section</text>
+ <rect x="526" y="163" width="215" height="46" rx="7" stroke="#124c59" fill="#fff"/>
+ <rect x="526" y="163" width="109" height="46" rx="6" fill="#154855"/>
+ <g font-size="18" text-anchor="middle" font-weight="bold"><text x="580" y="193" fill="white">Slice A</text><text x="688" y="193">Slice B</text></g>
+ <path d="M634 244V393M527 363H739" fill="none" stroke="#92a7b0" stroke-dasharray="5 4"/>
+ <path d="M538 259Q634 466 730 259" fill="none" stroke="#124c59" stroke-width="5"/>
+ <circle cx="634" cy="363" r="7"/>
+</g>
+<g id="Angle slider"><text x="38" y="504" font-weight="bold" font-size="21">Slice angle</text><path stroke="#94abb6" stroke-width="7" d="M186 496H692"/><circle cx="186" cy="496" r="13"/><text x="733" y="504" font-size="22">0°</text></g>
+</svg>

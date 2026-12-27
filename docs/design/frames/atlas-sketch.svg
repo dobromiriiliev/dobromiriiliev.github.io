@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" fill="#2f2a4b" font-family="Arial,sans-serif">
+<title>Alternative for Dobi Atlas. A question in one tab and source material in another.</title>
+<path fill="#ffffff" d="M0 0H800V560H0Z"/>
+<g id="Tabs">
+ <path fill="#edeaf8" d="M0 0H800V79H0Z"/>
+ <path fill="#fff" d="M32 79V35Q32 21 47 21H280Q296 21 296 35V79Z"/>
+ <path fill="none" stroke="#7b719a" d="M0 79H32V35Q32 21 47 21H280Q296 21 296 35V79H800"/>
+ <g font-size="21"><text font-weight="bold" x="56" y="58">Practice question</text><text x="331" y="58">Week 3 notes</text></g>
+ <g stroke="#3e365d" stroke-width="2"><path d="M251 43l15 15m0 -15l-15 15M509 43l15 15m0 -15l-15 15M564 50H585M574 40v20"/></g>
+</g>
+<g id="Question">
+ <text x="57" y="148" font-size="17" letter-spacing="2" font-weight="bold">LINEAR ALGEBRA   /   EXAM 2</text>
+ <text x="57" y="211" font-size="35" font-weight="bold">What makes a basis?</text>
+ <text x="57" y="262" font-size="24">Do (1, 0) and (2, 0) form a basis for the plane?</text>
+ <rect x="57" y="299" width="686" height="64" rx="7" fill="#f3f0fa"/>
+ <text x="82" y="338" font-size="20" font-weight="bold">Open source in another tab</text>
+ <path d="M692 341l20 -20m-18 0h18v18" stroke="#2f2a4b" stroke-width="3" fill="none"/>
+</g>
+<g id="Choices" font-size="20">
+ <g stroke="#756895" fill="#fff" stroke-width="1.5"><rect x="57" y="399" width="332" height="74" rx="7"/><rect x="411" y="399" width="332" height="74" rx="7"/></g>
+ <text x="104" y="443">Yes, two vectors suffice</text><text x="461" y="443">No, they lie on one line</text>
+ <path d="M57 515H743" fill="none" stroke="#c4bfd3"/>
+</g></svg>

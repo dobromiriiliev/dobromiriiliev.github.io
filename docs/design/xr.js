@@ -14,9 +14,17 @@ uniform float slice;
 void main(){
   vec2 p=vec2(position.x,-position.z);
   vec2 q=mat2(cos(slice),-sin(slice),sin(slice),cos(slice))*p;
-  vec2 lattice=abs(fract(p*16.0+0.5)-0.5);
+  vec2 grid=p*10.;
+  vec2 lattice=abs(fract(grid+0.5)-0.5);
+  #ifdef ANTIALIAS
+    vec2 pixels=lattice/max(fwidth(grid),vec2(0.00001));
+    float fade=1.-smoothstep(.2,.7,max(fwidth(grid.x),fwidth(grid.y)));
+    float line=fade*(1.-smoothstep(.15,1.,min(pixels.x,pixels.y)));
+  #else
+    float line=1.-smoothstep(.009,.05,min(lattice.x,lattice.y));
+  #endif
   vec3 sea=mix(vec3(.1,.33,.74),vec3(.20,.95,.85),.5+position.y*.71);
-  gl_FragColor=vec4(mix(sea*.38,sea,smoothstep(.012,.032,min(lattice.x,lattice.y))),1.);
+  gl_FragColor=vec4(mix(sea,sea*.36,line),1.);
   if(abs(q.y)<.018) gl_FragColor=vec4(1.,.86,.44,1.);
   if(abs(q.x)<.019 && fract(q.y*9.)<.76) gl_FragColor=vec4(1.,.41,.30,1.);
   if(length(q)<.027) gl_FragColor=vec4(1.);
@@ -24,7 +32,9 @@ void main(){
 
 export function renderer(gl){
   const program=gl.createProgram();
-  for (const [kind,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
+  const antialias=gl.getExtension("OES_standard_derivatives")
+    ? "#extension GL_OES_standard_derivatives : enable\n#define ANTIALIAS\n" : "";
+  for (const [kind,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,antialias+fragmentSource]]){
     const shader=gl.createShader(kind);
     gl.shaderSource(shader,src);
     gl.compileShader(shader);
@@ -76,16 +86,43 @@ export function place(m){
     m[12]-1.12*s,m[13]-.24,m[14]-1.12*c,1]);
 }
 export function nextAngle(a){return a<45?45:a<90?90:0}
+// A tracked hand must open before it can trigger. The dead band filters jitter.
+// Keep each hand independent. Clear stale samples after loss of tracking.
+export function pinchTracker(){
+  const ready=new Set();
+  return function(hand,mm){
+    if (!Number.isFinite(mm)) { ready.delete(hand); return false; }
+    if (mm>=35) ready.add(hand);
+    return mm<=18 && ready.delete(hand);
+  };
+}
+
+export function sampleHands(inputs,frame,space,pinch){
+  let advance=false;
+  for (const input of inputs) {
+    if (!input.hand || !frame.getJointPose) continue;
+    const hand=input.hand;
+    const tip=name=>{
+      const joint=hand.get(name);
+      return joint && frame.getJointPose(joint,space)?.transform.position;
+    };
+    const a=tip("thumb-tip"),b=tip("index-finger-tip");
+    const distance=a&&b ? 1000*Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z) : NaN;
+    if (pinch(input,distance)) advance=true;
+  }
+  return advance;
+}
+
 export async function setupVR(button,note,read,update){
   if(!navigator.xr || !window.isSecureContext) return;
   try{ if(!await navigator.xr.isSessionSupported("immersive-vr"))return; }catch{return}
-  const message="Use Select to change the cut. Leave VR from the headset menu.";
+  const message="Press Select or open your hand and pinch your thumb and index finger to change the cut. Leave VR from the headset menu.";
   button.hidden=false;note.textContent=message;
   button.onclick=async()=>{
     button.disabled=true;
     let session,scene;
     try{
-      session=await navigator.xr.requestSession("immersive-vr");
+      session=await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["hand-tracking"]});
       session.addEventListener("end",()=>{
         scene?.dispose();
         button.disabled=false;note.textContent=message;
@@ -98,12 +135,22 @@ export async function setupVR(button,note,read,update){
       const space=await session.requestReferenceSpace("local");
       scene=renderer(gl);
       let model;
-      session.addEventListener("select",()=>update(nextAngle(read())));
+      const pinch=pinchTracker();
+      session.addEventListener("inputsourceschange",e=>{
+        for(const input of e.removed)pinch(input,NaN);
+      });
+      // Some browsers emit select for a pinch as well. Count the gesture just once.
+      session.addEventListener("select",e=>{
+        if(!e.inputSource.hand)update(nextAngle(read()));
+      });
       const frame=(now,xrFrame)=>{
         const pose=xrFrame.getViewerPose(space);
         if(pose){
           if(!model)model=place(pose.transform.matrix);
+          if(sampleHands(session.inputSources,xrFrame,space,pinch)) update(nextAngle(read()));
           scene.draw(pose,layer,read(),model);
+        }else{
+          for(const input of session.inputSources) if(input.hand)pinch(input,NaN);
         }
         session.requestAnimationFrame(frame);
       };

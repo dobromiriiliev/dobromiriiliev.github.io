@@ -1,5 +1,6 @@
+import { profiles } from "./profiles.js";
 import { Matrix4, Vector3 } from "../assets/three.core.min.js";
-import { setupVR } from "./xr.js";
+import { setupVR } from "./xr.js?v=3";
 
 const $ = sel => document.querySelector(sel);
 const canvas = $("#model"), ctx = canvas.getContext("2d");
@@ -87,14 +88,7 @@ function setAngle(v){
   const deg=Number(angle.value);
   $("#value").value=deg+"°";
   document.querySelectorAll("[data-angle]").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.angle)===deg)));
-  const labels=[];
-  for(const [slice,sign] of [["a",1],["b",-1]]){
-    const slope=deg===45 ? 0 : sign*Math.cos(2*deg*rad);
-    const label=Math.abs(slope)<.0001?"Straight":slope>0?"Opens up":"Opens down";
-    labels.push(slice.toUpperCase()+" "+label.toLowerCase());
-    $("#"+slice+"Text").textContent=label;
-    $("#"+slice+"Shape").setAttribute("d","M3 "+(22-18*slope)+" Q39 "+(22+54*slope)+" 75 "+(22-18*slope));
-  }
+  const labels=profiles(deg);
   angle.setAttribute("aria-valuetext",deg+" degrees, "+labels.join(", "));
   schedule();
 }

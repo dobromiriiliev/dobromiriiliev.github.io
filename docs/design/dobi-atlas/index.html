@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css">
+<link rel="stylesheet" href="../studies.css?v=3">
 </head>
 <body class="dobi-atlas">
 <a class="skip" href="#content">Skip to content</a>
@@ -25,14 +25,17 @@
 <a class="all" href="../../">Full portfolio →</a>
 </div></header>
 <main id="content" class="wrap">
+<script>if(new URLSearchParams(location.search).get("task")==="1")document.body.classList.add("task")</script>
 <section class="hero">
 <div class="summary">
-<p class="eyebrow">Case study 02 / Extension design</p>
+<div class="opening">
+<p class="eyebrow">02 / Extension design <a href="#iterations">Iterations ↓</a></p>
 <h1>Dobi Atlas</h1>
-<p class="lead">A syllabus tells me what a course covers. Ten minutes before class, I need to know what to practice and which page to check if I’m stuck.</p>
+<p class="lead">I have ten minutes before class. Which question should I practice, and why?</p>
+</div><div class="byline">
 <dl><dt>My role</dt><dd>Product design and development</dd><dt>Product</dt><dd>Chrome extension for Canvas</dd><dt>Design focus</dt><dd>Navigation, practice and feedback</dd></dl>
 <a class="jump" href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">View in the Chrome Web Store →</a>
-</div>
+</div></div>
 <figure>
 <div class="device atlas">
 <div class="bar"><span>Dobi Atlas</span><span class="formula">Sample class</span><button id="restart">Restart ↺</button></div>
@@ -45,31 +48,44 @@
 <div id="lesson"></div>
 </div>
 </div>
-<figcaption>Try the review. Check the notes, choose an answer and see what comes next. This prototype uses fictional course material and resets on reload.</figcaption>
+<figcaption>Try a question, check the notes and visit a prerequisite. This portfolio prototype uses a fictional class.</figcaption>
 <noscript>Enable JavaScript to try the sample. The extension also includes a sample class.</noscript>
 </figure></section>
-<section class="chapter"><div><small>01 / The problem</small><h2>A map needs a starting point</h2></div><div>
-<p>Canvas organizes a course into pages, files and modules. An exam can draw from all three. My first version built a study map from those materials, but a map of everything still left the student to choose a path.</p>
-<p>Take the word “basis.” It depends on two separate ideas. Can the vectors reach every point in the space? Can two different combinations reach the same point? I wanted someone stuck on either question to be able to step back one concept, read the relevant passage and return to the problem.</p>
-</div></section>
-<section class="chapter"><div><small>02 / Iteration</small><h2>One place to begin</h2></div><div>
-<p>Early versions paired a desktop app with a browser bridge. In version 2.2, I moved the workflow into a single Chrome extension and brought due questions from different classes into one review queue. Students could start a review without installing a desktop app or choosing a course first.</p>
-<div class="sequence"><div><small>Early setup</small><p><span>Desktop app</span> → <span>Browser bridge</span> → <span>Course map</span></p></div><div><small>Chrome extension</small><p><span>Open Atlas</span> → <span>Next review</span></p></div></div>
-<p>If a review is due, it comes first. Otherwise Atlas looks for the nearest exam with a map, then the nearest exam without one. If there’s no exam, it returns to the last class. I kept the full map a click away for people who want to choose their own topic.</p>
-</div></section>
-<section class="chapter"><div><small>03 / Interaction design</small><h2>Show where a question came from</h2></div><div>
-<p>A topic heading can appear in a syllabus weeks before the lecture notes exist. I separated the schedule, the source passage and the practice question so the interface can say what the course materials actually support.</p>
-<p>Try <a href="#demo-source">opening the sample notes</a>. They open directly below the question. A wrong answer explains which condition fails and leaves a path back to the prerequisite. On a phone, this avoids sending the student back and forth between tabs.</p>
-<p>In version 2.4.1, I addressed a less obvious failure. A Canvas page could link to a PDF on another site. Atlas now labels that boundary and offers a way to add a copy. The extension keeps course records on the student’s device, and the handoff to <a href="https://dobilearn.com/">Dobi Learn</a> for lesson planning requires a separate action.</p>
-</div></section>
-<section class="chapter"><div><small>04 / Evaluation</small><h2>Test the way back</h2></div><div>
-<p>A browser test exposed a timing problem. Opening the notes and immediately switching to Span could leave the notes closed on return. I changed the prototype to save the open state as soon as the learner switches topics.</p>
-<p>I retested the full review by keyboard and pointer at six screen widths. Both paths now preserve the notes through a detour, support a second attempt and end at the next exam.</p>
-<p>The next test is about trust. I’d ask a student to explain why the question appeared today and point to the exact note that supports the answer. If they could solve the math but couldn’t find the note, I’d revisit the placement of the source link.</p>
-<a class="jump" href="#content">Return to the study map ↑</a>
-</div></section>
+<section id="iterations" class="gallery" aria-labelledby="gallery-title">
+<div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Keep the question in view</h2></div><p>Students need to see why a question belongs in their course. I explored how to show the evidence without making them leave a review.</p></div>
+<nav class="choose" aria-label="Visual iterations"><a href="#frame-1" data-frame="1"><span>01</span> Original</a><a href="#frame-2" data-frame="2"><span>02</span> Sketch</a><a href="#frame-3" data-frame="3"><span>03</span> Prototype</a></nav>
+<article class="version" id="frame-1">
+<div class="board"><a class="enlarge" href="../frames/atlas-store-1.png" aria-label="Enlarge original"><img alt="The published Atlas study map shows linear algebra topics branching from a central node above a timeline." src="../frames/atlas-store-1.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>01 / Chrome Web Store</small><h3>The course at a glance</h3><p>The full map shows how topics fit together across a semester. With a few minutes to practice, a student still needs to pick a branch and find its source. I kept the map for exploration.</p><a href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">See the store listing →</a></div>
+</article>
+<article class="version" id="frame-2">
+<div class="board"><a class="enlarge" href="../frames/atlas-sketch.svg" aria-label="Enlarge sketch"><img alt="A browser wireframe shows a practice question and a separate tab for notes." src="../frames/atlas-sketch.svg" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>02 / Alternative explored</small><h3>One tab for each task</h3><p>Opening the notes in another tab leaves more room for the document. The tradeoff is a round trip every time someone needs to compare a line in the notes with the question.</p><a href="../frames/atlas-sketch.svg" download>Download the SVG wireframe ↓</a></div>
+</article>
+<article class="version" id="frame-3">
+<div class="board"><a class="enlarge" href="../frames/atlas-detail.png" aria-label="Enlarge prototype"><img alt="A question remains visible above a link-only notice and a button to try a sample file." src="../frames/atlas-detail.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>03 / Interactive revision</small><h3>Bring the passage to the question</h3><p>The prototype shows the section number and a short passage inline. If a PDF is out of reach, it explains the gap. A sample copy lets the learner see how the source would change without uploading anything.</p><a href="#demo-source" data-try="missing">Try the missing PDF ↑</a></div>
+</article>
+</section><section class="community" id="feedback">
+<div class="seriesTitle"><div><small>02 / Community feedback</small><h2>Can I trust the source?</h2></div><p>When I shared Atlas in <a href="https://www.reddit.com/r/gatech/comments/1yt2xjr/i_built_a_better_way_to_use_canvas_in_your/">Georgia Tech’s Reddit community</a>, the replies raised two different questions about evidence. I used both to shape the review prototype.</p></div>
+<div class="responses">
+<div><small>File access</small><h3>A link can look like a source</h3><p>One reader tried Atlas and reported unreadable PDF links. In the prototype, an external PDF gets a “Link only” label. Students can try a sample copy to see what changes when Atlas can read the text.</p><a href="#demo-source" data-try="missing">Try the unavailable file ↑</a></div>
+<div><small>Course context</small><h3>Which section is this?</h3><p>Another reader wanted unit numbers and direct links. I added a link from the question to § 3.2 in the sample notes. If a syllabus omits section numbers, I’d leave the label blank to avoid inventing one.</p><a href="#demo-source">Open the sample section ↑</a></div>
+</div>
+<div class="liveShots"><figure><a class="enlarge" href="../frames/atlas-store-2.png"><img src="../frames/atlas-store-2.png" width="1280" height="800" loading="lazy" alt="Published Atlas extension with the Basis sidebar and prerequisite links beside the course map."></a><figcaption><strong>Lesson view.</strong> Selecting Basis highlights prerequisite paths on the map.</figcaption></figure>
+<figure><a class="enlarge" href="../frames/atlas-store-3.png"><img src="../frames/atlas-store-3.png" width="1280" height="800" loading="lazy" alt="Published review view with feedback and a related course passage."></a><figcaption><strong>Review view.</strong> A correction links back to a related course passage.</figcaption></figure></div>
+<p class="method">Both screenshots come from the <a href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">Chrome Web Store listing</a>. The compact PDF example at the top is a separate portfolio prototype.</p>
+<div class="proofline"><div><small>One four-file example</small><strong>7,228 → 866 tokens</strong></div><p>One reader described sending every course PDF to a model to make a practice exam. In a separate test with six excerpts from four files, I trimmed repeated text and reduced the input by 88%. I measured token count only. Answer quality still needs testing.</p></div>
+</section><section class="mobileStudy" id="mobile">
+<div><small>03 / Mobile layout</small><h2>Answer on the first screen</h2><p>I moved project details below the sample, shortened the introduction and trimmed the gaps between the map and the question. Both answers keep a tap target at least 44 pixels tall.</p>
+<dl class="numbers"><dt>Bottom edge of the answer buttons</dt><dd>997 px <span>→</span> 722 px</dd></dl>
+<p class="method">Measured from the top of a 390 × 844 CSS pixel viewport in Chromium. Both captures use the same size and zoom.</p></div>
+<div class="phones"><figure><figcaption>Before <span>997 px</span></figcaption><a class="enlarge" href="../frames/atlas-before.png"><img src="../frames/atlas-before.png" alt="The original screen ends before the answers." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>722 px</span></figcaption><a class="enlarge" href="../frames/atlas-after.png"><img src="../frames/atlas-after.png" alt="Both answer choices now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can a student trace the answer?</h2></div><div><p>A browser test exposed a bug. Switching to Span immediately after opening the notes could close them on return. The prototype now saves their state when the topic changes. I checked the detour, a wrong answer, a retry and completion by keyboard and pointer at seven widths.</p><p>The next test is whether a learner can point to the exact passage behind an answer and recognize when a linked PDF provides no usable evidence. The prototype uses fictional material so the task needs no Canvas account.</p>
+<p class="closing"><a href="#content">Return to the question ↑</a><a href="../patterns/">See the design system →</a></p></div></section>
+<dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
+<script type="module" src="../iterations.js?v=3"></script>
 <a class="next" href="../soundings-math/"><small>Next case study</small> Soundings Math <span>→</span></a>
-<script type="module" src="../atlas.js"></script>
+<script type="module" src="../atlas.js?v=3"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

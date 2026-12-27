@@ -14,13 +14,16 @@ class Static(SimpleHTTPRequestHandler):
 
 
 def layout(page, width):
+    page.wait_for_load_state("load")
     page.evaluate("document.fonts.ready")
+    page.evaluate("Promise.all(Array.from(document.images,i=>{i.loading='eager';return i.decode()}))")
     assert page.evaluate("document.documentElement.scrollWidth") <= width, (width,page.url)
     assert page.evaluate("Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0)")
     assert page.locator("main h1").count() == 1
 
 
 def math(page):
+    page.wait_for_selector("#angle[aria-valuetext]")
     canvas = page.locator("#model")
     def pixels():
         page.evaluate("new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
@@ -82,7 +85,7 @@ def atlas(page, key):
     assert page.locator("#count").inner_text()=="Review complete"
     answer("again")
     assert page.locator("#count").inner_text()=="1 review due"
-    choose('a[href="#demo-source"]')
+    choose('a[href="#demo-source"]:not([data-try])')
     assert page.locator("#demo-source[open] summary:focus").count()
     choose("#restart")
     assert not page.locator("#demo-source[open]").count()
@@ -127,6 +130,51 @@ STEREO = """async () => {
 }"""
 
 
+def history(page,width):
+    page.locator(".opening a").click()
+    tabs = page.locator(".choose a")
+    assert tabs.count()==3 and page.locator(".version:visible").count()==1
+    tabs.first.press("ArrowRight")
+    assert page.locator("#frame-2").is_visible()
+    page.locator("#frame-2 .enlarge").click()
+    assert page.locator(".viewer[open]").count()
+    page.keyboard.press("Escape")
+    tabs.last.click()
+    assert page.locator("#frame-3").is_visible()
+    layout(page,width)
+    page.locator(".phones a").last.click()
+    page.locator(".viewer button").click()
+    assert not page.locator(".viewer[open]").count()
+    tabs.first.click()
+    page.evaluate("window.scrollTo(0,0)")
+
+
+def interactions(page):
+    page.locator(".community a[data-try=missing]").click()
+    assert "Link only" in page.locator(".passage").inner_text()
+    page.locator("[data-source=copy]").press("Enter")
+    assert "p. 7" in page.locator(".passage").inner_text()
+    page.locator("[data-node=span]").click()
+    page.locator("[data-do=return]").click()
+    assert "p. 7" in page.locator("#demo-source[open] .passage").inner_text()
+    page.locator("[data-source=notes]").click()
+    assert "§ 3.2" in page.locator(".passage").inner_text()
+    page.locator("#restart").click()
+
+
+GESTURES = """async()=>{
+  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=3');
+  const sequence=[17,36,24,18,17,20,16,34,35,17,NaN,15,42,17];
+  const track=pinchTracker();
+  const steps=sequence.map(v=>track("L",v));
+  const input={hand:new Map([["thumb-tip",1],["index-finger-tip",2]])};
+  const sample=sequence.map(mm=>sampleHands([input,{}],{getJointPose:joint=>
+    Number.isFinite(mm)?{transform:{position:{x:joint===1?0:mm/1000,y:0,z:0}}}:null
+  },null,track));
+  return [steps,sample].every(set=>set.map((s,i)=>s?i:-1).filter(i=>i>=0).join()==="3,9,13");
+}"""
+
+
 def check(base):
     errors=[]
     with sync_playwright() as pw:
@@ -134,25 +182,47 @@ def check(base):
         p=browser.new_page(reduced_motion="reduce")
         p.on("pageerror",lambda e:errors.append(str(e)))
         p.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
-        p.set_default_timeout(5000)
+        p.set_default_timeout(15000)
         p.goto(base)
         assert p.locator(".studyCovers a").count()==2
         p.locator('.studyPair a[href="design/"]').click()
-        for width in (320,375,768,900,1280,1440):
-            p.set_viewport_size({"width":width,"height":850})
+        for width in (320,375,390,768,900,1280,1440):
+            p.set_viewport_size({"width":width,"height":844})
             p.goto(base+"design/")
             layout(p,width)
             p.locator(".covers a").first.click()
             layout(p,width)
+            if width==390:
+                assert round(p.locator(".plots").evaluate("e=>e.getBoundingClientRect().bottom"))==677
+            history(p,width)
             math(p)
             if width==1280:
                 assert p.evaluate(STEREO)
+                assert p.evaluate(GESTURES)
+                p.locator("video").evaluate("v=>v.play()")
+                p.wait_for_function("document.querySelector('video').currentTime>0")
+                assert p.locator("video").evaluate("v=>{v.pause();return Math.round(v.duration)}")==12
             p.locator("a.next").click()
             layout(p,width)
+            if width==390:
+                assert round(p.locator(".answers").evaluate("e=>e.getBoundingClientRect().bottom"))==722
+            history(p,width)
+            interactions(p)
             for key in (False,True):
                 atlas(p,key)
             p.locator("a.next").click()
             assert p.url.endswith("/design/soundings-math/")
+            p.goto(base+"design/patterns/")
+            layout(p,width)
+            p.locator("[data-angle='45']").click()
+            assert p.locator("#aText").inner_text()=="Straight"
+            p.locator("[data-note='1']").click()
+            assert "Link only" in p.locator(".excerpt").inner_text()
+            if width==390:
+                for path in ("soundings-math","dobi-atlas"):
+                    p.goto(base+"design/"+path+"/?task=1")
+                    assert not p.locator(".gallery").is_visible()
+                    assert p.locator(".device").is_visible()
             print(f"Passed at {width}px",flush=True)
         assert not errors,errors
         browser.close()

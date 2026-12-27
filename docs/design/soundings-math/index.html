@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css">
+<link rel="stylesheet" href="../studies.css?v=3">
 </head>
 <body class="soundings-math">
 <a class="skip" href="#content">Skip to content</a>
@@ -25,14 +25,17 @@
 <a class="all" href="../../">Full portfolio →</a>
 </div></header>
 <main id="content" class="wrap">
+<script>if(new URLSearchParams(location.search).get("task")==="1")document.body.classList.add("task")</script>
 <section class="hero">
 <div class="summary">
-<p class="eyebrow">Case study 01 / Spatial interaction</p>
+<div class="opening">
+<p class="eyebrow">01 / Spatial interaction <a href="#iterations">Iterations ↓</a></p>
 <h1>Soundings Math</h1>
-<p class="lead">At the center of a saddle, the same point is a minimum in one direction and a maximum in another. How do you show both at once?</p>
-<dl><dt>My role</dt><dd>Interaction design and development</dd><dt>Product</dt><dd>macOS scene editor · C++</dd><dt>Prototype</dt><dd>JavaScript, Three.js, WebXR</dd></dl>
+<p class="lead">How can you compare two slices of a saddle without losing your viewpoint?</p>
+</div><div class="byline">
+<dl><dt>My role</dt><dd>Interaction design and development</dd><dt>Product</dt><dd>macOS scene editor · C++</dd><dt>Prototype</dt><dd>Three.js, WebXR, hand tracking</dd></dl>
 <a class="jump" href="../../#project-soundings-math">Explore the 12 original scenes →</a>
-</div>
+</div></div>
 <figure>
 <div class="device lab">
 <div class="bar"><span>Surface lab</span><span class="formula">z = x² − y²</span><button id="reset">Reset ↺</button></div>
@@ -45,35 +48,43 @@
 <div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="bShape"/></svg><span>Slice B<strong id="bText">Opens down</strong></span></div></div>
 </div>
 </div>
-<figcaption id="controls">Try 45°. Both curves flatten into lines. Move to 90° and the curves trade shapes. Drag the surface to check from another angle.</figcaption>
+<figcaption id="controls">Try 45°, then 90°. Drag to change your viewpoint. The two plots below the surface always face you.</figcaption>
 <noscript><img src="../surface.svg" alt="A saddle surface with perpendicular cross sections. Enable JavaScript for rotation and slicing."></noscript>
 </figure></section>
 
-<section class="chapter"><div><small>01 / The problem</small><h2>One point, two answers</h2></div><div>
-<p>In a flat drawing of a saddle, the curve facing you can hide the one running away from you. A rotating animation makes the shape easier to see, but the viewer has to remember the first curve while looking for the second.</p>
-<p>I built a scene editor to put the surface, the curves and the explanation together. For the interactive version I wanted the learner to control two different things. One is where they stand. The other is where they cut.</p>
-</div></section>
-<section class="chapter"><div><small>02 / Iteration</small><h2>Keep the camera still</h2></div><div>
-<p>In the <a href="../../#project-soundings-math">original web viewer</a>, dragging rotates the scene and a slider turns the slices. That separation keeps the surface still while a student investigates a new direction.</p>
-<p>There’s a catch. Seen from the side, a curved slice can look almost flat. In the prototype above, I added two small profile plots that follow the slider and ignore camera rotation. I also added three angle shortcuts so a learner can return to the same comparison exactly.</p>
-<div class="comparison">
-<figure><svg viewBox="0 0 234 116" aria-hidden="true"><path class="axis" d="M18 77H216M117 12V103"/><path class="up" d="M22 21Q117 133 212 21"/><path class="down" d="M22 104Q117 50 212 104"/><circle cx="117" cy="77" r="4"/></svg><figcaption>Original view · The camera changes how steep each curve appears.</figcaption></figure>
-<figure><svg viewBox="0 0 234 116" aria-hidden="true"><path class="axis" d="M8 57H226M58 10V106M174 10V106"/><path class="up" d="M14 26Q58 145 102 26"/><path class="down" d="M130 90Q174 -29 218 90"/><circle cx="58" cy="85" r="4"/><circle cx="174" cy="31" r="4"/></svg><figcaption>New comparison · Both profiles use the same scale and stay face-on.</figcaption></figure>
-</div>
-<p>Two plots cost space on a phone. I kept them side by side and paired each line style with a written description so the comparison also works without color.</p>
-</div></section>
-<section class="chapter" id="immersive"><div><small>03 / Spatial prototype</small><h2>Walk around the saddle</h2></div><div>
-<p>I adapted this scene for a WebXR headset. The surface stays in front of the starting position. Moving your head changes the viewpoint, while the controller’s select action steps through 0°, 45° and 90°. The two actions mirror the controls on the flat screen.</p>
-<div class="xrPanel"><button id="vr" hidden>Enter VR</button><span id="vrNote" role="status">The 3D viewer works without a headset. Immersive mode requires a compatible WebXR browser.</span></div>
-<p>Try looking along the gold curve and then shifting sideways. The key question is whether that movement makes it easier to see why the curves switch direction.</p>
-</div></section>
-<section class="chapter"><div><small>04 / Evaluation</small><h2>What the checks cover</h2></div><div>
-<p>I checked the controls at six screen widths, from 320 to 1,440 pixels. Rotating the camera left both plots unchanged. At 45°, both plots showed a straight line. At 90°, the curves traded places. I also checked the WebGL renderer with two simulated eye positions. Headset testing is still ahead.</p>
-<p>My next study would ask learners to predict the shape at 45° before moving the slider. I’d compare explanations with and without the profile plots, then look for instances where a student changes the camera when they meant to change the cut.</p>
-<a class="jump" href="#content">Try the comparison again ↑</a>
-</div></section>
+<section id="iterations" class="gallery" aria-labelledby="gallery-title">
+<div class="seriesTitle"><div><small>01 / Design iterations</small><h2 id="gallery-title">Two curves, one viewpoint</h2></div><p>A change in perspective can make a curved slice look flat. I explored where to put a second view so the student can tell when the math actually changes.</p></div>
+<nav class="choose" aria-label="Visual iterations"><a href="#frame-1" data-frame="1"><span>01</span> Original</a><a href="#frame-2" data-frame="2"><span>02</span> Sketch</a><a href="#frame-3" data-frame="3"><span>03</span> Prototype</a></nav>
+<article class="version" id="frame-1">
+<div class="board"><a class="enlarge" href="../frames/editor.png" aria-label="Enlarge original"><img alt="The saddle hides part of the red curve. A single slider changes both slices." src="../frames/editor.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>01 / Original web viewer</small><h3>The surface hides the far side</h3><p>The original viewer has separate controls for the camera and the cut. At this angle, the surface hides a stretch of the red curve. Students have to rotate the scene and remember the earlier view.</p><a href="../../#project-soundings-math">Open the original viewer →</a></div>
+</article>
+<article class="version" id="frame-2">
+<div class="board"><a class="enlarge" href="../frames/math-sketch.svg" aria-label="Enlarge sketch"><img alt="Wireframe with a small plot to the right of the surface and a toggle for slices A and B." src="../frames/math-sketch.svg" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>02 / Alternative explored</small><h3>One plot saves space</h3><p>A switch would give each curve more room, especially on a phone. I set it aside because seeing one curve at a time still asks a learner to remember the other.</p><a href="../frames/math-sketch.svg" download>Download the SVG wireframe ↓</a></div>
+</article>
+<article class="version" id="frame-3">
+<div class="board"><a class="enlarge" href="../frames/math-detail.png" aria-label="Enlarge prototype"><img alt="The viewer now shows both line profiles at the same scale with a label for each." src="../frames/math-detail.png" width="800" height="560" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="versionText"><small>03 / Interactive revision</small><h3>Compare both at once</h3><p>I gave up some height in the 3D view to show two fixed plots. A solid line, a dashed line and text labels keep each slice recognizable even in grayscale. Three presets make the comparison repeatable.</p><a href="#model">Try the revised controls ↑</a></div>
+</article>
+</section><section class="spatial" id="immersive">
+<div class="seriesTitle"><div><small>02 / Spatial input</small><h2>Look around. Pinch to slice.</h2></div>
+<p>I anchored the saddle just over a meter ahead of the starting position. Moving your head changes the view. A controller press or a pinch changes the cut, so looking closer never changes the math.</p></div>
+<figure class="movie"><video controls playsinline preload="none" poster="../frames/poster.jpg" width="960" height="540" aria-label="Silent simulation of the WebXR saddle. Two pinches change the slice from zero to 45 and then 90 degrees." aria-describedby="movie-caption"><source src="../frames/pinch.mp4" type="video/mp4"></video>
+<figcaption id="movie-caption"><strong>12 seconds · Simulated WebXR input</strong> The dots represent the thumb and index finger. The first pinch flattens both slices. The second reverses their curvature. <a href="../frames/pinch.mp4">Open video →</a></figcaption></figure>
+<div class="decisions"><div><h3>One pinch, one change</h3><p>The prototype counts a pinch when the fingertip gap falls to 18 mm. A second change requires reopening to 35 mm. This gap keeps small movements near the threshold from firing twice.</p></div>
+<div><h3>What’s been tested</h3><p>I used simulated eye positions and hand samples to check stereo rendering, held pinches and tracking loss. The distances are starting values. Physical comfort, reach and detection reliability still need headset testing.</p></div></div>
+<div class="xrPanel"><button id="vr" hidden>Enter VR</button><span id="vrNote" role="status">The viewer above works on a flat screen. A compatible WebXR headset enables immersive mode.</span></div>
+</section><section class="mobileStudy" id="mobile">
+<div><small>03 / Mobile layout</small><h2>Room for both profiles</h2><p>I moved the project details below the demo and shortened the canvas. Both plots fit beneath the slider while a learner rotates the surface.</p>
+<dl class="numbers"><dt>Bottom edge of the comparison plots</dt><dd>977 px <span>→</span> 677 px</dd></dl>
+<p class="method">Measured from the top of a 390 × 844 CSS pixel viewport in Chromium. Both captures use the same size and zoom.</p></div>
+<div class="phones"><figure><figcaption>Before <span>977 px</span></figcaption><a class="enlarge" href="../frames/math-before.png"><img src="../frames/math-before.png" alt="The original screen ends at the slider." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>677 px</span></figcaption><a class="enlarge" href="../frames/math-after.png"><img src="../frames/math-after.png" alt="The two plots and the angle presets now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can learners predict the next cut?</h2></div><div><p>I tested rotation, reset and all three angles with a keyboard and pointer across seven screen widths. The two plots stay fixed as the camera moves. At 45° both traces become straight. At 90° they exchange shapes.</p><p>For a student session, I would ask someone to predict what happens at 45°, then explain it in their own words. I would compare explanations with and without the paired plots.</p>
+<p class="closing"><a href="#content">Return to the viewer ↑</a><a href="../patterns/">See the design system →</a></p></div></section>
+<dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
+<script type="module" src="../iterations.js?v=3"></script>
 <a class="next" href="../dobi-atlas/"><small>Next case study</small> Dobi Atlas <span>→</span></a>
-<script type="module" src="../surface.js"></script>
+<script type="module" src="../surface.js?v=3"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

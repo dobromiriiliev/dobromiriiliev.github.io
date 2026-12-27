@@ -7,7 +7,16 @@ const concepts = {
   span: ["Span", "Can the vectors reach every point?", "Both (1, 0) and (2, 0) are horizontal. Their combinations stay on the same line. They cannot reach (0, 1)."],
   independence: ["Linear independence", "Does each vector add a direction?", "Twice (1, 0) gives (2, 0). You can remove the second vector and still reach all the same points."]
 };
-const source = '<details id="demo-source"><summary>View source · Week 3 notes</summary><p>A basis spans the entire space and is linearly independent. Every vector in the space has exactly one representation using that basis.</p></details>';
+// Provisional interaction, using only local course examples.
+let sourceMode = "notes";
+const sources = {
+  notes: '<b>§ 3.2 · Bases of a vector space</b><p>A basis spans the entire space and is linearly independent. Every vector in that space has exactly one representation in the basis.</p><button data-source="missing">Try an external PDF →</button>',
+  missing: '<b>Week 3 handout · Link only</b><p>The PDF is outside Canvas. Its contents are unavailable, so Atlas cannot use it as evidence.</p><button data-source="copy">Use a sample copy</button><button data-source="notes">Back to notes</button>',
+  copy: '<b>§ 3.2 · Sample handout, p. 7</b><p>Two parallel vectors span a line. In the plane, a basis needs two independent directions.</p><button data-source="notes">Back to notes</button>'
+};
+function source(){
+  return '<details id="demo-source"><summary>View source · Week 3 notes</summary><div class="passage">'+ sources[sourceMode] +'</div></details>';
+}
 let stage, expanded;
 function show(node, focus=true, initialOpen) {
   // Capture the state before replacing the element. The toggle event can be deferred.
@@ -24,7 +33,7 @@ function show(node, focus=true, initialOpen) {
     body = '<h4>Next up · Exam 2</h4><p>No more questions are due. Atlas now points to the next exam. Revisit either prerequisite above or restart the sample.</p><button class="primary" data-do="again">Try again ↺</button>';
   } else {
     label.textContent = "What makes a basis?";
-    body = '<h4>Do (1, 0) and (2, 0) form a basis for the plane?</h4>'+source;
+    body = '<h4>Do (1, 0) and (2, 0) form a basis for the plane?</h4>'+source();
     if (stage === "correct") {
       body += '<p class="feedback right"><b>Correct.</b> The second vector is twice the first. Together they reach only a line, so they cannot span the plane.</p><button data-do="finish" class="primary">Finish review →</button>';
     } else {
@@ -45,24 +54,38 @@ function show(node, focus=true, initialOpen) {
 }
 function begin(focus) {
   stage = "due";
+  sourceMode = "notes";
   show("basis",focus,false);
 }
 document.querySelector("#restart").onclick = () => begin(true);
 topics.forEach(n => n.onclick = () => show(n.dataset.node));
 lesson.addEventListener("click", e => {
+  const mode = e.target.dataset.source;
+  if (mode && Object.hasOwn(sources,mode)) {
+    sourceMode = mode;
+    const passage = lesson.querySelector(".passage");
+    passage.innerHTML = sources[mode];
+    const heading = passage.querySelector("b");
+    heading.tabIndex = -1;
+    heading.focus();
+    return;
+  }
   const action = e.target.dataset.do;
   if (!action) return;
   if (action === "again") return begin(true);
   if (action !== "return") stage = {yes:"retry",no:"correct",finish:"done"}[action];
   show("basis");
 });
-function openNotes() {
+function openNotes(mode="notes") {
+  sourceMode = mode;
   if (stage === "done") stage = "due";
   show("basis",false,true);
   const note = lesson.querySelector("summary");
   note.focus({preventScroll:true});
   note.scrollIntoView({block:"center"});
 }
-document.querySelector('a[href="#demo-source"]').onclick = e => { e.preventDefault();openNotes(); };
+for(const link of document.querySelectorAll('a[href="#demo-source"]')){
+  link.onclick=e=>{e.preventDefault();openNotes(link.dataset.try);};
+}
 begin(false);
 if (location.hash === "#demo-source") openNotes();

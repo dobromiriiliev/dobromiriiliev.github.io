@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system · Dobromir Iliev</title>
+<link rel="canonical" href="https://dobromiriiliev.github.io/design/patterns/">
+<meta name="description" content="A working guide to the components, typography, colors and input states across two learning prototypes.">
+<meta property="og:title" content="Design system · Dobromir Iliev">
+<meta property="og:description" content="A working guide to the components, typography, colors and input states across two learning prototypes.">
+<meta property="og:url" content="https://dobromiriiliev.github.io/design/patterns/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://dobromiriiliev.github.io/design/design.jpg">
+<meta property="og:image:alt" content="Interactive case studies for Soundings Math and Dobi Atlas">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d2439">
+<link rel="icon" href="../../assets/computer.png">
+<link rel="stylesheet" href="../studies.css?v=3">
+</head>
+<body class="patterns">
+<a class="skip" href="#content">Skip to content</a>
+<header class="mast"><div class="wrap top">
+<a class="brand" href="../../"><img width="34" height="34" src="../../assets/channel.webp" alt="">Dobromir Iliev</a>
+<nav aria-label="Case studies"><a href="../">Design</a><a href="../soundings-math/">Soundings Math</a><a href="../dobi-atlas/">Dobi Atlas</a></nav>
+<a class="all" href="../../">Full portfolio →</a>
+</div></header>
+<main id="content" class="wrap">
+<section class="opener"><p class="eyebrow">Design system / Two prototypes</p><h1>What changed?</h1>
+<p class="lead">In both tools a learner changes one thing and needs to see what stayed put. These are the components I used to keep that distinction visible.</p></section>
+<div class="samples">
+ <article><small>01 / Selected state</small><h2>Compare a slice</h2><p>Choose an angle. The line and its description change together.</p>
+ <div class="sample lab"><div class="presets" aria-label="Choose an angle"><button data-angle="0" aria-pressed="true">0°</button><button data-angle="45" aria-pressed="false">45°</button><button data-angle="90" aria-pressed="false">90°</button></div>
+ <div class="plots" aria-live="polite"><div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="aShape" d="M3 4 Q39 76 75 4"/></svg><span>Slice A<strong id="aText">Opens up</strong></span></div>
+ <div><svg viewBox="0 0 78 44" aria-hidden="true"><path id="bShape" d="M3 40 Q39 -32 75 40"/></svg><span>Slice B<strong id="bText">Opens down</strong></span></div></div></div>
+ <a href="../soundings-math/#model">Use the surface viewer →</a></article>
+ <article><small>02 / Source state</small><h2>Check a passage</h2><p>Switch sources. Only the available text can support an answer.</p>
+ <div class="sample atlas"><div class="answers"><button data-note="0" aria-pressed="true">Text available</button><button data-note="1" aria-pressed="false">Link only</button></div><p class="excerpt" aria-live="polite"><strong>§ 3.2 · Week 3 notes</strong> A basis spans the space and is linearly independent.</p></div>
+ <a href="../dobi-atlas/#demo-source">Open the review question →</a></article>
+</div>
+<section class="chapter"><div><small>03 / Visual language</small><h2>Color with a second cue</h2></div>
+<div><p>In the viewer, solid gold and dashed coral distinguish the two slices. In Atlas, an amber fill shows the active topic, paired with a heading that repeats its name.</p>
+<ul class="swatches">
+<li><i style="background:#0c253c"></i>Surface <code>#0C253C</code></li><li><i style="background:#9ff3e4"></i>Selection <code>#9FF3E4</code></li><li><i style="background:#ffdf80"></i>Slice A <code>#FFDF80</code></li><li><i style="background:#ff907d"></i>Slice B <code>#FF907D</code></li><li><i style="background:#302948"></i>Atlas bar <code>#302948</code></li><li><i style="background:#ffd77f"></i>Active topic <code>#FFD77F</code></li></ul>
+<p>I use DM Sans for controls and headings, Georgia for longer explanations and a monospace face for short identifiers. On phones, the controls come before the project details.</p></div></section>
+<section class="chapter"><div><small>04 / Design review</small><h2>Question the default</h2></div>
+<div><p>I used AI to help sketch alternatives, implement the portfolio prototypes and write interaction tests. I checked decisions against the original interfaces and the actual information available to a learner.</p>
+<p>Two checks shaped the result. A student needs both plots in sight at the same time. A file name alone cannot justify a generated explanation. The prototypes make both limits visible.</p>
+<p>Explore the alternatives in the editable vector files. Each sketch keeps its controls, labels and content in separate groups.</p>
+<p class="closing"><a href="../frames/math-sketch.svg" download>Soundings SVG ↓</a><a href="../frames/atlas-sketch.svg" download>Atlas SVG ↓</a></p></div></section>
+<a class="next" href="../"><small>Portfolio</small>Both case studies <span>→</span></a>
+</main>
+<script type="module" src="../patterns.js"></script>
+<footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
+</body></html>
