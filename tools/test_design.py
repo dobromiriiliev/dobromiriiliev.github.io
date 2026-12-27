@@ -163,7 +163,7 @@ def interactions(page):
 
 
 GESTURES = """async()=>{
-  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=3');
+  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=5');
   const sequence=[17,36,24,18,17,20,16,34,35,17,NaN,15,42,17];
   const track=pinchTracker();
   const steps=sequence.map(v=>track("L",v));
@@ -174,6 +174,30 @@ GESTURES = """async()=>{
   return [steps,sample].every(set=>set.map((s,i)=>s?i:-1).filter(i=>i>=0).join()==="3,9,13");
 }"""
 
+
+def check_replay(page,width):
+    page.wait_for_selector("#release[aria-valuetext]")
+    def numbers(expected):
+        assert [page.locator(s).inner_text() for s in ("#single","#double")]==expected
+    numbers(["4 cuts","2 cuts"])
+    page.locator("[data-trace=short]").click()
+    numbers(["2 cuts","1 cut"])
+    page.locator("#release").press("Home")
+    numbers(["2 cuts","2 cuts"])
+    page.locator("[data-trace=steady]").click()
+    numbers(["2 cuts","2 cuts"])
+    page.locator("#original").click()
+    numbers(["4 cuts","2 cuts"])
+    assert page.locator("#release").input_value()=="35"
+    if width==390:
+        page.locator("#replay").click()
+        page.wait_for_function("document.querySelector('#replay').textContent==='Replay'")
+        numbers(["4 cuts","2 cuts"])
+        page.locator("#replay").click()
+        page.locator("[data-trace=short]").click()
+        numbers(["2 cuts","1 cut"])
+        page.locator("#original").click()
+    assert page.evaluate("document.documentElement.scrollWidth")<=width
 
 def check(base):
     errors=[]
@@ -196,6 +220,7 @@ def check(base):
                 assert round(p.locator(".plots").evaluate("e=>e.getBoundingClientRect().bottom"))==677
             history(p,width)
             math(p)
+            check_replay(p,width)
             if width==1280:
                 assert p.evaluate(STEREO)
                 assert p.evaluate(GESTURES)

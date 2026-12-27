@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=3">
+<link rel="stylesheet" href="../studies.css?v=5">
 </head>
 <body class="patterns">
 <a class="skip" href="#content">Skip to content</a>
@@ -25,8 +25,8 @@
 <a class="all" href="../../">Full portfolio →</a>
 </div></header>
 <main id="content" class="wrap">
-<section class="opener"><p class="eyebrow">Design system / Two prototypes</p><h1>What changed?</h1>
-<p class="lead">In both tools a learner changes one thing and needs to see what stayed put. These are the components I used to keep that distinction visible.</p></section>
+<section class="opener"><p class="eyebrow">Design system / Two prototypes</p><h1>Controls that keep context</h1>
+<p class="lead">A learner can change a slice without moving the camera or check a citation without losing an answer. Try both controls and see how their states work in Figma.</p></section>
 <div class="samples">
  <article><small>01 / Selected state</small><h2>Compare a slice</h2><p>Choose an angle. The line and its description change together.</p>
  <div class="sample lab"><div class="presets" aria-label="Choose an angle"><button data-angle="0" aria-pressed="true">0°</button><button data-angle="45" aria-pressed="false">45°</button><button data-angle="90" aria-pressed="false">90°</button></div>
@@ -37,13 +37,18 @@
  <div class="sample atlas"><div class="answers"><button data-note="0" aria-pressed="true">Text available</button><button data-note="1" aria-pressed="false">Link only</button></div><p class="excerpt" aria-live="polite"><strong>§ 3.2 · Week 3 notes</strong> A basis spans the space and is linearly independent.</p></div>
  <a href="../dobi-atlas/#demo-source">Open the review question →</a></article>
 </div>
-<section class="chapter"><div><small>03 / Visual language</small><h2>Color with a second cue</h2></div>
+<section class="chapter" id="figma"><div><small>03 / Figma library</small><h2>From state to component</h2></div>
+<div><p>I organized 45 components across two Figma boards. Eight sets of variants describe changes in the controls, graphs and diagrams. I used Auto Layout to keep labels centered and actions aligned.</p>
+<p>The angle selector has two properties. The value identifies the cut, and the state shows whether it is selected. That keeps the same three choices in the same place as the surface changes.</p>
+<p>In Atlas, the source button takes on a different role after submission. It leads to a <a href="../prototypes/dobi-atlas/#evidence">view of the answer and the definition together</a>, so the learner can finish without answering again.</p>
+<p class="closing"><a href="https://www.figma.com/design/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?node-id=3-746" target="_blank" rel="noopener">Soundings components →</a><a href="https://www.figma.com/design/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?node-id=3-747" target="_blank" rel="noopener">Atlas components →</a></p></div></section>
+<section class="chapter"><div><small>04 / Visual language</small><h2>Color with a second cue</h2></div>
 <div><p>In the viewer, solid gold and dashed coral distinguish the two slices. In Atlas, an amber fill shows the active topic, paired with a heading that repeats its name.</p>
 <ul class="swatches">
 <li><i style="background:#0c253c"></i>Surface <code>#0C253C</code></li><li><i style="background:#9ff3e4"></i>Selection <code>#9FF3E4</code></li><li><i style="background:#ffdf80"></i>Slice A <code>#FFDF80</code></li><li><i style="background:#ff907d"></i>Slice B <code>#FF907D</code></li><li><i style="background:#302948"></i>Atlas bar <code>#302948</code></li><li><i style="background:#ffd77f"></i>Active topic <code>#FFD77F</code></li></ul>
-<p>I use DM Sans for controls and headings, Georgia for longer explanations and a monospace face for short identifiers. On phones, the controls come before the project details.</p></div></section>
-<section class="chapter"><div><small>04 / Design review</small><h2>Question the default</h2></div>
-<div><p>I used AI to help sketch alternatives, implement the portfolio prototypes and write interaction tests. I checked decisions against the original interfaces and the actual information available to a learner.</p>
+<p>The case studies pair DM Sans headings with Georgia explanations. The mobile prototypes use Inter for both labels and instructions, so a 390-pixel screen needs only one type family.</p></div></section>
+<section class="chapter"><div><small>05 / Design review</small><h2>Question the default</h2></div>
+<div><p>I used AI to sketch alternatives, build the Figma and browser prototypes, and write interaction tests. I checked decisions against the original interfaces and the actual information available to a learner.</p>
 <p>Two checks shaped the result. A student needs both plots in sight at the same time. A file name alone cannot justify a generated explanation. The prototypes make both limits visible.</p>
 <p>Explore the alternatives in the editable vector files. Each sketch keeps its controls, labels and content in separate groups.</p>
 <p class="closing"><a href="../frames/math-sketch.svg" download>Soundings SVG ↓</a><a href="../frames/atlas-sketch.svg" download>Atlas SVG ↓</a></p></div></section>

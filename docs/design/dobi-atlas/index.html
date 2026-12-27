@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=4">
+<link rel="stylesheet" href="../studies.css?v=5">
 </head>
 <body class="dobi-atlas">
 <a class="skip" href="#content">Skip to content</a>
@@ -52,8 +52,8 @@
 <noscript>Enable JavaScript to try the sample. The extension also includes a sample class.</noscript>
 </figure></section>
 <section id="prototype" class="walk lavender" aria-labelledby="walk-title">
-<div class="walkCopy"><small>Figma &nbsp; / &nbsp; 9 mobile screens</small>
-<h2 id="walk-title">Check the evidence</h2><p>The question stays visible while the reader checks a section or an external file. A sample copy shows exactly what evidence becomes available.</p>
+<div class="walkCopy"><small>Figma &nbsp; / &nbsp; 10 mobile screens</small>
+<h2 id="walk-title">Check the evidence</h2><p>In the first flow, checking a citation after a correct answer sent the reader back to an unanswered question. The revised view pairs the answer with the definition and lets the reader finish from there.</p>
 <div class="playlinks"><a class="play" href="../prototypes/dobi-atlas/">Try in browser <span aria-hidden="true">→</span></a>
 <a href="https://www.figma.com/proto/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?page-id=0%3A1&amp;node-id=1-990&amp;starting-point-node-id=1%3A990&amp;scaling=scale-down&amp;content-scaling=fixed" target="_blank" rel="noopener">Play in Figma →</a></div>
 <a class="kitlink" href="https://www.figma.com/design/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?node-id=3-747" target="_blank" rel="noopener">Inspect the components in Figma →</a></div>
@@ -87,7 +87,7 @@
 <div><small>03 / Mobile layout</small><h2>Answer on the first screen</h2><p>I moved project details below the sample, shortened the introduction and trimmed the gaps between the map and the question. Both answers keep a tap target at least 44 pixels tall.</p>
 <dl class="numbers"><dt>Bottom edge of the answer buttons</dt><dd>997 px <span>→</span> 722 px</dd></dl>
 <p class="method">Measured from the top of a 390 × 844 CSS pixel viewport in Chromium. Both captures use the same size and zoom.</p></div>
-<div class="phones"><figure><figcaption>Before <span>997 px</span></figcaption><a class="enlarge" href="../frames/atlas-before.png"><img src="../frames/atlas-before.png" alt="The original screen ends before the answers." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>722 px</span></figcaption><a class="enlarge" href="../frames/atlas-after.png"><img src="../frames/atlas-after.png" alt="Both answer choices now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can a student trace the answer?</h2></div><div><p>A browser test exposed a bug. Switching to Span immediately after opening the notes could close them on return. The prototype now saves their state when the topic changes. I checked the detour, a wrong answer, a retry and completion by keyboard and pointer at seven widths.</p><p>The next test is whether a learner can point to the exact passage behind an answer and recognize when a linked PDF provides no usable evidence. The prototype uses fictional material so the task needs no Canvas account.</p>
+<div class="phones"><figure><figcaption>Before <span>997 px</span></figcaption><a class="enlarge" href="../frames/atlas-before.png"><img src="../frames/atlas-before.png" alt="The original screen ends before the answers." width="390" height="844" loading="lazy"></a></figure><figure><figcaption>After <span>722 px</span></figcaption><a class="enlarge" href="../frames/atlas-after.png"><img src="../frames/atlas-after.png" alt="Both answer choices now fit." width="390" height="844" loading="lazy"></a></figure></div></section><section class="chapter" id="checks"><div><small>04 / Evaluation</small><h2>Can a student trace the answer?</h2></div><div><p>A browser test exposed a bug. Switching to Span immediately after opening the notes could close them on return. The map now keeps the notes open on return. In the <a href="../prototypes/dobi-atlas/#correct">mobile result</a>, choose § 3.2 to check the source without losing the answer. I checked the detour, a wrong answer, a retry and completion by keyboard and pointer at seven widths.</p><p>The next test is whether a learner can point to the exact passage behind an answer and recognize when a linked PDF provides no usable evidence. The prototype uses fictional material so the task needs no Canvas account.</p>
 <p class="closing"><a href="#content">Return to the question ↑</a><a href="../patterns/">See the design system →</a></p></div></section>
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
 <script type="module" src="../iterations.js?v=3"></script>

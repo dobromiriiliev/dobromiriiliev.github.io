@@ -88,11 +88,11 @@ export function place(m){
 export function nextAngle(a){return a<45?45:a<90?90:0}
 // A tracked hand must open before it can trigger. The dead band filters jitter.
 // Keep each hand independent. Clear stale samples after loss of tracking.
-export function pinchTracker(){
+export function pinchTracker(releaseGap=35){
   const ready=new Set();
   return function(hand,mm){
     if (!Number.isFinite(mm)) { ready.delete(hand); return false; }
-    if (mm>=35) ready.add(hand);
+    if (mm>=releaseGap) ready.add(hand);
     return mm<=18 && ready.delete(hand);
   };
 }

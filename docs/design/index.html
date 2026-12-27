@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../assets/computer.png">
-<link rel="stylesheet" href="studies.css?v=4">
+<link rel="stylesheet" href="studies.css?v=5">
 </head>
 <body class="directory">
 <a class="skip" href="#content">Skip to content</a>
@@ -26,23 +26,32 @@
 </div></header>
 <main id="content" class="wrap">
 <section class="opener">
-<p class="eyebrow">Product design / Georgia Tech</p>
+<p class="eyebrow">Dobromir Iliev &nbsp; / &nbsp; Product design</p>
 <h1>Interfaces for learning</h1>
-<p class="lead">I’m Dobromir, a computer science student at Georgia Tech. I design learning tools, from a 3D surface you can hold in view to a study map that brings you back to the source.</p>
+<p class="lead">I’m a Georgia Tech computer science student designing tools for exploring 3D math and checking course material.</p>
 </section>
 <div class="covers">
-<a href="soundings-math/"><div class="art"><img src="surface.svg" width="360" height="240" alt="A saddle surface with two perpendicular cuts"></div>
-<div><small>01 / 3D interaction</small><h2>Soundings Math <span>→</span></h2>
-<p>Rotate a saddle, compare two slices and see a WebXR pinch simulation.</p></div></a>
-<a href="dobi-atlas/"><div class="art lavender"><img src="map.svg" width="360" height="240" alt="A study map connecting notes with prerequisite concepts"></div>
-<div><small>02 / Extension design</small><h2>Dobi Atlas <span>→</span></h2>
-<p>Follow a review question back to its source, even when a PDF is missing.</p></div></a>
+<article class="studyCard">
+<a class="feature" href="soundings-math/">
+<div class="art"><img src="surface.svg" width="360" height="240" alt="A saddle surface with two perpendicular cuts"></div>
+<div class="copy"><small>01 / Spatial interaction</small><h2>Soundings Math <span aria-hidden="true">→</span></h2>
+<p>Compare two cuts through a saddle. Change the angle with a slider, a controller or a pinch.</p></div></a>
+<div class="cardMenu"><a class="start" href="prototypes/soundings-math/" aria-label="Play demo for Soundings Math">Play demo</a>
+<a href="https://www.figma.com/proto/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?page-id=0%3A1&amp;node-id=1-7&amp;starting-point-node-id=1%3A7&amp;scaling=scale-down&amp;content-scaling=fixed" rel="noopener" target="_blank" aria-label="Figma prototype for Soundings Math">Figma →</a>
+<a href="soundings-math/#gesture">Test the pinch control →</a></div>
+</article>
+<article class="studyCard">
+<a class="feature" href="dobi-atlas/">
+<div class="art lavender"><img src="map.svg" width="360" height="240" alt="Study map linking a topic with its prerequisites"></div>
+<div class="copy"><small>02 / Product design</small><h2>Dobi Atlas <span aria-hidden="true">→</span></h2>
+<p>Check a practice answer against course notes, even when a linked PDF is out of reach.</p></div></a>
+<div class="cardMenu"><a class="start" href="prototypes/dobi-atlas/" aria-label="Play demo for Dobi Atlas">Play demo</a>
+<a href="https://www.figma.com/proto/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?page-id=0%3A1&amp;node-id=1-990&amp;starting-point-node-id=1%3A990&amp;scaling=scale-down&amp;content-scaling=fixed" rel="noopener" target="_blank" aria-label="Figma prototype for Dobi Atlas">Figma →</a>
+<a href="dobi-atlas/#feedback">See what readers reported →</a></div>
+</article>
 </div>
-<section class="newFlows" aria-labelledby="flowTitle">
-<div><small>Mobile prototypes</small><h2 id="flowTitle">Try the Figma flows</h2><p>Each prototype also runs in your browser without a sign-in.</p></div>
-<div class="pairLinks"><div><strong>Soundings Math</strong><a href="prototypes/soundings-math/">Browser<span aria-hidden="true"> →</span></a><a href="https://www.figma.com/proto/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?page-id=0%3A1&amp;node-id=1-7&amp;starting-point-node-id=1%3A7&amp;scaling=scale-down&amp;content-scaling=fixed" target="_blank" rel="noopener" aria-label="Play Soundings Math in Figma">Figma<span aria-hidden="true"> →</span></a></div><div><strong>Dobi Atlas</strong><a href="prototypes/dobi-atlas/">Browser<span aria-hidden="true"> →</span></a><a href="https://www.figma.com/proto/es2BGP2sShGOkOXiu6E7Z2/Learning-Interfaces?page-id=0%3A1&amp;node-id=1-990&amp;starting-point-node-id=1%3A990&amp;scaling=scale-down&amp;content-scaling=fixed" target="_blank" rel="noopener" aria-label="Play Dobi Atlas in Figma">Figma<span aria-hidden="true"> →</span></a></div></div></section>
 <a class="patternLink" href="patterns/"><span class="chips" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
- <span><small>Design system</small><strong>Shared controls and feedback</strong></span><span aria-hidden="true">→</span></a>
+ <span><small>Design system</small><strong>Components, variants and interaction states</strong></span><span aria-hidden="true">→</span></a>
 <section class="elsewhere">
 <h2>More of my work</h2><div>
 <p><a href="https://dobilearn.com/">Dobi Learn</a> turns a topic into a tree of short lessons that adapt to a learner’s mistakes. The site received <strong>7,350 views in its first 24 hours</strong>.</p>

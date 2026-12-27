@@ -1,6 +1,6 @@
 import { profiles } from "./profiles.js";
 import { Matrix4, Vector3 } from "../assets/three.core.min.js";
-import { setupVR } from "./xr.js?v=3";
+import { setupVR } from "./xr.js?v=5";
 
 const $ = sel => document.querySelector(sel);
 const canvas = $("#model"), ctx = canvas.getContext("2d");

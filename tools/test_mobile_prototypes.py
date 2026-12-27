@@ -23,7 +23,7 @@ def check(base):
         page.on("pageerror",lambda err:errors.append(str(err)))
         page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
         page.set_default_timeout(7500)
-        for slug,node,n,count in [('soundings-math','1:7',8,28),('dobi-atlas','1:990',9,31)]:
+        for slug,node,n,count in [('soundings-math','1:7',8,28),('dobi-atlas','1:990',10,34)]:
             root=base+'design/'
             data=json.loads((ROOT/'design'/'prototypes'/(slug+'.json')).read_text())
             screens=data['screens']
@@ -61,6 +61,13 @@ def check(base):
                     page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=tgt)
                     num+=1
             assert num==count
+            if slug=='dobi-atlas':
+                page.set_viewport_size({'width':390,'height':844})
+                page.select_option('#scene','review')
+                for dest in ('correct','evidence','correct','evidence','done'):
+                    page.locator('[data-to="'+dest+'"]').click()
+                    page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
+                assert page.locator('#stage').get_by_text("Review complete").is_visible()
             page.locator('#reset').click()
             page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=screens[0]['id'])
             print(slug,n,'screens,',num,'transitions passed',flush=True)

@@ -15,7 +15,7 @@ main{display:grid;grid-template-columns:minmax(360px,1.12fr) minmax(340px,1fr);m
 #stage{position:absolute;width:390px;height:812px;transform-origin:top left;font-family:Inter,sans-serif;overflow:hidden;background:#091c30;color:white}
 .atlas #stage{background:#f8f7fd;color:#211c3a}
 .layer{display:block;position:absolute;margin:0;padding:0;border:0;background:none;white-space:pre;text-transform:none;font:inherit;color:inherit;text-align:left;line-height:1;cursor:inherit}
-.layer.panel{overflow:hidden}button.layer{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .16s}button.layer:hover{filter:brightness(1.11)}button.layer:active{filter:brightness(.88)}
+.layer.panel{overflow:hidden}.layer.text{font-synthesis:none}button.layer{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .16s}button.layer:hover{filter:brightness(1.11)}button.layer:active{filter:brightness(.88)}
 .hints button.layer,button.layer:focus-visible,button.layer:hover{outline:3px solid #ffc86a;outline-offset:-4px}
 .atlas :is(.hints button.layer,button.layer:focus-visible,button.layer:hover){outline-color:#875bdf}
 .controls{align-self:center;width:min(420px,83%);margin:40px auto}
@@ -41,3 +41,9 @@ header nav{height:49px;width:90%}header a{font-size:14px}main{display:flex;flex-
 .controls{width:min(90%,420px);margin:30px auto}h1{margin:9px 0}.intro{font-size:19px}#tip{min-height:auto}
 }
 @media(prefers-reduced-motion:reduce){button.layer{transition:none}}
+
+button.layer:focus-visible,.atlas button.layer:focus-visible{outline:3px solid white;outline-offset:-4px;box-shadow:inset 0 0 0 7px #122142!important}
+#stage:focus-visible{outline-offset:-5px}
+@media(max-width:740px){
+ .glass{width:min(390px,94%,max(306px,calc((100svh - 101px) * .4803)))}
+}

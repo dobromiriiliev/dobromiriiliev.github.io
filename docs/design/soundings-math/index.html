@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=4">
+<link rel="stylesheet" href="../studies.css?v=5">
 </head>
 <body class="soundings-math">
 <a class="skip" href="#content">Skip to content</a>
@@ -79,8 +79,42 @@
 <p>I anchored the saddle just over a meter ahead of the starting position. Moving your head changes the view. A controller press or a pinch changes the cut, so looking closer never changes the math.</p></div>
 <figure class="movie"><video controls playsinline preload="none" poster="../frames/poster.jpg" width="960" height="540" aria-label="Silent simulation of the WebXR saddle. Two pinches change the slice from zero to 45 and then 90 degrees." aria-describedby="movie-caption"><source src="../frames/pinch.mp4" type="video/mp4"></video>
 <figcaption id="movie-caption"><strong>12 seconds · Simulated WebXR input</strong> The dots represent the thumb and index finger. The first pinch flattens both slices. The second reverses their curvature. <a href="../frames/pinch.mp4">Open video →</a></figcaption></figure>
-<div class="decisions"><div><h3>One pinch, one change</h3><p>The prototype counts a pinch when the fingertip gap falls to 18 mm. A second change requires reopening to 35 mm. This gap keeps small movements near the threshold from firing twice.</p></div>
+<div class="decisions"><div><h3>One pinch, one change</h3><p>I used an 18 mm pinch and a 35 mm release to prevent repeat cuts during a hold. A learner who only partly opens their hand may miss the next cut. A controller press offers another way to advance.</p></div>
 <div><h3>What’s been tested</h3><p>I used simulated eye positions and hand samples to check stereo rendering, held pinches and tracking loss. The distances are starting values. Physical comfort, reach and detection reliability still need headset testing.</p></div></div>
+<section class="gesture" id="gesture" aria-labelledby="gesture-title">
+<div class="gestureTitle">
+<div><small>Interaction test &nbsp; / &nbsp; Simulated input</small><h3 id="gesture-title">Did I pinch twice?</h3></div>
+<p>Two cuts should take two pinches. Replay the same fingertip movements through two controls. The first resets as soon as the gap exceeds 18 mm. The second waits for a wider release.</p>
+</div>
+<div class="traceControls" role="group" aria-label="Choose a simulated pair of pinches">
+<button type="button" data-trace="jitter" aria-pressed="true">Shaky hold</button>
+<button type="button" data-trace="short" aria-pressed="false">Partial release</button>
+<button type="button" data-trace="steady" aria-pressed="false">Steady hand</button>
+</div>
+<div class="instrumentPanel">
+<div class="graph">
+<div class="graphTop"><strong>Fingertip gap</strong><span id="distance">48 mm</span></div>
+<svg id="trace" viewBox="0 0 500 221" role="img" aria-labelledby="traceTitle traceDescription">
+<title id="traceTitle">Simulated fingertip gap over time</title>
+<desc id="traceDescription">Circles are cuts at the pinch threshold. Squares mark cuts with a separate release threshold.</desc>
+<g id="marks"></g><path id="curve" stroke="#cde7fa" stroke-width="3.1" stroke-linejoin="round" fill="none"/>
+<g id="events"></g><line id="cursor" y1="13" y2="207" stroke="#fff" opacity=".8" stroke-width="1.5"/>
+<circle id="spot" r="5" fill="#fff" stroke="#0c2338" stroke-width="2"/>
+</svg>
+<div class="graphBottom"><span>Open</span><span>Pinch 1</span><span>Pinch 2</span><span>Open</span></div>
+</div>
+<div class="compare">
+<div class="rowStat"><span>Reset above 18 mm</span><strong id="single"></strong></div>
+<div class="rowStat"><span>Wait for release</span><strong id="double"></strong></div>
+<label for="release">Release gap <output id="releaseValue" for="release">35 mm</output></label>
+<input id="release" type="range" min="19" max="46" step="1" value="35" aria-describedby="conclusion">
+<div class="playTrace"><button type="button" id="replay">Replay</button><button type="button" id="original">Reset</button></div>
+</div>
+</div>
+<p id="conclusion" role="status" aria-atomic="true"></p>
+<p class="method">These are three synthetic examples using the WebXR gesture code. Adjusting the slider affects this comparison only. The headset prototype still uses 35 mm.</p>
+</section>
+<script type="module" src="../gesture.js"></script>
 <div class="xrPanel"><button id="vr" hidden>Enter VR</button><span id="vrNote" role="status">The viewer above works on a flat screen. A compatible WebXR headset enables immersive mode.</span></div>
 </section><section class="mobileStudy" id="mobile">
 <div><small>03 / Mobile layout</small><h2>Room for both profiles</h2><p>I moved the project details below the demo and shortened the canvas. Both plots fit beneath the slider while a learner rotates the surface.</p>
@@ -91,7 +125,7 @@
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
 <script type="module" src="../iterations.js?v=3"></script>
 <a class="next" href="../dobi-atlas/"><small>Next case study</small> Dobi Atlas <span>→</span></a>
-<script type="module" src="../surface.js?v=3"></script>
+<script type="module" src="../surface.js?v=5"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>
