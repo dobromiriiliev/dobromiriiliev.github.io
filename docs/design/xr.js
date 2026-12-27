@@ -1,17 +1,26 @@
+import {drawFeedback,feedbackState} from "./feedback.js";
 // Render both eyes from the runtime's poses. Only a click can start an XR session.
 const vertexSource = `
 attribute vec2 point;
 uniform mat4 projection, view, placement;
 varying vec3 position;
+uniform bool panel;
+varying vec2 uv;
 void main(){
   position=vec3(point.x, 0.70*(point.x*point.x-point.y*point.y), -point.y);
+  uv=vec2(point.x*.5+.5,.5-point.y*.5);
+  if(panel)position=vec3(.94*point.x,1.045+.2115*point.y,0.);
   gl_Position=projection*view*placement*vec4(position,1.0);
 }`;
 const fragmentSource = `
 precision highp float;
 varying vec3 position;
+uniform bool panel;
+varying vec2 uv;
 uniform float slice;
+uniform sampler2D display;
 void main(){
+  if(panel){gl_FragColor=texture2D(display,uv);return;}
   vec2 p=vec2(position.x,-position.z);
   vec2 q=mat2(cos(slice),-sin(slice),sin(slice),cos(slice))*p;
   vec2 grid=p*10.;
@@ -58,10 +67,22 @@ export function renderer(gl){
   gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   const loc=n=>gl.getUniformLocation(program,n);
   const projection=loc("projection"),view=loc("view"),slice=loc("slice"),placement=loc("placement");
+  const panel=loc("panel"), canvas=document.createElement("canvas");
+  canvas.width=960;canvas.height=216;
+  const texture=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+  for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.LINEAR);
+  gl.uniform1i(loc("display"),0);
+  let previous='';
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(.025,.075,.13,1);
   return {
-    draw(pose,layer,degrees,model){
+    draw(pose,layer,degrees,model,status="controller"){
+      if(previous!==degrees+status){
+        previous=degrees+status;drawFeedback(canvas,degrees,status);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(slice,degrees*Math.PI/180);
@@ -71,10 +92,13 @@ export function renderer(gl){
         gl.viewport(v.x,v.y,v.width,v.height);
         gl.uniformMatrix4fv(projection,false,eye.projectionMatrix);
         gl.uniformMatrix4fv(view,false,eye.transform.inverse.matrix);
+        gl.uniform1i(panel,0);
+        gl.drawArrays(gl.TRIANGLES,0,points.length/2);
+        gl.uniform1i(panel,1);
         gl.drawArrays(gl.TRIANGLES,0,points.length/2);
       }
     },
-    dispose(){gl.deleteBuffer(buffer);gl.deleteProgram(program)}
+    dispose(){gl.deleteTexture(texture);gl.deleteBuffer(buffer);gl.deleteProgram(program)}
   };
 }
 
@@ -90,14 +114,16 @@ export function nextAngle(a){return a<45?45:a<90?90:0}
 // Keep each hand independent. Clear stale samples after loss of tracking.
 export function pinchTracker(releaseGap=35){
   const ready=new Set();
-  return function(hand,mm){
+  const detect=function(hand,mm){
     if (!Number.isFinite(mm)) { ready.delete(hand); return false; }
     if (mm>=releaseGap) ready.add(hand);
     return mm<=18 && ready.delete(hand);
   };
+  detect.armed=hand=>ready.has(hand);
+  return detect;
 }
 
-export function sampleHands(inputs,frame,space,pinch){
+export function sampleHands(inputs,frame,space,pinch,samples=[]){
   let advance=false;
   for (const input of inputs) {
     if (!input.hand || !frame.getJointPose) continue;
@@ -109,6 +135,7 @@ export function sampleHands(inputs,frame,space,pinch){
     const a=tip("thumb-tip"),b=tip("index-finger-tip");
     const distance=a&&b ? 1000*Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z) : NaN;
     if (pinch(input,distance)) advance=true;
+    samples.push({mm:distance,armed:pinch.armed(input)});
   }
   return advance;
 }
@@ -135,20 +162,25 @@ export async function setupVR(button,note,read,update){
       const space=await session.requestReferenceSpace("local");
       scene=renderer(gl);
       let model;
-      const pinch=pinchTracker();
+      const pinch=pinchTracker(),feedback=feedbackState();
+      let selected=false;
       session.addEventListener("inputsourceschange",e=>{
         for(const input of e.removed)pinch(input,NaN);
       });
       // Some browsers emit select for a pinch as well. Count the gesture just once.
       session.addEventListener("select",e=>{
-        if(!e.inputSource.hand)update(nextAngle(read()));
+        if(!e.inputSource.hand){selected=true;update(nextAngle(read()))}
       });
       const frame=(now,xrFrame)=>{
         const pose=xrFrame.getViewerPose(space);
         if(pose){
           if(!model)model=place(pose.transform.matrix);
-          if(sampleHands(session.inputSources,xrFrame,space,pinch)) update(nextAngle(read()));
-          scene.draw(pose,layer,read(),model);
+          const samples=[];
+          const fired=sampleHands(session.inputSources,xrFrame,space,pinch,samples);
+          if(fired&&!selected)update(nextAngle(read()));
+          const status=feedback(now,samples,fired||selected,Array.from(session.inputSources).some(i=>!i.hand));
+          selected=false;
+          scene.draw(pose,layer,read(),model,status);
         }else{
           for(const input of session.inputSources) if(input.hand)pinch(input,NaN);
         }

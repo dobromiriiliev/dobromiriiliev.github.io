@@ -1,11 +1,10 @@
-"""Check the portfolio's Figma links and all browser flow targets against the design screens."""
+"""Check the portfolio's editable Figma downloads and all browser flow targets against the design screens."""
 from pathlib import Path
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 import json
 from shutil import which
-from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
@@ -23,16 +22,20 @@ def check(base):
         page.on("pageerror",lambda err:errors.append(str(err)))
         page.on("response",lambda r:errors.append(r.url) if r.status>=400 else None)
         page.set_default_timeout(7500)
-        for slug,node,n,count in [('soundings-math','1:7',8,28),('dobi-atlas','1:990',10,34)]:
+        for slug,n,count in [('soundings-math',8,28),('dobi-atlas',23,79)]:
             root=base+'design/'
             data=json.loads((ROOT/'design'/'prototypes'/(slug+'.json')).read_text())
             screens=data['screens']
             ids={s['id'] for s in screens}
             assert len(ids)==n
-            for path in ('',slug+'/','prototypes/'+slug+'/'):
+            page.goto(root)
+            assert page.locator('.cardMenu .start[href="'+slug+'/"]').count()==1
+            for path in (slug+'/','prototypes/'+slug+'/'):
                 page.goto(root+path)
-                urls=page.locator('a[href^="https://www.figma.com/proto/"]').evaluate_all("els=>els.map(a=>a.href)")
-                assert any(parse_qs(urlsplit(u).query)['starting-point-node-id']==[node] for u in urls)
+                urls=page.locator('a[download]').evaluate_all("els=>els.map(a=>a.href)")
+                assert root+'prototypes/files/'+slug+'.fig' in urls
+            file=page.request.get(root+'prototypes/files/'+slug+'.fig')
+            assert file.ok and file.body()==(ROOT/'design/prototypes/files'/(slug+'.fig')).read_bytes()
             page.wait_for_selector('.layer')
             page.locator('#hotspots').click()
             assert page.locator('#stage.hints').count()==1
@@ -46,6 +49,7 @@ def check(base):
                     page.wait_for_function("s=>document.getElementById('stage').getAttribute('aria-label').endsWith(s)",arg=s['name'])
                     page.evaluate('document.fonts.ready')
                     page.evaluate('Promise.all([...document.images].map(i=>i.decode()))')
+                    assert page.evaluate("Array.from(document.querySelectorAll('#stage button')).every(n=>n.getBoundingClientRect().height>=44)")
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,s['name'])
                     assert not page.evaluate("[...document.querySelectorAll('.layer.text')].filter(n=>n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)"),s['name']
                 for i,tgt in enumerate(links(s['nodes'])):
@@ -68,6 +72,19 @@ def check(base):
                     page.locator('[data-to="'+dest+'"]').click()
                     page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
                 assert page.locator('#stage').get_by_text("Review complete").is_visible()
+                page.select_option('#scene','review')
+                for dest in ('retry','spanHint','retry','sourceHint','missingHint','copyHint','retrySample','independenceHintSample','retrySample','copyHint','retrySample','correctSample','evidenceSample','done'):
+                    page.locator('[data-to="'+dest+'"]').first.click()
+                    page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=dest)
+                    if dest.startswith('retry'):
+                        assert 'Try again' in page.locator('#stage').inner_text()
+                    if dest=='evidenceSample':
+                        assert 'Page 7' in page.locator('#stage').inner_text()
+            else:
+                page.select_option('#scene','angle0')
+                page.locator('[data-to=angle45]').press('Enter')
+                page.wait_for_selector('.angle[aria-pressed=true]:focus')
+                assert page.locator('.angle[aria-pressed=true]').inner_text()=='45°'
             page.locator('#reset').click()
             page.wait_for_function("id=>document.querySelector('#scene').value===id",arg=screens[0]['id'])
             print(slug,n,'screens,',num,'transitions passed',flush=True)

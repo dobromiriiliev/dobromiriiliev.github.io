@@ -422,3 +422,45 @@ html:has(.viewer[open]){overflow:hidden}
  .gestureTitle small{font-size:10px}.rowStat,.compare label{font-size:14px}
  .rowStat strong,.compare output{font-size:14px}
 }
+
+/* Keep all three design alternatives visible while reading the selected iteration. */
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.choose a{display:grid;grid-template-columns:max-content auto;justify-content:center;gap:10px;padding:14px 8px}
+.choose img{grid-column:1/-1;display:block;width:100%;height:clamp(80px,10vw,135px);object-fit:contain}
+.choose a span{text-align:right}
+.choose a{grid-template-columns:1fr auto 1fr}
+.choose a:after{content:""}
+.choose img{width:100%;max-width:100%;min-width:0}
+.closing{align-items:center;column-gap:28px;row-gap:12px}.closing a{padding-block:6px}
+.hero figcaption a,.critique a{display:inline-block;font:700 16px/1.5 DM,Arial,sans-serif}
+.critique{display:grid;grid-template-columns:.83fr 1.3fr;gap:6%;padding:40px 0;border-block:1px solid var(--rule);margin-top:42px}
+.critique h2{margin-top:10px}.critique p{font:19px/1.53 Georgia,serif;margin:0 0 14px}
+.critique+.elsewhere{margin:40px 0}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #b7c5c5;margin:20px 0}
+.counts div{padding:12px 16px}.counts div+div{border-left:1px solid #b7c5c5}
+.counts strong,.counts span{display:block}
+.counts strong{font-size:15px}.counts span{font:600 14px/1.5 DM,Arial,sans-serif}
+.counts .match{background:#ddf6ec;color:#105345}.counts .miss{background:#fff0d4;color:#774209}
+.gesture h4{font-size:22px}.gesture .method{font:17px/1.5 Georgia,serif;margin-top:9px}
+.covers .art.lavender{background:#e7e1fe}
+@media(max-width:790px){
+ .critique{grid-template-columns:1fr;gap:21px}
+ .counts{grid-template-columns:1fr 1fr}.counts div{padding:12px}
+ .counts div:nth-child(n+3){border-top:1px solid #b7c5c5}
+ .traceControls{grid-template-columns:1fr 1fr}
+ .choose a{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px 4px}
+ .choose img{height:clamp(53px,15vw,98px)}.choose span,.choose a:after{display:none}
+ .hero figcaption a{font-size:15px}
+}
+.headset{display:grid;grid-template-columns:1fr 1.65fr;gap:5%;align-items:center;margin:25px 0 35px;border-top:1px solid var(--rule);padding-top:32px}
+.headset h3{font-size:33px;margin:10px 0}.headset p{font:19px/1.5 Georgia,serif}
+.headset canvas{display:block;width:100%;height:auto;border-radius:8px}
+.headset .traceControls{gap:6px;margin:12px 0 0}
+.headset button{min-height:44px;font-size:15px}
+@media(max-width:900px){.headset{grid-template-columns:1fr;gap:16px}.headset .traceControls{display:flex;flex-wrap:wrap}}
+
+.plots.singlePlot{grid-template-columns:1fr}
+.plots.singlePlot>[hidden]{display:none}
+.plots.singlePlot>div{border:0}
+.singlePlot svg{max-width:125px}
+.plotChoice{margin-bottom:12px}

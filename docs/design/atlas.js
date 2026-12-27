@@ -11,11 +11,12 @@ const concepts = {
 let sourceMode = "notes";
 const sources = {
   notes: '<b>§ 3.2 · Bases of a vector space</b><p>A basis spans the entire space and is linearly independent. Every vector in that space has exactly one representation in the basis.</p><button data-source="missing">Try an external PDF →</button>',
-  missing: '<b>Week 3 handout · Link only</b><p>The PDF is outside Canvas. Its contents are unavailable, so Atlas cannot use it as evidence.</p><button data-source="copy">Use a sample copy</button><button data-source="notes">Back to notes</button>',
+  missing: '<b>Week 3 handout · Link only</b><p>Atlas can see the link but cannot read this file. It cannot support the answer.</p><button data-source="copy">Use a sample copy</button><button data-source="notes">Back to notes</button>',
   copy: '<b>§ 3.2 · Sample handout, p. 7</b><p>Two parallel vectors span a line. In the plane, a basis needs two independent directions.</p><button data-source="notes">Back to notes</button>'
 };
+const sourceLabels={notes:'View source · Week 3 notes',missing:'Week 3 handout · Link only',copy:'Sample handout · Page 7'};
 function source(){
-  return '<details id="demo-source"><summary>View source · Week 3 notes</summary><div class="passage">'+ sources[sourceMode] +'</div></details>';
+  return '<details id="demo-source"><summary>'+sourceLabels[sourceMode]+'</summary><div class="passage">'+ sources[sourceMode] +'</div></details>';
 }
 let stage, expanded;
 function show(node, focus=true, initialOpen) {
@@ -37,8 +38,8 @@ function show(node, focus=true, initialOpen) {
     if (stage === "correct") {
       body += '<p class="feedback right"><b>Correct.</b> The second vector is twice the first. Together they reach only a line, so they cannot span the plane.</p><button data-do="finish" class="primary">Finish review →</button>';
     } else {
-      if (stage === "retry") body += '<p class="feedback"><b>Try again.</b> Count directions. Can any combination of these vectors reach (0, 1)? Check Span above.</p>';
-      body += '<div class="answers"><button data-do="yes">Yes, two vectors suffice</button><button data-do="no">No, they lie on one line</button></div>';
+      if (stage === "retry") body += '<p class="feedback"><b>Try again.</b> Count directions. Can any combination of these vectors reach (0, 1)? Choose Review span for a diagram.</p>';
+      body += '<div class="answers">'+(stage==="retry"?'<button data-do="help">Review span</button>':'<button data-do="yes">Yes, two vectors suffice</button>')+'<button data-do="no">No, they lie on one line</button></div>';
     }
   }
   lesson.innerHTML = body;
@@ -63,6 +64,7 @@ lesson.addEventListener("click", e => {
   const mode = e.target.dataset.source;
   if (mode && Object.hasOwn(sources,mode)) {
     sourceMode = mode;
+    lesson.querySelector("summary").textContent=sourceLabels[mode];
     const passage = lesson.querySelector(".passage");
     passage.innerHTML = sources[mode];
     const heading = passage.querySelector("b");
@@ -72,6 +74,7 @@ lesson.addEventListener("click", e => {
   }
   const action = e.target.dataset.do;
   if (!action) return;
+  if (action==="help")return show("span");
   if (action === "again") return begin(true);
   if (action !== "return") stage = {yes:"retry",no:"correct",finish:"done"}[action];
   show("basis");

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 240" width="408" height="240">
+<defs><pattern id="p" x="0" y="0" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#b7aae0"/></pattern></defs>
+<rect width="408" height="240" fill="url(#p)"/>
+<g stroke="#222040" stroke-width="2.5" stroke-linejoin="round">
+<rect x="21" y="41" width="222" height="103" rx="14" fill="#222040"/><rect x="17" y="36" width="222" height="103" rx="14" fill="#fcfaff"/>
+<circle cx="46" cy="65" r="15" fill="#8de4c7"/><path d="m39 65 5 5 10-11" fill="none" stroke-linecap="round"/>
+<path d="M54 119V91m-11 22h70m-59 0h48l-8-7m8 7-8 7" fill="none" stroke="#6845cb"/>
+<path d="M99 65H200" stroke-width="7" stroke-linecap="round"/>
+<path d="M33 152V172Q33 189 50 189H125" fill="none" stroke-dasharray="5 6"/>
+<rect x="134" y="99" width="252" height="112" rx="14" fill="#222040"/><rect x="129" y="94" width="252" height="112" rx="14" fill="#fffdf9"/>
+<path d="M148 149h208v17H148z" stroke="none" fill="#ffdc82"/>
+<path d="M150 157h184M150 181h157" stroke-linecap="round" stroke-width="4"/>
+<circle cx="330" cy="66" r="24" fill="#ffdc82"/><path d="M320 66h20m-10-10v20" stroke-linecap="round"/>
+</g><text x="148" y="131" font-family="Arial,sans-serif" font-weight="bold" font-size="21" fill="#503598">§ 3.2   Week 3 notes</text>
+</svg>

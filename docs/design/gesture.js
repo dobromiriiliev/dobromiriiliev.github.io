@@ -1,9 +1,11 @@
-import {pinchTracker} from './xr.js?v=5';
+import {drawFeedback} from "./feedback.js";
+import {pinchTracker} from './xr.js?v=6';
 
 // Two intended actions in each trace. Values are simulated distances in mm.
 const samples={
   jitter:[48,42,32,24,17,20,16,15,22,31,42,39,32,24,17,20,16,14,22,32,48],
   short: [48,42,32,24,17,15,13,14,20,25,29,27,24,22,17,15,13,14,22,34,48],
+  rebound:[48,42,32,24,17,32,16,15,22,31,42,39,32,24,17,15,13,14,22,32,48],
   steady:[48,42,32,24,17,15,13,14,23,37,48,42,32,24,17,15,13,14,22,34,48]
 };
 const get=id=>document.getElementById(id);
@@ -47,7 +49,15 @@ function render(animate=false){
    ticks.lastChild.setAttribute('data-sample',String(i));
  };
  basic.forEach(i=>icon(i,true));delayed.forEach(i=>icon(i,false));
- const note=delayed.length<2?'The second pinch is missed. The hand never reopens far enough between pinches.':delayed.length>2?'Small movements register as extra cuts. Increase the release gap to ignore them.':basic.length>2?'Waiting for a wider gap filters out both extra cuts during the shaky holds.':'Both controls register the two intended pinches.';
+ const counts=document.querySelector('.counts');
+ counts.replaceChildren(...opts.map(b=>{
+   const n=evaluate(samples[b.dataset.trace],release)[1].length,box=document.createElement('div');
+   box.className=n===2?'match':'miss';
+   const title=document.createElement('strong'),out=document.createElement('span');
+   title.textContent=b.textContent;out.textContent=count(n)+(n===2?' · As intended':n<2?' · Missed':' · Extra');
+   box.append(title,out);return box;
+ }));
+ const note=delayed.length<2?'The second pinch is missed. The hand never reopens far enough between pinches.':delayed.length>2?'Small movements register as extra cuts. Increase the release gap to ignore them.':basic.length>2?'Waiting for a wider gap filters out '+(basic.length-2===1?'one extra cut.':'both extra cuts.'):'Both controls register the two intended pinches.';
  get('traceDescription').textContent='Two intended pinches. Circles mark '+count(basic.length)+' with immediate reset. Squares mark '+count(delayed.length)+' with a '+release+' mm release.';
  function step(i){
    const x=px(i);
@@ -83,3 +93,10 @@ range.oninput=()=>render();
 play.onclick=()=>render(!run);
 get('original').onclick=()=>{range.value='35';opts[0].click()};
 render()
+
+const previews=[...document.querySelectorAll('[data-status]')];
+for(const button of previews)button.onclick=()=>{
+ for(const option of previews)option.setAttribute('aria-pressed',String(option===button));
+ drawFeedback(get('feedback'),Number(button.dataset.anglePreview),button.dataset.status);
+};
+previews[0].click()

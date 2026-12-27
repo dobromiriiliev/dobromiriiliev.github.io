@@ -1,6 +1,6 @@
 import { profiles } from "./profiles.js";
 import { Matrix4, Vector3 } from "../assets/three.core.min.js";
-import { setupVR } from "./xr.js?v=5";
+import { setupVR } from "./xr.js?v=6";
 
 const $ = sel => document.querySelector(sel);
 const canvas = $("#model"), ctx = canvas.getContext("2d");
@@ -83,18 +83,40 @@ function draw() {
   }
   ctx.beginPath();ctx.arc(...xy(new Vector3()),4.5,0,2*Math.PI);ctx.fillStyle="#fff";ctx.fill();
 }
+// Optional single-plot condition for a moderated comparison. No responses are stored.
+const task=new URLSearchParams(location.search);
+const onePlot=task.get("task")==="1" && task.get("plots")==="single";
+let selectedPlot=0;
+if(onePlot){
+  const group=document.createElement("div");
+  group.className="presets plotChoice";group.role="group";
+  group.setAttribute("aria-label","Choose a plot");
+  const plots=$(".plots");
+  plots.classList.add("singlePlot");
+  plots.before(group);
+  for(const [i,title] of ["Slice A","Slice B"].entries()){
+    const button=document.createElement("button");
+    button.textContent=title;
+    button.onclick=()=>{selectedPlot=i;setAngle(angle.value)};
+    group.append(button)
+  }
+}
 function setAngle(v){
   angle.value=String(v);
   const deg=Number(angle.value);
   $("#value").value=deg+"°";
   document.querySelectorAll("[data-angle]").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.angle)===deg)));
   const labels=profiles(deg);
-  angle.setAttribute("aria-valuetext",deg+" degrees, "+labels.join(", "));
+  if(onePlot){
+    document.querySelectorAll(".plotChoice button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selectedPlot)));
+    document.querySelectorAll(".plots>div").forEach((plot,i)=>plot.hidden=i!==selectedPlot);
+  }
+  angle.setAttribute("aria-valuetext",deg+" degrees, "+(onePlot?labels[selectedPlot]:labels.join(", ")));
   schedule();
 }
 angle.addEventListener("input",()=>setAngle(angle.value));
 document.querySelectorAll("[data-angle]").forEach(b=>b.onclick=()=>setAngle(b.dataset.angle));
-function reset(){yaw=.5;pitch=.46;setAngle(0)}
+function reset(){yaw=.5;pitch=.46;selectedPlot=0;setAngle(0)}
 $("#reset").onclick=reset;
 function turn(dx,dy){
   yaw+=dx;
@@ -120,4 +142,8 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>{drag=null};
 new ResizeObserver(schedule).observe(canvas);
 setAngle(0);
+if(task.get("task")==="1"){
+  canvas.removeAttribute("aria-describedby");
+  if(task.get("input")==="xr")$(".hero figure").append($(".xrPanel"));
+}
 setupVR($("#vr"),$("#vrNote"),()=>Number(angle.value),setAngle);

@@ -72,6 +72,8 @@ def atlas(page, key):
         answer("return")
         assert page.locator("#demo-source[open]").count()
     answer("yes")
+    answer("help")
+    answer("return")
     assert "Try again" in page.locator(".feedback").inner_text()
     if key:
         page.keyboard.press("Tab")
@@ -152,19 +154,24 @@ def history(page,width):
 def interactions(page):
     page.locator(".community a[data-try=missing]").click()
     assert "Link only" in page.locator(".passage").inner_text()
+    assert "Link only" in page.locator("#demo-source summary").inner_text()
     page.locator("[data-source=copy]").press("Enter")
     assert "p. 7" in page.locator(".passage").inner_text()
     page.locator("[data-node=span]").click()
     page.locator("[data-do=return]").click()
     assert "p. 7" in page.locator("#demo-source[open] .passage").inner_text()
+    assert "Page 7" in page.locator("#demo-source summary").inner_text()
     page.locator("[data-source=notes]").click()
     assert "§ 3.2" in page.locator(".passage").inner_text()
     page.locator("#restart").click()
 
 
 GESTURES = """async()=>{
-  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=5');
+  const {pinchTracker,sampleHands}=await import('/design/xr.js?v=6');
   const sequence=[17,36,24,18,17,20,16,34,35,17,NaN,15,42,17];
+  const {feedbackState}=await import('/design/feedback.js');
+  const state=feedbackState();
+  if([state(0,[{mm:39,armed:true}],false),state(100,[{mm:10}],true),state(780,[{mm:10}],false),state(850,[],false),state(880,[{mm:10}],false),state(920,[],false,true)].join()!=="ready,cut,open,lost,open,controller")return false;
   const track=pinchTracker();
   const steps=sequence.map(v=>track("L",v));
   const input={hand:new Map([["thumb-tip",1],["index-finger-tip",2]])};
@@ -184,6 +191,14 @@ def check_replay(page,width):
     numbers(["2 cuts","1 cut"])
     page.locator("#release").press("Home")
     numbers(["2 cuts","2 cuts"])
+    page.locator("[data-trace=rebound]").click()
+    numbers(["3 cuts","3 cuts"])
+    page.locator("#release").press("End")
+    for _ in range(11):
+        page.locator("#release").press("ArrowLeft")
+    numbers(["3 cuts","2 cuts"])
+    page.locator("[data-status=lost]").click()
+    assert "Tracking lost" in page.locator("#feedback").get_attribute("aria-label")
     page.locator("[data-trace=steady]").click()
     numbers(["2 cuts","2 cuts"])
     page.locator("#original").click()
@@ -224,6 +239,17 @@ def check(base):
             if width==1280:
                 assert p.evaluate(STEREO)
                 assert p.evaluate(GESTURES)
+                counts = p.evaluate("""() => {
+                  const input=document.querySelector('#release');
+                  return Array.from({length:28},(_,n)=>{
+                    input.value=19+n;
+                    input.dispatchEvent(new Event('input'));
+                    return Array.from(document.querySelectorAll('.counts span'),s=>parseInt(s.textContent))
+                  })
+                }""")
+                for r,row in enumerate(counts,19):
+                    assert row==[4 if r<=20 else 2 if r<=42 else 1, 2 if r<=29 else 1, 2, 3 if r<=32 else 2 if r<=42 else 1], (r,row)
+                p.locator('#original').click()
                 p.locator("video").evaluate("v=>v.play()")
                 p.wait_for_function("document.querySelector('video').currentTime>0")
                 assert p.locator("video").evaluate("v=>{v.pause();return Math.round(v.duration)}")==12
@@ -249,6 +275,14 @@ def check(base):
                     assert not p.locator(".gallery").is_visible()
                     assert p.locator(".device").is_visible()
             print(f"Passed at {width}px",flush=True)
+        p.goto(base+"design/soundings-math/?task=1&plots=single")
+        assert p.locator('.plots strong:visible').count()==1
+        p.locator('.plotChoice button').last.click()
+        assert p.locator('.plots strong:visible').inner_text()=='Opens down'
+        p.locator('[data-angle="45"]').click()
+        assert p.locator('.plots strong:visible').inner_text()=='Straight'
+        p.locator('#reset').click()
+        assert p.locator('.plots strong:visible').inner_text()=='Opens up'
         assert not errors,errors
         browser.close()
 
