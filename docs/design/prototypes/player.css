@@ -62,7 +62,7 @@ button.layer:active{filter:brightness(.91)}
 .stack .text:only-child,.stack>.text:first-child,.stack>.text:nth-last-child(-n+2):not(:nth-child(2):is(.caption)),.passage>.text:last-child{grid-column:1/-1}
 .stack:not(:has(.icon))>.text{grid-column:1/-1}
 .passage .text:nth-child(2){grid-column:2}
-.vectors{position:relative;display:block}.vectors .text{position:absolute;white-space:nowrap}
+.vectors{position:relative;display:block;container-type:inline-size}.vectors .text{position:absolute;white-space:nowrap;font-size:min(var(--size),6cqw)}
 .row.clue{justify-content:flex-start}
 .hints button.layer,button.layer:hover{outline:2px solid #ffc86a;outline-offset:-4px}
 .atlas :is(.hints button.layer,button.layer:hover){outline-color:#875bdf}
@@ -85,8 +85,8 @@ button.layer:focus-visible,.atlas button.layer:focus-visible{outline:3px solid w
 }
 @media(max-width:370px){
  #stage{padding:12px;gap:10px}.layer.heading{font-size:25px}
- .brand{gap:6px}.brand .text{font-size:16px}.vectors .text{font-size:13px}
- .vectors .text:nth-child(4){font-size:14px}
+ .brand{gap:6px}.brand .text{font-size:16px}.vectors .text{font-size:min(var(--size),5.1cqw)}
+ .vectors .text:nth-child(4){font-size:min(var(--size),5.8cqw)}
  .topics{padding:8px;gap:28px 6px}.topic .text{font-size:13px}
  .source{padding:8px;gap:7px}.caption{font-size:12px}
 }

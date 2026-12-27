@@ -110,7 +110,7 @@ figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:18px}
 .atlas button:not(.bar button):hover{outline:2px solid var(--purple);outline-offset:1px}
 #lesson h4{font-size:18px;line-height:1.35}
 #lesson p{font-size:16px;line-height:1.45;margin-top:10px}
-#lesson details{margin:4px 0 10px}
+#lesson details{margin:2px 0 8px}
 #lesson summary{padding:9px 0;color:var(--purple);font-weight:650;font-size:15px;cursor:pointer}
 #lesson details p{border-left:3px solid #7260b4;background:#efebff;padding:11px 15px;margin:0 0 16px}
 .answers{display:flex;gap:10px}
@@ -464,3 +464,30 @@ html:has(.viewer[open]){overflow:hidden}
 .plots.singlePlot>div{border:0}
 .singlePlot svg{max-width:125px}
 .plotChoice{margin-bottom:12px}
+
+/* Use the same coordinates and vectors in the prerequisite view and the phone exercise. */
+.vectorHelp{position:relative;max-width:350px;margin:14px auto;background:#f0ecfe;border-radius:12px;border:1px solid #dad5eb;overflow:hidden}
+.vectorHelp img{display:block;width:100%;height:auto}
+.vectorHelp span{position:absolute;color:#211c3a;line-height:1.2;font-size:15px;font-weight:700;white-space:nowrap}
+.vectorHelp span:first-of-type{left:38%;top:44%;color:#993600}
+.vectorHelp span:nth-of-type(2){left:70%;top:75%;color:#573bc1}
+.vectorHelp .point{left:24%;top:6%}
+.vectorHelp .equation{left:27%;top:18%;font-size:clamp(15px,3vw,18px)}
+#lesson .passage button,#lesson summary{min-height:44px}
+#lesson summary{display:list-item;padding-block:11px}
+
+.citeTest{background:#fffcf4;border:1px solid var(--rule);border-top:0}
+.citeTest summary{font-weight:700;padding:16px 28px;cursor:pointer;color:var(--purple)}
+.citeTest summary:hover{text-decoration:underline}
+.citeScreen{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:12px 28px 26px}
+.citeScreen h3{font-size:24px;margin-block:8px}
+.citeScreen p{font:18px/1.5 Georgia,serif}
+.citeScreen label{display:flex;align-items:center;cursor:pointer;gap:10px;font-weight:650;min-height:48px;margin-top:12px}
+.citeScreen input{height:21px;width:21px;flex:none;accent-color:var(--purple)}
+.citeBox{align-self:start}.citeBox>div>div,.citeBox .unread{background:#efebff;border-left:3px solid #7260b4;padding:12px 16px}
+.citeBox strong{font:700 15px/1.45 DM,sans-serif}
+.citeBox q{display:block;font:19px/1.4 Georgia,serif;margin-bottom:5px}
+.citeBox q~strong{display:block;color:#463771}
+.citeBox .unread{font-size:16px;background:#fff0cf;border-color:#a7540a}
+.citeBox .unread,.citeBox>div>div+div{margin-top:10px}
+@media(max-width:740px){.citeScreen{grid-template-columns:1fr;padding:6px 18px 20px;gap:12px}.citeTest summary{padding:14px 18px}}

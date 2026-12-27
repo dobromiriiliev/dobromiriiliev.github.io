@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d2439">
 <link rel="icon" href="../../assets/computer.png">
-<link rel="stylesheet" href="../studies.css?v=6">
+<link rel="stylesheet" href="../studies.css?v=7">
 </head>
 <body class="dobi-atlas">
 <a class="skip" href="#content">Skip to content</a>
@@ -70,7 +70,7 @@
 <div class="versionText"><small>02 / Alternative explored</small><h3>One tab for each task</h3><p>Opening the notes in another tab leaves more room for the document. The tradeoff is a round trip every time someone needs to compare a line in the notes with the question.</p><a href="../frames/atlas-sketch.svg" download>Download the SVG wireframe ↓</a></div>
 </article>
 <article class="version" id="frame-3">
-<div class="board"><a class="enlarge" href="../frames/atlas-detail.png" aria-label="Enlarge prototype"><img alt="A question remains visible above a link-only notice and a button to try a sample file." src="../frames/atlas-detail.png" width="1350" height="1154" decoding="async"><span aria-hidden="true">＋</span></a></div>
+<div class="board"><a class="enlarge" href="../frames/atlas-detail.png" aria-label="Enlarge prototype"><img alt="A question remains visible above a link-only notice and a button to try a sample file." src="../frames/atlas-detail.png" width="1350" height="1166" decoding="async"><span aria-hidden="true">＋</span></a></div>
 <div class="versionText"><small>03 / Interactive revision</small><h3>Bring the passage to the question</h3><p>The prototype shows the section number and a short passage inline. If a PDF is out of reach, it explains the gap. A sample copy lets the learner see how the source would change without uploading anything.</p><a href="#demo-source" data-try="missing">Try the missing PDF ↑</a></div>
 </article>
 </section><section class="community" id="feedback">
@@ -82,7 +82,16 @@
 <div class="liveShots"><figure><a class="enlarge" href="../frames/atlas-store-2.png"><img src="../frames/atlas-store-2.png" width="1280" height="800" loading="lazy" alt="Published Atlas extension with the Basis sidebar and prerequisite links beside the course map."></a><figcaption><strong>Lesson view.</strong> Selecting Basis highlights prerequisite paths on the map.</figcaption></figure>
 <figure><a class="enlarge" href="../frames/atlas-store-3.png"><img src="../frames/atlas-store-3.png" width="1280" height="800" loading="lazy" alt="Published review view with feedback and a related course passage."></a><figcaption><strong>Review view.</strong> A correction links back to a related course passage.</figcaption></figure></div>
 <p class="method">Both screenshots come from the <a href="https://chromewebstore.google.com/detail/ajdabedindefpbapmangfgklhjmmmind">Chrome Web Store listing</a>. The compact PDF example at the top is a separate portfolio prototype.</p>
-<div class="proofline"><div><small>Engineering note · Four files</small><strong>7,228 → 866 tokens</strong></div><p>I removed duplicate passages in one test with six excerpts, cutting input tokens by 88%. My next check is whether each answer still cites the correct page and flags missing evidence.</p></div>
+<div class="proofline"><div><small>Engineering note · Four files</small><strong>7,228 → 866 tokens</strong></div><p>I removed duplicate passages in one test with six excerpts, cutting input tokens by 88%. Keeping the passage is only half the problem. If the same sentence appears twice, which page should a student see?</p></div>
+<details class="citeTest" id="citations">
+<summary>Try it with two matching passages</summary>
+<div class="citeScreen">
+<div><small>Separate test · Fictional course</small><h3>One sentence, two sources</h3>
+<p>In this example, two files contain the same sentence. A third file is only a link. Try combining the repeated text, then check which references survive.</p>
+<label><input id="compact" type="checkbox"> Combine matching text</label></div>
+<div class="citeBox" aria-live="polite" aria-atomic="true"><div id="sampleCites"></div>
+<p class="unread"><strong>External PDF · Link only</strong><br>Excluded from the evidence because its text is unavailable.</p></div>
+</div></details>
 </section><section class="mobileStudy" id="mobile">
 <div><small>03 / Mobile layout</small><h2>Answer on the first screen</h2><p>I moved project details below the sample, shortened the introduction and trimmed the gaps between the map and the question. Both answers keep a tap target at least 44 pixels tall.</p>
 <dl class="numbers"><dt>Bottom edge of the answer buttons</dt><dd>997 px <span>→</span> 722 px</dd></dl>
@@ -92,7 +101,7 @@
 <dialog class="viewer" aria-label="Enlarged design"><form method="dialog"><button autofocus>Close ×</button></form><div></div></dialog>
 <script type="module" src="../iterations.js?v=3"></script>
 <a class="next" href="../soundings-math/"><small>Next case study</small> Soundings Math <span>→</span></a>
-<script type="module" src="../atlas.js?v=6"></script>
+<script type="module" src="../atlas.js?v=7"></script>
 </main>
 <footer class="wrap"><a href="../../">© Dobromir Iliev</a><a href="https://github.com/dobromiriiliev">GitHub →</a><a href="https://www.linkedin.com/in/dobiiliev/">LinkedIn →</a></footer>
 </body></html>

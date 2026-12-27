@@ -69,10 +69,15 @@ def atlas(page, key):
     for node in ("span","independence"):
         choose(f"[data-node={node}]")
         assert page.locator("#lesson p").inner_text()
+        diagram = page.locator(".vectorHelp")
+        assert diagram.is_visible() and ("(0, 1)" in diagram.inner_text() if node=="span" else "2 ×" in diagram.inner_text())
+        diagram.locator("img").evaluate("i=>i.decode()")
+        assert diagram.evaluate("d=>d.scrollWidth<=d.clientWidth")
         answer("return")
         assert page.locator("#demo-source[open]").count()
     answer("yes")
     answer("help")
+    assert "(0, 1)" in page.locator(".vectorHelp").inner_text()
     answer("return")
     assert "Try again" in page.locator(".feedback").inner_text()
     if key:
@@ -152,6 +157,15 @@ def history(page,width):
 
 
 def interactions(page):
+    page.locator("#citations summary").press("Enter")
+    sample=page.locator("#sampleCites")
+    for combined in (False, True, False):
+        page.locator("#compact").set_checked(combined)
+        assert sample.locator("q").all_text_contents()==["Two parallel vectors span a line."]*(1 if combined else 2)
+        assert sample.locator("strong").all_text_contents()==["Sample handout · p. 7","Review sheet · § 2"]
+        assert "External PDF" not in sample.inner_text() and page.locator("#citations .unread").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator("#citations summary").click()
     page.locator(".community a[data-try=missing]").click()
     assert "Link only" in page.locator(".passage").inner_text()
     assert "Link only" in page.locator("#demo-source summary").inner_text()

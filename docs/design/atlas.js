@@ -18,6 +18,17 @@ const sourceLabels={notes:'View source · Week 3 notes',missing:'Week 3 handout 
 function source(){
   return '<details id="demo-source"><summary>'+sourceLabels[sourceMode]+'</summary><div class="passage">'+ sources[sourceMode] +'</div></details>';
 }
+function illustration(topic) {
+  const span = topic === "span";
+  const description = span
+    ? "The horizontal arrows end at (1, 0) and (2, 0). The point (0, 1) lies above their line."
+    : "The arrow to (2, 0) is twice as long as the arrow to (1, 0). Both point right.";
+  return `<div class="vectorHelp" role="img" aria-label="${description}">
+    <img src="../prototypes/art/dobi-atlas-${span ? '06' : '08'}.svg" alt="" width="350" height="195">
+    <span>(1, 0)</span><span>(2, 0)</span>
+    <span class="${span ? 'point' : 'equation'}">${span ? '(0, 1)' : '2 × (1, 0) = (2, 0)'}</span>
+  </div>`;
+}
 let stage, expanded;
 function show(node, focus=true, initialOpen) {
   // Capture the state before replacing the element. The toggle event can be deferred.
@@ -28,7 +39,7 @@ function show(node, focus=true, initialOpen) {
   if (node !== "basis") {
     const [name, heading, explanation] = concepts[node];
     label.textContent = name;
-    body = '<h4>'+heading+'</h4><p>'+explanation+'</p><button class="primary" data-do="return">Back to Basis →</button>';
+    body = '<h4>'+heading+'</h4>'+illustration(node)+'<p>'+explanation+'</p><button class="primary" data-do="return">Back to Basis →</button>';
   } else if (stage === "done") {
     label.textContent = "Review complete";
     body = '<h4>Next up · Exam 2</h4><p>No more questions are due. Atlas now points to the next exam. Revisit either prerequisite above or restart the sample.</p><button class="primary" data-do="again">Try again ↺</button>';
@@ -92,3 +103,38 @@ for(const link of document.querySelectorAll('a[href="#demo-source"]')){
 }
 begin(false);
 if (location.hash === "#demo-source") openNotes();
+
+
+// Fictional example only. Keep document locations even when excerpts are identical.
+const compact = document.querySelector("#compact");
+const sentence = "Two parallel vectors span a line.";
+const samples = [
+  { location:"Sample handout · p. 7", text:sentence },
+  { location:"Review sheet · § 2", text:sentence },
+  { location:"External PDF", text:null }
+];
+function comparePassages() {
+  const grouped = new Map();
+  for (const record of samples) {
+    if (!record.text) continue;
+    const key = compact.checked ? record.text : record;
+    if (!grouped.has(key)) grouped.set(key,{text:record.text,locations:[]});
+    grouped.get(key).locations.push(record.location);
+  }
+  const entries = [];
+  for (const {text,locations} of grouped.values()) {
+    const entry = document.createElement("div");
+    const quote = document.createElement("q");
+    quote.textContent = text;
+    entry.append(quote);
+    for (const location of locations) {
+      const line = document.createElement("strong");
+      line.textContent = location;
+      entry.append(line);
+    }
+    entries.push(entry);
+  }
+  document.querySelector("#sampleCites").replaceChildren(...entries);
+}
+compact.addEventListener("change", comparePassages);
+comparePassages();

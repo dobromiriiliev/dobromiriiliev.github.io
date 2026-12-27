@@ -34,8 +34,11 @@ def check(base):
                 page.goto(root+path)
                 urls=page.locator('a[download]').evaluate_all("els=>els.map(a=>a.href)")
                 assert root+'prototypes/files/'+slug+'.fig' in urls
-            file=page.request.get(root+'prototypes/files/'+slug+'.fig')
-            assert file.ok and file.body()==(ROOT/'design/prototypes/files'/(slug+'.fig')).read_bytes()
+                with page.expect_download(timeout=20000) as pending:
+                    page.locator('a[download][href$="'+slug+'.fig"]').first.click()
+                file=pending.value
+                assert file.suggested_filename==slug+'.fig' and not file.failure()
+                assert file.path().read_bytes()==(ROOT/'design/prototypes/files'/(slug+'.fig')).read_bytes()
             page.wait_for_selector('.layer')
             page.locator('#hotspots').click()
             assert page.locator('#stage.hints').count()==1
@@ -52,6 +55,19 @@ def check(base):
                     assert page.evaluate("Array.from(document.querySelectorAll('#stage button')).every(n=>n.getBoundingClientRect().height>=44)")
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),(width,s['name'])
                     assert not page.evaluate("[...document.querySelectorAll('.layer.text')].filter(n=>n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)"),s['name']
+                    # Enlarging the document text previously clipped a vector equation.
+                    assert page.evaluate("""() => {
+                        const root = document.documentElement;
+                        root.style.fontSize = '200%';
+                        try {
+                            const stage = document.querySelector('#stage').getBoundingClientRect();
+                            return root.scrollWidth <= innerWidth && Array.from(document.querySelectorAll('.layer')).every(el => {
+                                const box = el.getBoundingClientRect();
+                                return box.left >= stage.left - 1 && box.right <= stage.right + 1 &&
+                                    el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+                            });
+                        } finally {root.style.removeProperty('font-size')}
+                    }"""), (width,s['name'])
                 for i,tgt in enumerate(links(s['nodes'])):
                     assert tgt in ids
                     page.select_option('#scene',s['id'])
