@@ -592,72 +592,10 @@
     "id": 1513123012,
     "version": "a45d670f79da",
     "links": {
-      "lang-py": "examples/paired.py",
-      "pool": "benchmarks/v0.32.0/repairs/problems.py",
-      "traverse": "benchmarks/v0.32.0/repairs/problems.py",
-      "tree": "benchmarks/v0.32.0/repairs/problems.py",
-      "web": "benchmarks/v0.32.0/repairs/serve_local.py"
+      "lang-py": "scripts/build_zipapp.py"
     },
     "blobs": {
-      "05b35b21f2173d57f2fdbcc61e0e48b57f65b447": [
-        "lang-py"
-      ],
-      "0f31a79cdd29e4651177d07f850276a2aeb1dd43": [
-        "lang-py"
-      ],
-      "1bc84041cd558e39defd873a841f245283d3d611": [
-        "lang-py"
-      ],
-      "2424af5550e574d6bfd64b3709731f163f23a06e": [
-        "lang-py"
-      ],
-      "2b5d904b1a15b81593510deb0c716d62f9b96650": [
-        "lang-py"
-      ],
-      "56523ce1cb080576968b34139100ce2ec3e423d4": [
-        "lang-py",
-        "pool",
-        "traverse",
-        "tree"
-      ],
-      "679cf785af747c4c8034741d0bfa4438c997053b": [
-        "lang-py"
-      ],
-      "752c83fe16a65eb1692881c85fdd701339c78628": [
-        "lang-py",
-        "web"
-      ],
-      "7ea276a80d5b56c5fa497632151099029ead89df": [
-        "lang-py"
-      ],
-      "84361113cbec4183be5e72ff734fda0d8a67c5bf": [
-        "lang-py"
-      ],
-      "8d0e7663943b02caebda78000111ec6535b7d7d6": [
-        "lang-py"
-      ],
-      "95779e64a86277d525cd01cddd4d5a0653e38f47": [
-        "lang-py"
-      ],
-      "9abaf244861aa4685ba0e72b0b16cc572ff32e8a": [
-        "lang-py"
-      ],
-      "9eb126f1056fc5270324a77a1e4c2fd43115571b": [
-        "lang-py"
-      ],
-      "aa0ba4e779128699d546fbc7ac2c1fa46c23bd0c": [
-        "lang-py"
-      ],
-      "c4cf57420f1ec67a176a75f1ebe1ad33e1fe14b3": [
-        "lang-py"
-      ],
-      "de0448ce83afbff5f17a241a237567262785e0ef": [
-        "lang-py"
-      ],
-      "f30b4198fd2ed77c7b7c278ea9914164746cfa4f": [
-        "lang-py"
-      ],
-      "fb10bbc882ba33e2431ef85c4a92b841dda48035": [
+      "4de247c5d2f8a559e26dbc22d37d7cf966204fe2": [
         "lang-py"
       ]
     }
